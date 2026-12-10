@@ -55,12 +55,19 @@ const project = stitch.project(projectId);
 const generated = [];
 for (const item of screensToGenerate) {
   console.log("Generating Stitch screen:", item.key);
-  const result = await project.generate(item.prompt, { deviceType: "DESKTOP" });
-  const screen = result?.first || result?.screens?.[0];
+  const raw = await stitch.callTool("generate_screen_from_text", {
+    projectId,
+    prompt: item.prompt
+  });
+  const screens = (raw?.outputComponents || []).flatMap(component =>
+    component?.design?.screens || []
+  );
+  const screen = screens[0];
   if (!screen) {
     throw new Error("Stitch returned no screen for " + item.key);
   }
-  const screenId = screen.screenId || screen.id;
+  const resourceName = screen.name || screen.screenId || screen.id || "";
+  const screenId = String(resourceName).split("/").pop();
   if (!screenId) {
     throw new Error("Stitch returned a screen without an ID for " + item.key);
   }
