@@ -1705,3 +1705,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
  .nav-item,.quick-card,.voice-card,.primary-btn,.secondary-btn,.panel,.editor-panel,.settings-panel{transition:none!important}
 }
+
+
+/* Lightweight CSS voice orb: no canvas renderer, per-frame gradients or resize observer. */
+.agents-orb.has-css-orb{
+  background:
+    radial-gradient(ellipse at 27% 20%,#ffffffb8 0%,#ffffff36 17%,transparent 38%),
+    radial-gradient(ellipse at 72% 77%,var(--orb-color-c,#347f9d) 0%,transparent 54%),
+    radial-gradient(ellipse at 32% 72%,var(--orb-color-b,#62b9b0) 0%,transparent 58%),
+    radial-gradient(ellipse at 70% 26%,var(--orb-color-a,#b7c9a0) 0%,transparent 56%),
+    linear-gradient(145deg,#e2eee1 0%,#82b9ad 48%,#347f9d 100%);
+  box-shadow:0 14px 34px #438b8c18,inset -16px -20px 34px #174c5b22,inset 10px 10px 24px #ffffff75;
+  will-change:transform;
+  transition:transform 180ms ease-out,filter 180ms ease-out;
+}
+.agents-orb.has-css-orb:before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(ellipse at 74% 13%,#ffffffc9 0%,transparent 19%),radial-gradient(ellipse at 38% 31%,#ffffff50 0%,transparent 34%);
+  filter:none;mix-blend-mode:screen;pointer-events:none;
+}
+.agents-orb.has-css-orb.is-listening{filter:saturate(1.12) brightness(1.035)}
+.agents-orb.has-css-orb.is-listening:after{content:"";position:absolute;inset:-8px;border:1px solid #78b9b277;border-radius:50%;animation:agentsPulse 2.2s ease-out infinite;pointer-events:none}
+.agents-orb-canvas{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  .agents-orb.has-css-orb,.agents-orb.has-css-orb.is-listening{animation:none!important;transition:none}
+  .agents-orb.has-css-orb.is-listening:after{animation:none}
+  .agents-orb-aura{animation:none}
+}
