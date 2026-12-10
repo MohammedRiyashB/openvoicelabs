@@ -2339,3 +2339,34 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
   .agent-chat-voice-options>label{flex:1 1 140px}
   .agent-chat-voice-options select{width:100%}
 }
+
+
+/* OpenVoiceLabs multilingual model controls */
+[hidden]{display:none!important}
+.tts-svara-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;padding:18px;border:1px solid var(--line,#e8eaf0);border-radius:16px;background:var(--panel-soft,#fafbfe)}
+.tts-svara-controls>div{min-width:0}
+.tts-svara-controls .select{width:100%}
+.tts-svara-controls .tts-reference-note{grid-column:1/-1;margin:0}
+.tts-consent{display:flex;align-items:flex-start;gap:9px;margin-top:12px;color:var(--muted,#747b8c);font-size:11px;line-height:1.5}
+.tts-consent input,.agent-chat-permission input{accent-color:#6d5de7;flex:0 0 auto;margin-top:2px}
+.agent-chat-voice-options>label:first-child{min-width:140px}
+.agent-chat-voice-options>label select{min-width:112px}
+.agent-chat-permission{display:flex!important;align-items:center;gap:6px;max-width:210px}
+.agent-chat-permission input{width:auto!important}
+.agent-chat-sample{max-width:220px}
+.agent-chat-sample input[type=file]{max-width:100%;font-size:10px}
+.tts-reference-panel[hidden],.tts-svara-controls[hidden],.tts-transcript-label[hidden],#agentReferenceTextWrap[hidden],#agentChatReferenceTextWrap[hidden]{display:none!important}
+.agenTs-voice-hint{font-size:11px;color:var(--muted,#747b8c)}
+.ovl-language-card .voice-provider-pill{max-width:100%;white-space:normal;line-height:1.4}
+.ovl-language-card .voice-card-top{gap:8px;align-items:flex-start}
+.ovl-language-card .voice-card-bottom{flex-wrap:wrap}
+.tts-output-status{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .tts-svara-controls{grid-template-columns:1fr;padding:14px}
+  .tts-svara-controls .tts-reference-note{grid-column:auto}
+  .agent-chat-voice-options>label{min-width:0;flex:1 1 130px}
+  .agent-chat-voice-options>label:first-child{min-width:0}
+  .agent-chat-sample{flex:1 1 100%!important;max-width:100%}
+  .agent-chat-sample input[type=file]{width:100%}
+  .agent-chat-permission{flex:1 1 100%!important;max-width:none}
+}
