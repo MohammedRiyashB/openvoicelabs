@@ -652,3 +652,207 @@ body.marketing-home #pageContent{outline:0}
 @media(prefers-reduced-motion:reduce){
  .marketing-shell *, .marketing-shell *:before,.marketing-shell *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Reference-matched monochrome layout and organic voice orb */
+body.marketing-home{background:#fff;color:#111}
+body.marketing-home .marketing-shell{background:#fff;color:#111}
+body.marketing-home .marketing-top{background:rgba(255,255,255,.96);border-bottom:1px solid #ededeb}
+.marketing-header{height:62px;padding:0 5.4vw;gap:18px}
+.marketing-brand{gap:0;font-size:0}
+.marketing-brand .brand-mark{width:24px;height:25px;border-radius:0;background:transparent;box-shadow:none;transform:none;gap:5px}
+.marketing-brand .brand-mark span{display:block;width:4px;height:18px!important;border-radius:2px;background:#111!important}
+.marketing-brand .brand-mark span:nth-child(3){display:none}
+.marketing-nav a{color:#666;font-size:11px}
+.marketing-actions{gap:9px}
+.marketing-sales{border:1px solid #e4e4e2;background:#fff;color:#111;border-radius:999px;padding:10px 16px;font-size:10px;font-weight:650;box-shadow:0 2px 8px #00000008}
+.marketing-cta{background:#050505;border:1px solid #050505;color:#fff;border-radius:999px;padding:11px 18px;font-size:10px;font-weight:700;box-shadow:none}
+.marketing-cta:hover{background:#292929;transform:translateY(-1px);box-shadow:0 5px 15px #00000014}
+.marketing-cta span{display:none}
+.marketing-account{height:35px;width:35px;display:grid;place-items:center;border:0;background:transparent;color:#111;padding:4px;margin-left:2px}
+.marketing-account svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.promo-strip{background:#111;color:#f3f3f3}
+.promo-tag{background:#f1f1ef;color:#171717;border-radius:999px}
+.marketing-hero{min-height:610px;padding:74px 7vw 38px;background:#fff;color:#111;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr);gap:28px}
+.marketing-hero:before,.marketing-hero:after{display:none}
+.hero-glow{display:none}
+.marketing-eyebrow{color:#6e6e6e}
+.marketing-eyebrow>i{background:#6f856b;box-shadow:0 0 10px #9eb39a}
+.marketing-hero h1{color:#101010}
+.marketing-hero h1 em{background:none;color:#101010}
+.marketing-hero-copy>p{color:#696969}
+.marketing-cta.large{background:#050505;color:#fff;border-radius:999px}
+.hero-text-link{color:#262626}
+.hero-trust{color:#797979}
+.trust-check{color:#222}
+.hero-bottom-line{border-color:#e8e8e6;color:#858585}
+.orb-stage-label{color:#737373}
+.orb-halo{filter:blur(54px);opacity:.44}
+.halo-one{background:#9eae82}
+.halo-two{background:#72c3cf}
+.reactive-orb{--orb-level:.035;filter:drop-shadow(0 22px 34px #508e8b22);transform:scale(calc(.97 + var(--orb-level)*.16))}
+.reactive-orb:before{inset:4%;background:radial-gradient(circle at 28% 23%,#a0ae83 0,transparent 44%),radial-gradient(circle at 66% 74%,#48b1ca 0,transparent 48%),radial-gradient(circle at 54% 52%,#75c9b2 0,transparent 60%);filter:blur(calc(24px + var(--orb-level)*16px));opacity:.62}
+.orb-core{inset:10%;background:radial-gradient(ellipse at 26% 18%,#c1c99c 0,#839a77 22%,transparent 49%),radial-gradient(ellipse at 74% 82%,#328eaf 0,#4daec0 29%,transparent 59%),linear-gradient(145deg,#728765 0%,#7bb9a8 52%,#398fb4 100%);box-shadow:inset -22px -28px 46px #194b5d35,inset 12px 12px 28px #ffffff55,0 12px 38px #3d8f9b2e}
+.orb-core:before{background:radial-gradient(ellipse at 76% 13%,#ffffffd9 0,transparent 19%),radial-gradient(ellipse at 27% 37%,#ffffff72 0,transparent 28%),radial-gradient(ellipse at 72% 72%,#1b739044 0,transparent 39%);filter:blur(17px)}
+.orb-core:after{background:repeating-radial-gradient(ellipse at 48% 45%,transparent 0 7px,#ffffff12 8px 9px);opacity:.46}
+.orb-ring{inset:3%;border-color:#7caaa344;box-shadow:0 0 22px #75adab22,inset 0 0 20px #8ebcb51c}
+.orb-ring-two{inset:-3%;border-color:#80bfd033}
+.orb-shimmer{inset:8%;background:radial-gradient(ellipse at 72% 12%,#ffffff9c 0,transparent 20%),conic-gradient(from 0deg,transparent 0 35%,#ffffff30 43%,transparent 55% 100%);filter:blur(10px)}
+.orb-waveform{display:none}
+.orb-caption{color:#727272;font-size:11px}
+.orb-button{border:1px solid #dededc;background:#fff;color:#181818;border-radius:999px;padding:10px 15px;font-size:9px}
+.orb-button.primary{background:#080808;color:#fff;border-color:#080808}
+.orb-button.primary span{color:#fff}
+.orb-button.stop{color:#333;border-color:#c9c9c7}
+.orb-footnote{color:#858585}
+.platform-section,.capability-section,.faq-section{background:#fff}
+.section-intro h2,.capability-heading h2,.faq-heading h2,.pricing-heading h2{color:#111}
+.section-intro h2 em,.capability-heading h2 em,.faq-heading h2 em,.pricing-heading h2 em{background:none;color:#111}
+.marketing-eyebrow.light{color:#777}
+.product-tabs{background:#f0f0ee;border-radius:999px}
+.product-tab{border-radius:999px;color:#656565}
+.product-tab.active{background:#111;color:#fff;box-shadow:none}
+.product-panel{background:#f5f5f4;border:1px solid #ececea;border-radius:22px;padding:40px;min-height:360px}
+.product-copy h3{color:#111}
+.product-copy h3 em{color:#111}
+.creative-demo,.agent-demo,.api-demo{border:1px solid #e9e9e7;border-radius:18px;box-shadow:0 12px 32px #00000008}
+.demo-window-top{height:44px}
+.demo-script{color:#202020}
+.dark-cta{border-radius:999px;background:#080808;color:#fff;padding:13px 18px}
+.capability-card{border-radius:20px;border-color:#e9e9e7}
+.capability-card:hover{border-color:#d7d7d4;box-shadow:0 14px 34px #00000009}
+.capability-section{padding-top:85px}
+.capability-kicker{color:#777}
+.pricing-section{background:#f5f5f4;color:#111}
+.pricing-section:before{display:none}
+.pricing-heading h2{color:#111}
+.pricing-heading>p{color:#707070}
+.pricing-toggle{background:#fff;border:1px solid #e4e4e2;border-radius:999px}
+.pricing-toggle button{color:#707070;border-radius:999px}
+.pricing-toggle button.active{background:#111;color:#fff}
+.pricing-toggle button span{background:#ececea;color:#333;border-radius:999px}
+.pricing-disclaimer{color:#838383}
+.price-card,.price-card.featured{background:#fff;color:#111;border:1px solid #e7e7e5;border-radius:20px;box-shadow:none}
+.price-card.featured{border-color:#cfcfcb}
+.popular-label{background:#111;color:#fff;border-radius:999px}
+.price-top small,.price-description,.price-card li{color:#6e6e6e}
+.price-card>b{color:#222}
+.price-divider{background:#e9e9e7}
+.price-button{border-radius:999px}
+.price-button.primary{background:#111;color:#fff;border-color:#111}
+.price-button.secondary{background:#fff;color:#111;border-color:#dcdcd9}
+.price-card li:before{color:#637f67}
+.faq-list details{border-color:#e8e8e6}
+.faq-list summary{color:#151515}
+.faq-list summary span{color:#777}
+.marketing-footer{background:#fff;border-color:#e7e7e5}
+.marketing-footer a,.marketing-footer>span,.marketing-footer>small{color:#777}
+
+/* ElevenAgents reference card */
+.agents-feature-section{max-width:1160px;margin:0 auto;padding:18px 6.5vw 96px;position:relative}
+.agents-section-cta{padding:0 0 22px}
+.agents-section-cta button{width:100%;min-height:48px;border:0;border-radius:999px;background:#050505;color:#fff;font-size:13px;font-weight:650;letter-spacing:.01em}
+.agents-section-cta button:active{transform:scale(.99)}
+.agents-feature-card{background:#f5f5f4;border:1px solid #efefed;border-radius:24px;padding:27px 27px 26px;display:flex;flex-direction:column;gap:24px}
+.agents-feature-copy{max-width:700px}
+.agents-product-label{display:flex;align-items:center;gap:10px;color:#111}
+.agents-product-label strong{font-size:15px;font-weight:650;letter-spacing:-.25px}
+.agents-product-icon{width:29px;height:29px;border:1px solid #e3e3e0;background:#ededeb;border-radius:8px;display:grid;place-items:center}
+.agents-mini-orb{display:block;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 28% 22%,#b8c09a,transparent 43%),linear-gradient(145deg,#718869 0%,#78bba8 48%,#378fb5 100%);box-shadow:0 1px 4px #427b7840}
+.agents-feature-copy h2{font:560 clamp(24px,3vw,34px)/1.14 Manrope,sans-serif;letter-spacing:-1.25px;color:#101010;margin:28px 0 13px}
+.agents-feature-copy p{max-width:650px;margin:0;color:#6d6d6d;font-size:15px;line-height:1.65}
+.agents-demo-card{width:100%;max-width:780px;margin:0 auto;background:#fff;border:1px solid #ececea;border-radius:20px;overflow:visible;box-shadow:0 5px 20px #00000006;display:flex;flex-direction:column}
+.agents-demo-stage{height:405px;min-height:405px;position:relative;border-radius:20px 20px 0 0;overflow:hidden;background:#fff}
+.agents-voice-view{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:26px 18px 50px}
+.agents-voice-view[hidden],.agents-chat-view[hidden]{display:none!important}
+.agents-orb-aura{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#9bb99b50 0,#80bdbb32 43%,transparent 72%);filter:blur(28px);transform:translateY(-13px);animation:agentsAura 5s ease-in-out infinite alternate;pointer-events:none}
+.agents-orb{--agent-level:.02;position:relative;width:min(255px,64vw);aspect-ratio:1;border-radius:50%;isolation:isolate;transform:scale(calc(1 + var(--agent-level)*.11));transition:transform 90ms ease-out;box-shadow:0 18px 42px #438b8c20,inset -18px -25px 40px #23596a20,inset 12px 12px 28px #ffffff50;background:radial-gradient(ellipse at 23% 19%,#aab88b 0%,transparent 37%),radial-gradient(ellipse at 72% 77%,#4aa6c5 0%,transparent 48%),linear-gradient(145deg,#728769 0%,#83bba8 48%,#3b91b5 100%);animation:agentsOrbFloat 8s ease-in-out infinite}
+.agents-orb:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 78% 13%,#ffffffda 0,transparent 17%),radial-gradient(ellipse at 37% 29%,#ffffff55 0,transparent 31%),radial-gradient(ellipse at 65% 75%,#176c8a42 0,transparent 38%);filter:blur(9px);mix-blend-mode:screen}
+.agents-orb-gloss{position:absolute;top:7%;right:12%;width:37%;height:25%;border-top:2px solid #ffffffa8;border-right:1px solid #ffffff66;border-radius:65% 42% 0 0;transform:rotate(17deg);filter:blur(.25px);opacity:.78}
+.agents-orb-grain{position:absolute;inset:0;border-radius:50%;opacity:.25;background:repeating-radial-gradient(ellipse at 50% 48%,transparent 0 7px,#ffffff14 8px 9px);mix-blend-mode:soft-light}
+.agents-orb.is-listening{animation:agentsOrbFloat 2.5s ease-in-out infinite}
+.agents-orb.is-listening:after{content:"";position:absolute;inset:-9px;border:1px solid #7eb9b260;border-radius:50%;animation:agentsPulse 1.5s ease-out infinite}
+.agents-call-button{position:absolute;top:calc(50% + 93px);left:50%;transform:translateX(-50%);width:55px;height:55px;border:5px solid #fff;border-radius:50%;background:#050505;color:#fff;display:grid;place-items:center;box-shadow:0 5px 17px #00000024;z-index:4}
+.agents-call-button svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.agents-call-button.is-active{background:#526d5b}
+.agents-voice-caption{position:absolute;left:0;right:0;bottom:19px;margin:0;text-align:center;color:#777;font-size:13px}
+.agents-demo-controls{height:76px;min-height:76px;border-top:1px solid #ededeb;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:0 0 20px 20px}
+.agents-persona-wrap{position:relative}
+.agents-persona{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:#222;padding:5px 0;font-size:12px;font-weight:600}
+.agents-persona-avatar{width:39px;height:39px;border:1px solid #e7e7e5;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 3px #fff}
+.agents-persona-avatar .agents-mini-orb{width:30px;height:30px}
+.agents-chevron{color:#555;font-size:17px;margin-left:1px}
+.agents-persona-menu{position:absolute;z-index:8;bottom:50px;left:0;width:210px;padding:7px;background:#fff;border:1px solid #e8e8e6;border-radius:13px;box-shadow:0 12px 32px #00000017}
+.agents-persona-menu[hidden]{display:none}
+.agents-persona-menu button{width:100%;border:0;background:#fff;border-radius:8px;text-align:left;padding:10px;color:#191919;font-size:12px}
+.agents-persona-menu button:hover{background:#f4f4f2}
+.agents-persona-menu small{display:block;color:#828282;font-size:10px;margin-top:4px}
+.agents-mode-switch{display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:#fafaf9}
+.agents-mode-switch button{min-width:58px;border:1px solid transparent;border-radius:999px;background:transparent;color:#777;padding:9px 13px;font-size:12px;font-weight:600}
+.agents-mode-switch button.active{background:#fff;border-color:#e4e4e2;color:#111;box-shadow:0 2px 7px #0000000b}
+.agents-chat-view{height:100%;padding:21px 22px 17px;display:flex;flex-direction:column;align-items:stretch;position:relative}
+.agents-chat-avatar{width:40px;height:40px;border:1px solid #e8e8e6;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #fff}
+.agents-chat-avatar .agents-mini-orb{width:30px;height:30px}
+.agents-chat-messages{flex:1;min-height:80px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:17px 0}
+.agents-chat-bubble{max-width:80%;padding:10px 13px;border-radius:14px;font-size:12px;line-height:1.5;color:#222;background:#f3f3f1;align-self:flex-start}
+.agents-chat-bubble.user{background:#111;color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.agents-chat-bubble.assistant{border-bottom-left-radius:5px}
+.agents-chat-status{display:flex;align-items:center;gap:7px;color:#888;font-size:11px;margin:0 0 11px}
+.agents-chat-status i{width:6px;height:6px;border-radius:50%;background:#a9a9a5}
+.agents-chat-status small{margin-left:auto;font-size:9px;color:#a0a09c}
+.agents-chat-form{height:48px;min-height:48px;border:1px solid #dededb;border-radius:999px;padding:0 6px 0 17px;display:flex;align-items:center;gap:7px}
+.agents-chat-form input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#111;font-size:12px}
+.agents-chat-form input::placeholder{color:#a0a09b}
+.agents-chat-form button{width:35px;height:35px;border:0;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center}
+.agents-chat-form button svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@keyframes agentsAura{from{opacity:.45;transform:translateY(-8px) scale(.9)}to{opacity:.9;transform:translateY(3px) scale(1.12)}}
+@keyframes agentsOrbFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes agentsPulse{0%{transform:scale(.96);opacity:.7}100%{transform:scale(1.13);opacity:0}}
+@media(max-width:760px){
+  .marketing-header{height:58px;padding:0 17px;gap:10px}
+  .marketing-nav{display:none}
+  .marketing-actions{gap:7px}
+  .marketing-sales{font-size:9px;padding:9px 12px}
+  .marketing-cta{font-size:9px;padding:10px 14px}
+  .marketing-account{width:30px;height:32px;margin-left:0}
+  .marketing-account svg{width:19px;height:19px}
+  .marketing-hero{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:48px 20px 25px;min-height:unset}
+  .marketing-hero-copy{max-width:none}
+  .marketing-hero h1{font-size:clamp(45px,12vw,62px);letter-spacing:-3.2px;margin:17px 0 13px}
+  .marketing-hero-copy>p{font-size:13px;max-width:390px}
+  .marketing-hero-actions{gap:15px;flex-wrap:wrap;margin-top:21px}
+  .hero-trust{font-size:8px;gap:8px;white-space:normal;margin-top:22px}
+  .orb-stage{min-height:350px;margin-top:8px}
+  .reactive-orb{width:min(285px,76vw)}
+  .orb-caption{font-size:11px}
+  .hero-bottom-line{font-size:6px;letter-spacing:1px;gap:7px;padding-top:15px}
+  .agents-feature-section{padding:16px 18px 72px}
+  .agents-section-cta{padding-bottom:20px}
+  .agents-section-cta button{min-height:47px;font-size:12px}
+  .agents-feature-card{padding:20px 18px 18px;border-radius:22px;gap:23px}
+  .agents-product-label strong{font-size:15px}
+  .agents-feature-copy h2{font-size:25px;line-height:1.16;letter-spacing:-1px;margin:27px 0 13px}
+  .agents-feature-copy p{font-size:15px;line-height:1.62}
+  .agents-demo-card{border-radius:18px}
+  .agents-demo-stage{height:385px;min-height:385px}
+  .agents-voice-view{padding:24px 12px 51px}
+  .agents-orb-aura{width:245px;height:245px}
+  .agents-orb{width:min(250px,68vw)}
+  .agents-call-button{top:calc(50% + 91px);width:53px;height:53px}
+  .agents-voice-caption{bottom:18px;font-size:13px}
+  .agents-demo-controls{height:72px;min-height:72px;padding:0 14px}
+  .agents-persona{gap:7px;font-size:11px}
+  .agents-persona-avatar{width:36px;height:36px}
+  .agents-persona-avatar .agents-mini-orb{width:28px;height:28px}
+  .agents-persona-name{max-width:105px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .agents-mode-switch{gap:1px;padding:3px}
+  .agents-mode-switch button{min-width:51px;padding:8px 10px;font-size:11px}
+  .agents-chat-view{padding:17px 14px 14px}
+  .agents-chat-status{font-size:10px}
+  .agents-chat-status small{font-size:8px}
+  .agents-chat-form{height:46px;min-height:46px}
+  .capability-section{padding-top:70px}
+  .product-panel{padding:24px 18px;border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .agents-orb,.agents-orb-aura,.agents-orb.is-listening:after{animation:none!important}
+}
