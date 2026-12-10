@@ -26,6 +26,9 @@
     ttsOpenRouterLoaded: false,
     ttsOpenRouterLoading: false,
     ttsOpenRouterError: "",
+    ttsOpenRouterModelSearch: "",
+    ttsOpenRouterModelFilter: "all",
+    ttsOpenRouterVoiceSearch: "",
     ttsOpenRouterVoice: "",
     ttsOpenRouterFormat: "mp3",
     ttsOpenRouterSpeed: 1,
@@ -476,6 +479,13 @@
           <div class="field-row tts-model-row">
             <div><div class="field-label">Language</div><select class="select" id="ttsLanguage">${languageOptions}</select></div>
             <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option>${state.ttsOpenRouterModels.length?'<optgroup label="OpenRouter · Text to speech">'+state.ttsOpenRouterModels.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'" '+(state.ttsProvider==="openrouter:"+model.id?'selected':'')+'>'+escapeHtml(model.name)+(model.isFree?' · FREE':'')+'</option>').join('')+'</optgroup>':''}</select></div>
+          </div>
+          <div class="tts-openrouter-discovery">
+            <div class="tts-openrouter-discovery-head"><strong>Explore global voice models</strong><span>Search the live OpenRouter catalogue</span></div>
+            <div class="field-row">
+              <label><span class="field-label">Search speech models</span><input class="input" id="ttsOpenRouterModelSearch" type="search" value="${escapeHtml(state.ttsOpenRouterModelSearch)}" placeholder="ElevenLabs, Google, Fish, Kokoro…"></label>
+              <label><span class="field-label">Model price filter</span><select class="select" id="ttsOpenRouterModelFilter"><option value="all" ${state.ttsOpenRouterModelFilter==="all"?"selected":""}>All models</option><option value="free" ${state.ttsOpenRouterModelFilter==="free"?"selected":""}>Free models only</option><option value="paid" ${state.ttsOpenRouterModelFilter==="paid"?"selected":""}>Paid models only</option></select></label>
+            </div>
           </div>
           <div class="tts-openrouter-controls" id="ttsOpenRouterControls" hidden></div>
           <p class="tts-openrouter-catalog-status" id="ttsOpenRouterCatalogStatus" role="status" aria-live="polite"></p>
@@ -1158,6 +1168,70 @@
     if(state.ttsProvider!=="auto")return state.ttsProvider;
     return ttsLanguageCatalog.find(item=>item.code===lang)?.provider||"chatterbox";
   }
+  function syncOpenRouterLanguages(models){
+    const select=$("#ttsLanguage");
+    const names=typeof Intl!=="undefined"&&Intl.DisplayNames?new Intl.DisplayNames(["en"],{type:"language"}):null;
+    const added=[];
+    (models||[]).forEach(model=>{
+      (Array.isArray(model.languages)?model.languages:[]).forEach(rawCode=>{
+        const code=String(rawCode||"").trim();
+        if(!code||code.length>32)return;
+        const existing=ttsLanguageCatalog.find(item=>item.code.toLowerCase()===code.toLowerCase());
+        if(existing){
+          if(!existing.providers.includes("openrouter"))existing.providers.push("openrouter");
+          if(!existing.tags.includes("OpenRouter TTS"))existing.tags.push("OpenRouter TTS");
+          return;
+        }
+        let name=code;
+        try{name=names?.of(code)||code}catch(_){}
+        if(name===code&&code.includes("-"))name=code;
+        const index=ttsLanguageCatalog.length;
+        const entry={
+          code,name,provider:"openrouter",providers:["openrouter"],role:"Global OpenRouter speech model",
+          desc:"Language advertised by an OpenRouter speech model",tags:["OpenRouter TTS"],
+          initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]
+        };
+        ttsLanguageCatalog.push(entry);
+        added.push(entry);
+        if(select){
+          const option=document.createElement("option");
+          option.value=code;
+          option.textContent=name+" ("+code.toUpperCase()+") · OpenRouter";
+          select.append(option);
+        }
+      });
+    });
+    return added.length;
+  }
+  function renderOpenRouterModelOptions(){
+    const select=$("#ttsProvider");
+    if(!select)return;
+    const current=state.ttsProvider||"auto";
+    const query=(state.ttsOpenRouterModelSearch||"").trim().toLowerCase();
+    const filter=state.ttsOpenRouterModelFilter||"all";
+    let matches=state.ttsOpenRouterModels.filter(model=>{
+      if(filter==="free"&&!model.isFree)return false;
+      if(filter==="paid"&&model.isFree)return false;
+      if(!query)return true;
+      return [model.id,model.name,model.description,(model.providers||[]).join(" ")].join(" ").toLowerCase().includes(query);
+    });
+    const selected=state.ttsOpenRouterModels.find(model=>"openrouter:"+model.id===current);
+    if(selected&&!matches.some(model=>model.id===selected.id))matches=[selected,...matches];
+    select.querySelector(".tts-openrouter-options")?.remove();
+    if(matches.length){
+      const group=document.createElement("optgroup");
+      group.className="tts-openrouter-options";
+      group.label="OpenRouter · "+matches.length+" of "+state.ttsOpenRouterModels.length+" models";
+      group.innerHTML=matches.map(model=>{
+        const voiceCount=Number(model.voiceCount||model.voices?.length||0);
+        const suffix=model.isFree?" · FREE": " · PAID";
+        const voices=voiceCount?" · "+voiceCount+" voices":"";
+        return '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+suffix+voices+'</option>';
+      }).join("");
+      select.append(group);
+    }
+    if(current.startsWith("openrouter:")&&selected)select.value=current;
+  }
   function renderOpenRouterSpeechControls(){
     const container=$("#ttsOpenRouterControls");
     if(!container)return;
@@ -1166,19 +1240,48 @@
     const voices=Array.isArray(model.voices)?model.voices:[];
     const formats=Array.isArray(model.formats)&&model.formats.length?model.formats:["mp3"];
     if(voices.length&&!voices.includes(state.ttsOpenRouterVoice))state.ttsOpenRouterVoice=voices[0];
-    if(!formats.includes(state.ttsOpenRouterFormat))state.ttsOpenRouterFormat=formats.includes("mp3")?"mp3":formats[0];
+    if(!voices.length)state.ttsOpenRouterVoice="";
+    if(!formats.includes(state.ttsOpenRouterFormat))state.ttsOpenRouterFormat=formats.includes("mp3")?"mp3":formats.includes("wav")?"wav":formats[0];
     if(model.speedRange){
       const min=Number(model.speedRange.min),max=Number(model.speedRange.max);
       if(!Number.isFinite(state.ttsOpenRouterSpeed)||state.ttsOpenRouterSpeed<min||state.ttsOpenRouterSpeed>max)state.ttsOpenRouterSpeed=Math.min(max,Math.max(min,1));
     }
-    container.innerHTML='<div class="editor-title"><h3>OpenRouter voice settings</h3><small>'+escapeHtml((model.providers||[]).join(" · ")||"OpenRouter")+(model.isFree?" · Free listing":"")+'</small></div>'+
+    const languageText=Array.isArray(model.languages)&&model.languages.length
+      ?"Languages: "+model.languages.slice(0,12).join(", ")+(model.languages.length>12?" +"+(model.languages.length-12)+" more":"")
+      :"Language list not published for this model; check its description and provider support.";
+    const voiceSearch=(state.ttsOpenRouterVoiceSearch||"").trim().toLowerCase();
+    const shownVoices=voices.filter(voice=>!voiceSearch||voice.toLowerCase().includes(voiceSearch));
+    const voiceOptions=shownVoices.map(voice=>'<option value="'+escapeHtml(voice)+'" '+(voice===state.ttsOpenRouterVoice?"selected":"")+'>'+escapeHtml(voice)+'</option>').join("");
+    const pricingLabel=model.isFree?"FREE listing · confirm limits with provider":"PAID · provider usage rates apply";
+    const voiceNote=model.voiceMode==="prompt"
+      ?"Prompt-driven voice: this model does not use a fixed preset list. Describe the speaker and delivery at the start of your script."
+      :voices.length
+        ?(model.voiceCount||voices.length)+" published voice options. Search by voice ID or name."
+        :"This model does not publish preset voice IDs. Its provider default or prompt behavior will be used.";
+    container.innerHTML='<div class="editor-title"><h3>Voice settings</h3><small>'+escapeHtml((model.providers||[]).join(" · ")||"OpenRouter")+' · '+pricingLabel+'</small></div>'+
+      '<div class="tts-openrouter-model-description">'+escapeHtml(model.description||"")+'</div>'+
+      '<div class="tts-openrouter-model-meta"><span>'+escapeHtml(languageText)+'</span><span>'+(model.voiceCount||voices.length)+' voices</span><span>'+formats.map(value=>escapeHtml(value.toUpperCase())).join(" / ")+'</span></div>'+
       '<div class="field-row">'+
-        (voices.length?'<label><span class="field-label">Voice</span><select class="select" id="ttsOpenRouterVoice">'+voices.map(voice=>'<option value="'+escapeHtml(voice)+'" '+(voice===state.ttsOpenRouterVoice?"selected":"")+'>'+escapeHtml(voice)+'</option>').join("")+'</select></label>':'<div><div class="field-label">Voice</div><div class="notice">This model does not publish a preset voice list. Its model/provider voice behavior will be used.</div></div>')+
+        (voices.length?'<label><span class="field-label">Search voices ('+voices.length+')</span><input class="input" id="ttsOpenRouterVoiceSearch" type="search" value="'+escapeHtml(state.ttsOpenRouterVoiceSearch)+'" placeholder="Search names or voice IDs"><select class="select" id="ttsOpenRouterVoice">'+voiceOptions+'</select><small class="tts-openrouter-result-count" id="ttsOpenRouterVoiceCount">Showing '+shownVoices.length+' of '+voices.length+' voices</small></label>':'<div><div class="field-label">Voice selection</div><div class="notice">'+escapeHtml(voiceNote)+'</div></div>')+
         '<label><span class="field-label">Audio format</span><select class="select" id="ttsOpenRouterFormat">'+formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?"selected":"")+'>'+escapeHtml(format.toUpperCase())+'</option>').join("")+'</select></label>'+
       '</div>'+
+      (model.voiceMode==="prompt"?'<p class="tts-reference-note">'+escapeHtml(voiceNote)+'</p>':'')+
       (model.speedRange?'<div class="setting-row"><div><strong>Speaking speed</strong><small>Supported range '+model.speedRange.min+'–'+model.speedRange.max+'</small></div><span class="slider-value" id="ttsOpenRouterSpeedValue">'+Number(state.ttsOpenRouterSpeed).toFixed(2)+'</span></div><input class="range" id="ttsOpenRouterSpeed" type="range" min="'+model.speedRange.min+'" max="'+model.speedRange.max+'" step="0.05" value="'+state.ttsOpenRouterSpeed+'">':'')+
       (model.supportsInstructions?'<label class="tts-openrouter-instructions"><span class="field-label">Delivery instructions</span><textarea class="textarea" id="ttsOpenRouterInstructions" rows="3" maxlength="1200" placeholder="Warm, natural, friendly delivery…">'+escapeHtml(state.ttsOpenRouterInstructions)+'</textarea></label>':'')+
-      '<p class="tts-reference-note">The selected OpenRouter voice determines its supported language and voice identity. Model availability and pricing can vary by provider.</p>';
+      '<p class="tts-reference-note">Choose a model and one of its supported voices. Model availability, language coverage and pricing differ by provider.</p>';
+    $("#ttsOpenRouterVoiceSearch")?.addEventListener("input",event=>{
+      state.ttsOpenRouterVoiceSearch=event.target.value;
+      const query=state.ttsOpenRouterVoiceSearch.trim().toLowerCase();
+      let count=0;
+      const select=$("#ttsOpenRouterVoice");
+      [...(select?.options||[])].forEach(option=>{
+        const visible=!query||option.value.toLowerCase().includes(query);
+        option.hidden=!visible;
+        if(visible)count++;
+      });
+      const result=$("#ttsOpenRouterVoiceCount");
+      if(result)result.textContent="Showing "+count+" of "+voices.length+" voices";
+    });
     $("#ttsOpenRouterVoice")?.addEventListener("change",event=>state.ttsOpenRouterVoice=event.target.value);
     $("#ttsOpenRouterFormat")?.addEventListener("change",event=>state.ttsOpenRouterFormat=event.target.value);
     $("#ttsOpenRouterSpeed")?.addEventListener("input",event=>{
@@ -1206,20 +1309,13 @@
       state.ttsOpenRouterModels=Array.isArray(data.models)?data.models:[];
       state.ttsOpenRouterLoaded=true;
       state.ttsOpenRouterError="";
+      syncOpenRouterLanguages(state.ttsOpenRouterModels);
+      renderOpenRouterModelOptions();
       const select=$("#ttsProvider");
-      if(select){
-        select.querySelector(".tts-openrouter-options")?.remove();
-        if(state.ttsOpenRouterModels.length){
-          const group=document.createElement("optgroup");
-          group.className="tts-openrouter-options";
-          group.label="OpenRouter · Text to speech";
-          group.innerHTML=state.ttsOpenRouterModels.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+(model.isFree?" · FREE":"")+'</option>').join("");
-          select.append(group);
-          if(state.ttsProvider.startsWith("openrouter:"))select.value=state.ttsProvider;
-        }
-      }
+      if(select&&state.ttsProvider.startsWith("openrouter:"))select.value=state.ttsProvider;
+      const selectableVoiceCount=state.ttsOpenRouterModels.reduce((total,model)=>total+Number(model.voiceCount||model.voices?.length||0),0);
       if(status)status.textContent=state.ttsOpenRouterModels.length
-        ?state.ttsOpenRouterModels.length+" live OpenRouter speech models loaded. Free listings are marked FREE."
+        ?state.ttsOpenRouterModels.length+" live speech models loaded · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Search models and voices above."
         :"OpenRouter returned no public text-to-speech models.";
       updateTtsModelHints();
     }catch(error){
@@ -1290,6 +1386,14 @@
         state.ttsOpenRouterInstructions="";
       }
       updateTtsModelHints();
+    });
+    $("#ttsOpenRouterModelSearch")?.addEventListener("input",event=>{
+      state.ttsOpenRouterModelSearch=event.target.value;
+      renderOpenRouterModelOptions();
+    });
+    $("#ttsOpenRouterModelFilter")?.addEventListener("change",event=>{
+      state.ttsOpenRouterModelFilter=event.target.value;
+      renderOpenRouterModelOptions();
     });
     $("#ttsVoiceSample")?.addEventListener("change",async e=>{
       const file=e.target.files?.[0];if(!file)return;
