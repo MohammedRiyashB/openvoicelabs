@@ -206,7 +206,7 @@
     };
     const c=configs[type]; if(!c)return homePage();
     const clone=type==="clone";
-    const upload=clone||type==="studio";
+    const upload=clone||type==="studio"||type==="align"||type==="media"||type==="remix";
     return `
       ${pageHeading(c.k,c.t,c.d,button("View projects","projects","secondary-btn"))}
       <div class="workspace-tabs"><button class="workspace-tab active" data-tab="create">Create</button><button class="workspace-tab" data-tab="history">History</button><button class="workspace-tab" data-tab="settings">Settings</button></div>
