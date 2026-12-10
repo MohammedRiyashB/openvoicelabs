@@ -79,6 +79,14 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
       });
       const isConfirmedFree = requiredPricesPresent &&
         Number(promptRaw) === 0 && Number(completionRaw) === 0 && allPublishedPricesZero;
+      const hasPublishedPositivePrice = Object.values(pricing).some((value) => {
+        if (value === null || value === undefined || value === "") return false;
+        const amount = Number(value);
+        return Number.isFinite(amount) && amount > 0;
+      });
+      const pricingStatus = isConfirmedFree ? "free"
+        : requiredPricesPresent && hasPublishedPositivePrice ? "paid"
+          : "unlisted";
       const providers = [...new Set((item.endpoints || []).map((endpoint) => endpoint.provider_name).filter(Boolean))];
       const languages = Array.isArray(speechOutput.languages) ? speechOutput.languages
         : (Array.isArray(item.languages) ? item.languages : []);
@@ -96,11 +104,12 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
         languages: languages.filter((value) => typeof value === "string"),
         languageCount: languages.filter((value) => typeof value === "string").length,
         pricing: { prompt: promptRaw, completion: completionRaw },
+        pricingStatus,
         isFree: isConfirmedFree
       };
     })
-    // Publish only models whose input and output prices are explicitly zero.
-    .filter((model) => model.isFree);
+    // Publish every current text-to-speech model. The UI defaults to confirmed-free
+    // models and labels paid or unpriced models before they can be selected.
   openRouterSpeechCache = { expiresAt: Date.now() + 15 * 60 * 1000, models, fetchedAt: new Date().toISOString() };
   return openRouterSpeechCache;
 }
