@@ -4,6 +4,11 @@
 
   var ROOT = "stitch-source/stitch_elevenlabs_voice_ai_studio/";
   var LANDING_SOURCE = "site/landing.html";
+  var REDESIGNED_SCREENS = {
+    "overview": "stitch-source/openvoicelabs-redesign/studio-overview/code.html",
+    "text-to-speech": "stitch-source/openvoicelabs-redesign/text-to-speech/code.html"
+  };
+
   var pages = {
     "overview": ["Overview", "03._overview_empty"],
     "text-to-speech": ["Text to Speech", "06._text_to_speech_studio"],
@@ -184,7 +189,12 @@
     var content = document.getElementById("screen-content");
     if (!p || !content) return;
     content.innerHTML = '<div class="screen-loading">Opening ' + esc(p[0]) + '</div>';
-    fetch(ROOT + p[1] + "/code.html", { cache: "no-cache" })
+    var legacyPath = ROOT + p[1] + "/code.html";
+    var screenPath = REDESIGNED_SCREENS[id] || legacyPath;
+    fetch(screenPath, { cache: "no-cache" }).then(function (response) {
+      if (response.ok || screenPath === legacyPath) return response;
+      return fetch(legacyPath, { cache: "no-cache" });
+    })
       .then(function (response) {
         if (!response.ok) throw new Error("Unable to load this screen.");
         return response.text();
