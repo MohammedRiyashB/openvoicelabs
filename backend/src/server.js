@@ -101,7 +101,8 @@ app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
       code, name,
       providers: [
         ...(CHATTERBOX_LANGUAGES.includes(code) ? ["chatterbox"] : []),
-        ...(INDIC_LANGUAGES.includes(code) ? ["indicf5"] : [])
+        ...(INDIC_LANGUAGES.includes(code) ? ["indicf5"] : []),
+        ...(Object.hasOwn(SVARA_LANGUAGES, code) ? ["svara"] : [])
       ]
     }))
   });
