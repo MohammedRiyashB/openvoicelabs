@@ -20,3 +20,9 @@ services:
         value: openrouter/free
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
+      - key: HF_TTS_SPACE
+        value: ResembleAI/Chatterbox-Multilingual-TTS
+      - key: HF_INDIC_TTS_SPACE
+        value: ai4bharat/IndicF5
+      - key: HF_TOKEN
+        sync: false
