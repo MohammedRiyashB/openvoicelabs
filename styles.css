@@ -1936,3 +1936,11 @@ body.auth-screen{background:#fff;color:#111827}
 @media(prefers-reduced-motion:reduce){.animate-shake{animation:none}}
 
 .auth-consent-note{display:block;font-size:10px;line-height:1.45;color:#9ca3af;margin-top:4px}
+
+/* Use the real OpenVoice Labs brand asset above both authentication headings */
+.auth-brand{width:100%;display:flex;justify-content:center;align-items:center;margin:0 auto 34px;padding:0;line-height:0}
+.auth-brand-logo{display:block;width:176px;max-width:65%;height:auto;max-height:38px;object-fit:contain;object-position:center}
+.auth-card h1{margin-top:0}
+.auth-signup-shell .auth-brand{margin:4px auto 25px}
+.auth-signup-shell .auth-brand-logo{width:176px}
+@media(max-width:480px){.auth-brand{margin-bottom:30px}.auth-brand-logo{width:164px;max-height:35px}}
