@@ -84,7 +84,7 @@
     ["text to speech", "text-to-speech"], ["voice cloning", "voice-cloning"], ["voice lab", "voice-lab"],
     ["voice library", "voice-library"], ["sound effects", "sound-effects"], ["dubbing editor", "dubbing-editor"],
     ["dubbing", "dubbing"], ["pricing", "pricing"], ["history", "history"], ["api docs", "api-documentation"],
-    ["api documentation", "api-documentation"], ["projects", "projects"], ["voices", "voice-library"],
+    ["api documentation", "api-documentation"], ["products", "text-to-speech"], ["about us", "enterprise-case-studies"], ["community", "help-support"], ["blog", "knowledge-base"], ["projects", "projects"], ["voices", "voice-library"],
     ["sound library", "sound-library"], ["integrations", "integrations-hub"], ["help & support", "help-support"],
     ["support", "help-support"], ["enterprise", "enterprise-security"], ["billing", "billing"],
     ["profile", "profile-settings"], ["settings", "profile-settings"], ["sign in", "sign-in"],
@@ -325,6 +325,8 @@
       return;
     }
     if (event.target.closest("#topbar-search")) {
+      var sideForSearch = document.getElementById("app-sidebar");
+      if (sideForSearch && window.matchMedia("(max-width: 820px)").matches) sideForSearch.classList.add("sidebar-open");
       var search = document.getElementById("sidebar-search");
       if (search) {
         search.focus();
@@ -402,6 +404,13 @@
   });
 
   document.addEventListener("keydown", function (event) {
+    if (event.target && event.target.id === "sidebar-search" && event.key === "Enter") {
+      var firstMatch = document.querySelector(".sidebar-nav .nav-link:not([hidden])");
+      if (firstMatch) {
+        event.preventDefault();
+        navigate(firstMatch.getAttribute("data-route"));
+      }
+    }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       var search = document.getElementById("sidebar-search");
