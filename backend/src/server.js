@@ -75,7 +75,7 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
       const allPublishedPricesZero = Object.values(pricing).every((value) => {
         if (value === null || value === undefined || value === "") return true;
         const amount = Number(value);
-        return !Number.isFinite(amount) || amount === 0;
+        return Number.isFinite(amount) && amount === 0;
       });
       const isConfirmedFree = requiredPricesPresent &&
         Number(promptRaw) === 0 && Number(completionRaw) === 0 && allPublishedPricesZero;
