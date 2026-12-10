@@ -239,12 +239,15 @@
 
   function currentRoute() {
     var hash = window.location.hash || "#home";
+    var publicMatch = hash.match(/^#\\/public\\/([a-z0-9-]+)/i);
+    if (publicMatch && window.OVPublic && window.OVPublic.isRoute(publicMatch[1])) return "public:" + publicMatch[1];
     if (hash === "#home" || hash === "#/" || hash === "#") return "landing";
     var match = hash.match(/^#\/app\/([a-z0-9-]+)/i);
     return match && pages[match[1]] ? match[1] : "landing";
   }
 
   function navigate(id) {
+    if (window.OVPublic && window.OVPublic.isRoute(id)) { window.location.hash = "/public/" + id; if (window.location.hash === "#/public/" + id) window.OVPublic.render(id); return; }
     if (id === "landing") {
       if (window.location.hash !== "#home") window.location.hash = "home";
       else renderLanding();
@@ -361,6 +364,8 @@
       });
       return;
     }
+    var publicNode = event.target.closest("[data-public]");
+    if (publicNode && window.OVPublic) { event.preventDefault(); window.location.hash = "/public/" + publicNode.getAttribute("data-public"); return; }
     var routeNode = event.target.closest("[data-route]");
     if (routeNode) {
       event.preventDefault();
@@ -482,11 +487,13 @@
       if (document.querySelector(".landing-view")) return;
     }
     var id = currentRoute();
-    if (id === "landing") renderLanding();
+    if (id.indexOf("public:") === 0 && window.OVPublic) window.OVPublic.render(id.slice(7));
+    else if (id === "landing") renderLanding();
     else renderShell(id);
   });
 
   var initial = currentRoute();
-  if (initial === "landing") renderLanding();
+  if (initial.indexOf("public:") === 0 && window.OVPublic) window.OVPublic.render(initial.slice(7));
+  else if (initial === "landing") renderLanding();
   else renderShell(initial);
 })();
