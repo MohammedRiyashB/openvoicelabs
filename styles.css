@@ -2479,3 +2479,18 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
   .tts-openrouter-discovery-head{align-items:flex-start;flex-direction:column;gap:4px}
   .tts-openrouter-discovery .field-row,.tts-openrouter-controls .field-row{display:grid;grid-template-columns:1fr;gap:10px}
 }
+
+/* Global OpenRouter pricing and safety labels */
+.tts-openrouter-price-note{
+  margin:8px 0 0;
+  color:var(--muted,#73737a);
+  font-size:10px;
+  line-height:1.5;
+}
+#agentOpenRouterControls .agent-field{min-width:0}
+#agentOpenRouterControls .agent-field .input,
+#agentOpenRouterControls .agent-field .select{width:100%;min-width:0}
+#agentOpenRouterControls .tts-openrouter-model-description{margin:9px 0}
+@media(max-width:650px){
+  .tts-openrouter-discovery .field-row{grid-template-columns:1fr}
+}
