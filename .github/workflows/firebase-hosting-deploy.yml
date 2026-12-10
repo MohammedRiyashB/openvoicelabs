@@ -45,6 +45,10 @@ jobs:
           }
 
           const authMarkup = app.slice(app.indexOf("function authPage()"), app.indexOf("function authMessage("));
+          if (/auth-oauth|auth-google|auth-apple|auth-sso|GoogleAuthProvider|OAuthProvider|signInWithRedirect|startGoogleAuth|startAppleAuth/i.test(authMarkup) ||
+              /auth-google|auth-apple|auth-sso|GoogleAuthProvider|OAuthProvider|signInWithRedirect|startGoogleAuth|startAppleAuth/i.test(app)) {
+            fail("Social and SSO authentication must not be present in the website.");
+          }
           for (const id of ["authForm", "authEmail", "authPassword", "authStatus", "authSubmit"]) {
             if (!authMarkup.includes('id="' + id + '"')) fail("Auth form is missing #" + id + ".");
           }
