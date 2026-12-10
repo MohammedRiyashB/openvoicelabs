@@ -75,6 +75,23 @@ jobs:
             fail("OpenRouter TTS catalog and selected model must be connected to speech generation.");
           }
 
+          if (!backend.includes("output_modalities=audio") ||
+              !backend.includes("requiredPricesPresent") ||
+              !backend.includes("allPublishedPricesZero") ||
+              !backend.includes('.filter((model) => model.isFree)')) {
+            fail("OpenRouter speech catalogue must fail closed and publish only confirmed zero-priced models.");
+          }
+          if (app.includes('value="paid"') || app.includes("PAID · provider usage rates apply") ||
+              !app.includes("if(model.isFree!==true)return false") ||
+              !app.includes("Free OpenRouter voice models")) {
+            fail("The OpenRouter picker must show free models only and must not offer paid models.");
+          }
+          for (const provider of ["chatterbox", "indicf5", "svara"]) {
+            if (!app.includes('option value="' + provider + '"')) {
+              fail("Existing speech provider was removed: " + provider + ".");
+            }
+          }
+
           if (/(?<!\$)\$\([^)]*\)\.forEach\s*\(/.test(app)) {
             fail("A single-element querySelector result is being iterated with forEach.");
           }
