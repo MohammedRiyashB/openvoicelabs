@@ -2370,3 +2370,52 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
   .agent-chat-sample input[type=file]{width:100%}
   .agent-chat-permission{flex:1 1 100%!important;max-width:none}
 }
+
+
+/* Connected backend status and final voice-model polish */
+.integration-status.connected{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#e9f8f0;
+  color:#237c55;
+  font-size:10px;
+  font-weight:700;
+}
+.integration-status.connected::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#37af78;
+}
+.agent-chat-voice-options select:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.agent-chat-voice-options select option:disabled{
+  color:#969696;
+}
+.tts-svara-controls .field-label{
+  margin-bottom:7px;
+}
+.tts-svara-controls .select{
+  min-height:42px;
+}
+#speechExpressionControl[hidden],
+#ttsSvaraControls[hidden],
+#ttsReferencePanel[hidden]{
+  display:none!important;
+}
+.api-playground-footer{
+  flex-wrap:wrap;
+}
+.api-playground-footer>span{
+  line-height:1.5;
+}
+@media(max-width:560px){
+  .tts-svara-controls{grid-template-columns:1fr;padding:14px}
+  .api-playground-footer{align-items:flex-start}
+}
