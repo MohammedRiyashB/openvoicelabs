@@ -4,11 +4,6 @@
 
   var ROOT = "stitch-source/stitch_elevenlabs_voice_ai_studio/";
   var LANDING_SOURCE = "site/landing.html";
-  var REDESIGNED_SCREENS = {
-    "overview": "stitch-source/openvoicelabs-redesign/studio-overview/code.html",
-    "text-to-speech": "stitch-source/openvoicelabs-redesign/text-to-speech/code.html"
-  };
-
   var pages = {
     "overview": ["Overview", "03._overview_empty"],
     "text-to-speech": ["Text to Speech", "06._text_to_speech_studio"],
@@ -188,13 +183,11 @@
     var token = ++currentPageToken;
     var content = document.getElementById("screen-content");
     if (!p || !content) return;
+    content.dataset.page = id;
+    content.classList.remove("screen-ready");
     content.innerHTML = '<div class="screen-loading">Opening ' + esc(p[0]) + '</div>';
-    var legacyPath = ROOT + p[1] + "/code.html";
-    var screenPath = REDESIGNED_SCREENS[id] || legacyPath;
-    fetch(screenPath, { cache: "no-cache" }).then(function (response) {
-      if (response.ok || screenPath === legacyPath) return response;
-      return fetch(legacyPath, { cache: "no-cache" });
-    })
+    var screenPath = ROOT + p[1] + "/code.html";
+    fetch(screenPath, { cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("Unable to load this screen.");
         return response.text();
@@ -204,6 +197,7 @@
         var doc = new DOMParser().parseFromString(source, "text/html");
         var main = doc.querySelector("main");
         content.innerHTML = main ? main.outerHTML : '<div class="empty-route">This screen is not available yet.</div>';
+        content.classList.add("screen-ready");
         document.title = p[0] + " — OpenVoiceLabs";
         var heading = document.getElementById("topbar-title");
         if (heading) heading.textContent = p[0];
