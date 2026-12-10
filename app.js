@@ -27,7 +27,6 @@
     ttsOpenRouterLoading: false,
     ttsOpenRouterError: "",
     ttsOpenRouterModelSearch: "",
-    ttsOpenRouterModelFilter: "free",
     ttsOpenRouterVoiceSearch: "",
     ttsOpenRouterVoice: "",
     ttsOpenRouterFormat: "mp3",
@@ -44,8 +43,6 @@
     agentReferenceText: "",
     agentVoiceConsent: false,
     agentOpenRouterModelId: "",
-    agentOpenRouterModelSearch: "",
-    agentOpenRouterModelFilter: "free",
     agentOpenRouterVoiceName: "",
     agentOpenRouterVoiceSearch: "",
     agentOpenRouterFormat: "mp3",
@@ -487,17 +484,9 @@
             <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option>${state.ttsOpenRouterModels.length?'<optgroup label="OpenRouter · Text to speech">'+state.ttsOpenRouterModels.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'" '+(state.ttsProvider==="openrouter:"+model.id?'selected':'')+'>'+escapeHtml(model.name)+(model.isFree?' · FREE':'')+'</option>').join('')+'</optgroup>':''}</select></div>
           </div>
           <div class="tts-openrouter-discovery">
-            <div class="tts-openrouter-discovery-head"><strong>Global speech model catalogue</strong><span>Free by default · paid models are clearly labelled</span></div>
-            <div class="field-row">
-              <label><span class="field-label">Search speech models</span><input class="input" id="ttsOpenRouterModelSearch" type="search" value="${escapeHtml(state.ttsOpenRouterModelSearch)}" placeholder="ElevenLabs, Google, Fish Audio, Kokoro…"></label>
-              <label><span class="field-label">Price filter</span><select class="select" id="ttsOpenRouterModelFilter">
-                <option value="free" ${state.ttsOpenRouterModelFilter==="free"?"selected":""}>Free only</option>
-                <option value="all" ${state.ttsOpenRouterModelFilter==="all"?"selected":""}>All models</option>
-                <option value="paid" ${state.ttsOpenRouterModelFilter==="paid"?"selected":""}>Paid only</option>
-                <option value="unlisted" ${state.ttsOpenRouterModelFilter==="unlisted"?"selected":""}>Unpriced / unknown</option>
-              </select></label>
-            </div>
-            <p class="tts-openrouter-price-note">The catalogue defaults to confirmed $0 models. Paid models may charge your OpenRouter balance; unpriced models should be checked before use.</p>
+            <div class="tts-openrouter-discovery-head"><strong>Free OpenRouter voice models</strong><span>Only verified $0 TTS models can be selected</span></div>
+            <label><span class="field-label">Search free speech models</span><input class="input" id="ttsOpenRouterModelSearch" type="search" value="${escapeHtml(state.ttsOpenRouterModelSearch)}" placeholder="Fish Audio S3 Pro, HeyGen, S2.1 Pro Free…"></label>
+            <p class="tts-openrouter-price-note">Paid and unpriced models are excluded from the catalogue. Free providers may still apply rate limits.</p>
           </div>
           <div class="tts-openrouter-controls" id="ttsOpenRouterControls" hidden></div>
           <p class="tts-openrouter-catalog-status" id="ttsOpenRouterCatalogStatus" role="status" aria-live="polite"></p>
@@ -1303,35 +1292,29 @@
     if(!select)return;
     const current=state.ttsProvider||"auto";
     const query=(state.ttsOpenRouterModelSearch||"").trim().toLowerCase();
-    const filter=state.ttsOpenRouterModelFilter||"free";
-    const matches=state.ttsOpenRouterModels.filter(model=>{
-      const price=openRouterPricingStatus(model);
-      if(filter!=="all"&&price!==filter)return false;
+    const freeModels=state.ttsOpenRouterModels.filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free");
+    const matches=freeModels.filter(model=>{
       if(!query)return true;
       return [model.id,model.name,model.description,(model.providers||[]).join(" ")].join(" ").toLowerCase().includes(query);
     });
-    const selected=state.ttsOpenRouterModels.find(model=>"openrouter:"+model.id===current);
+    const selected=freeModels.find(model=>"openrouter:"+model.id===current);
     if(current.startsWith("openrouter:")&&!selected){
       state.ttsProvider="auto";
       select.value="auto";
     }
-    if(selected&&!matches.some(model=>model.id===selected.id))matches.unshift(selected);
     select.querySelector(".tts-openrouter-options")?.remove();
     if(matches.length){
       const group=document.createElement("optgroup");
       group.className="tts-openrouter-options";
-      group.label="OpenRouter · "+matches.length+" of "+state.ttsOpenRouterModels.length+" speech models";
+      group.label="OpenRouter · "+matches.length+" free models";
       group.innerHTML=matches.map(model=>{
         const voiceCount=Number(model.voiceCount||model.voices?.length||0);
-        const price=openRouterPricingStatus(model);
-        const suffix=price==="free"?" · FREE":price==="paid"?" · PAID":" · PRICE UNLISTED";
         const voices=voiceCount?" · "+voiceCount+" voices":"";
-        const currentLabel="openrouter:"+model.id===current?" · SELECTED":"";
-        return '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+suffix+voices+currentLabel+'</option>';
+        return '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+' · FREE'+voices+'</option>';
       }).join("");
       select.append(group);
     }
-    if(current.startsWith("openrouter:")&&selected)select.value=current;
+    if(selected)select.value=current;
   }
   function updateAgentVoiceRequirementsIfVisible(){
     if($("#agentVoice"))updateAgentVoiceRequirements();
@@ -1356,10 +1339,7 @@
     const voiceSearch=(state.ttsOpenRouterVoiceSearch||"").trim().toLowerCase();
     const shownVoices=voices.filter(voice=>!voiceSearch||voice.toLowerCase().includes(voiceSearch));
     const voiceOptions=shownVoices.map(voice=>'<option value="'+escapeHtml(voice)+'" '+(voice===state.ttsOpenRouterVoice?"selected":"")+'>'+escapeHtml(voice)+'</option>').join("");
-    const priceStatus=openRouterPricingStatus(model);
-    const pricingLabel=priceStatus==="free"?"FREE · confirmed $0 listing"
-      :priceStatus==="paid"?"PAID · OpenRouter usage charges may apply"
-        :"PRICE UNLISTED · verify provider pricing before use";
+    const pricingLabel="FREE · confirmed $0 model pricing";
     const voiceNote=model.voiceMode==="prompt"
       ?"Prompt-driven voice: this model does not use a fixed preset list. Describe the speaker and delivery at the start of your script."
       :voices.length
@@ -1420,13 +1400,11 @@
       renderOpenRouterModelOptions();
       const select=$("#ttsProvider");
       if(select&&state.ttsProvider.startsWith("openrouter:"))select.value=state.ttsProvider;
+      state.ttsOpenRouterModels=state.ttsOpenRouterModels.filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free");
       const selectableVoiceCount=state.ttsOpenRouterModels.reduce((total,model)=>total+Number(model.voiceCount||model.voices?.length||0),0);
-      const freeModelCount=state.ttsOpenRouterModels.filter(model=>openRouterPricingStatus(model)==="free").length;
-      const paidModelCount=state.ttsOpenRouterModels.filter(model=>openRouterPricingStatus(model)==="paid").length;
-      const unpricedModelCount=state.ttsOpenRouterModels.filter(model=>openRouterPricingStatus(model)==="unlisted").length;
       if(status)status.textContent=state.ttsOpenRouterModels.length
-        ?state.ttsOpenRouterModels.length+" live speech models · "+selectableVoiceCount.toLocaleString()+" published voice IDs · "+freeModelCount+" free / "+paidModelCount+" paid / "+unpricedModelCount+" unpriced. Free models are shown first."
-        :"OpenRouter returned no public TTS models. Your Chatterbox, Svara and IndicF5 voices remain available.";
+        ?state.ttsOpenRouterModels.length+" free OpenRouter speech models loaded · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Paid and unpriced models are excluded."
+        :"No confirmed zero-priced OpenRouter TTS models are available right now. Your Chatterbox, Svara and IndicF5 voices remain available.";
       updateTtsModelHints();
       if($("#agentVoice")?.value==="openrouter")renderAgentOpenRouterControls();
       updateAgentVoiceRequirementsIfVisible();
@@ -1504,10 +1482,6 @@
     });
     $("#ttsOpenRouterModelSearch")?.addEventListener("input",event=>{
       state.ttsOpenRouterModelSearch=event.target.value;
-      renderOpenRouterModelOptions();
-    });
-    $("#ttsOpenRouterModelFilter")?.addEventListener("change",event=>{
-      state.ttsOpenRouterModelFilter=event.target.value;
       renderOpenRouterModelOptions();
     });
     $("#ttsVoiceSample")?.addEventListener("change",async e=>{
