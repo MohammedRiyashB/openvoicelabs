@@ -1,4 +1,4 @@
-name: Deploy OpenVoiceLabs to Firebase Hosting
+name: Mirror ElevenLabs and Deploy OpenVoiceLabs
 
 on:
   push:
@@ -14,23 +14,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  mirror-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Prepare Firebase Hosting public directory
+      - name: Download the public ElevenLabs landing page with wget
         run: |
+          sudo apt-get update
+          sudo apt-get install -y wget
           rm -rf dist
           mkdir -p dist
-          cp index.html styles.css app.js dist/
-          cp -R site dist/site
-          cp -R stitch-source dist/stitch-source
-          test -f dist/index.html
-          test -f dist/stitch-source/stitch_elevenlabs_voice_ai_studio/01._overview/code.html
+          wget \
+            --mirror \
+            --page-requisites \
+            --convert-links \
+            --adjust-extension \
+            --span-hosts \
+            --domains=join.elevenlabs.io,eleven-public-cdn.elevenlabs.io \
+            --no-host-directories \
+            --directory-prefix=dist \
+            --no-parent \
+            --https-only \
+            --timeout=30 \
+            --tries=3 \
+            --wait=1 \
+            https://join.elevenlabs.io/
+          test -s dist/index.html
+          echo "Downloaded files:"
+          find dist -type f | wc -l
+          du -sh dist
 
-      - name: Deploy to Firebase Hosting
+      - name: Deploy the downloaded mirror to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
