@@ -79,7 +79,10 @@
     const signup = state.page === "signup";
     return '<div class="auth-viewport"><section class="auth-card" aria-labelledby="authTitle">' +
       '<h1 id="authTitle">' + (signup ? "Create an account" : "Welcome back") + '</h1>' +
-      '<form class="auth-form ' + (signup ? "auth-signup-form" : "") + '" id="authForm" novalidate>' +
+      '<div class="auth-oauth-stack">' +
+        '<button class="auth-oauth-button" type="button" data-action="auth-google"><span class="auth-oauth-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.88c-.58 2.96-2.27 5.47-4.8 7.16l7.72 6C44.31 38.05 46.98 31.9 46.98 24.55Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.13.79-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.9.93 7.59 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.82l-7.72-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.9l-7.98 6.2C6.51 42.62 14.62 48 24 48Z"/></svg></span><span>Continue with Google</span></button>' +
+      '</div><hr class="auth-divider">' +
+      '<form class="auth-form ' + (signup ? "auth-signup-form" : "") + '" id="authForm" novalidate>'
         '<label class="auth-field"><span>Email</span><input id="authEmail" name="email" type="email" autocomplete="email" spellcheck="false" required aria-invalid="false" aria-describedby="authEmailError"><small class="auth-field-error" id="authEmailError" aria-live="polite" hidden></small></label>' +
         '<label class="auth-field"><span class="auth-password-label"><span>Password</span>' + (signup ? "" : '<button type="button" class="auth-text-link" data-action="auth-forgot">Forgot your password?</button>') + '</span>' +
           '<span class="auth-password-wrap"><input id="authPassword" name="password" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" minlength="' + (signup ? "8" : "6") + '" required aria-invalid="false" ' + (signup ? 'aria-describedby="authPasswordHint"' : "") + '><button type="button" class="auth-eye" data-action="auth-toggle-password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button></span>' +
@@ -129,6 +132,8 @@
     if(submit){submit.disabled=busy;submit.classList.toggle("is-loading",busy);}
     if(spinner)spinner.hidden=!busy;
     if(label)label.textContent=busy?(signup?"Creating account…":"Signing in…"):(signup?"Sign up":"Sign in");
+    const google=document.querySelector("[data-action='auth-google']");
+    if(google)google.disabled=busy;
   }
   function bindAuthPage(){
     const form=$("#authForm");if(!form)return;
@@ -208,6 +213,21 @@
     // Reload only after Firebase has confirmed the persisted session.
     window.location.replace(routePaths.apphome || "/home/apps/");
   }
+  async function startGoogleAuth(){
+    if(!firebaseAuth){authMessage("Firebase Authentication could not initialize. Check the Firebase Hosting setup for this site.");return;}
+    const google=document.querySelector("[data-action='auth-google']");
+    if(google)google.disabled=true;
+    authMessage("Connecting to Google…","info");
+    try{
+      await authPersistenceReady;
+      const provider=new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:"select_account"});
+      await firebaseAuth.signInWithRedirect(provider);
+    }catch(error){
+      authMessage(authErrorText(error));
+      if(google)google.disabled=false;
+    }
+  }
   async function sendAuthPasswordReset(){
     const email=$("#authEmail")?.value.trim();
     if(!email){authMessage("Enter your email address first.");$("#authEmail")?.focus();return;}
@@ -229,9 +249,16 @@
       console.warn("Firebase LOCAL persistence is unavailable; trying SESSION persistence.", error);
       return firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
     });
-    authPersistenceReady.then(() => firebaseAuth.getRedirectResult()).catch(error => {
-      authRedirectError = authErrorText(error);
-      if (state.page === "signin" || state.page === "signup") authMessage(authRedirectError);
+    authPersistenceReady.then(async () => {
+      try{
+        const result=await firebaseAuth.getRedirectResult();
+        if(result?.user && (state.page==="signin" || state.page==="signup")){
+          completeAuthNavigation(result.user);
+        }
+      }catch(error){
+        authRedirectError=authErrorText(error);
+        if(state.page==="signin" || state.page==="signup")authMessage(authRedirectError);
+      }
     });
     firebaseAuth.onAuthStateChanged(user => {
       authReady = true;
@@ -1181,6 +1208,7 @@ print(response.status_code)`
       case "invite-team":toast("Team invitations will be available when workspace collaboration is connected.");break;
       case "auth-signout":if(firebaseAuth)firebaseAuth.signOut().then(()=>navigate("home",{replace:true})).catch(error=>toast(authErrorText(error)));else navigate("home",{replace:true});break;
       case "auth-forgot":sendAuthPasswordReset();break;
+      case "auth-google":startGoogleAuth();break;
       case "auth-switch":authRedirectError="";navigate(el.dataset.mode==="signup"?"signup":"signin");break;
       case "auth-signup":if(authUser||firebaseAuth?.currentUser)navigate("apphome");else navigate("signup");break;
       case "auth-legal":toast("OpenVoice Labs legal documents are being prepared for publication.");break;
