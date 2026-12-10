@@ -57,8 +57,13 @@ jobs:
           if (persistenceSetup < 0 || redirectResult < persistenceSetup || !authInit.includes("firebaseAuth.onAuthStateChanged")) {
             fail("Firebase persistence, redirect-result handling and auth-state listener must initialize in order.");
           }
-          if (!app.includes("await authPersistenceReady;\\n        let credential;")) {
-            fail("Email sign-in/sign-up must wait for Firebase persistence.");
+          const emailSubmitStart = app.indexOf('form.addEventListener("submit"');
+          const emailSubmitEnd = app.indexOf("    update();", emailSubmitStart);
+          const emailSubmitBlock = app.slice(emailSubmitStart, emailSubmitEnd);
+          if (emailSubmitStart < 0 || emailSubmitEnd < 0 ||
+              !emailSubmitBlock.includes("await authPersistenceReady;") ||
+              emailSubmitBlock.indexOf("await authPersistenceReady;") > emailSubmitBlock.indexOf("let credential;")) {
+            fail("Email sign-in/sign-up must wait for Firebase persistence before authenticating.");
           }
           if (!app.includes("await authPersistenceReady;await firebaseAuth.signInWithRedirect(provider)") ||
               !app.includes("await authPersistenceReady; await firebaseAuth.signInWithRedirect(provider)")) {
