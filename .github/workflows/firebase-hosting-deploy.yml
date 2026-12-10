@@ -83,15 +83,16 @@ jobs:
             fail("OpenRouter speech catalogue must include all current speech models with verified pricing status.");
           }
           for (const id of ["ttsOpenRouterModelSearch", "ttsOpenRouterModelFilter",
-                            "ttsOpenRouterVoiceSearch", "agentOpenRouterControls",
-                            "agentOpenRouterModelSearch", "agentOpenRouterModelFilter"]) {
+                            "ttsOpenRouterVoiceSearch", "agentOpenRouterControls"]) {
             if (!app.includes('id="' + id + '"')) fail("Global speech discovery is missing #" + id + ".");
           }
-          if (!app.includes('value="paid"') ||
+          if (!app.includes('value="all"') ||
+              !app.includes('value="paid"') ||
               !app.includes('value="unlisted"') ||
               !app.includes('ttsOpenRouterModelFilter: "free"') ||
-              !app.includes("openRouterPricingStatus(model)")) {
-            fail("OpenRouter models must have searchable all/free/paid/unpriced filters with free as the safe default.");
+              !app.includes("openRouterPricingStatus(model)") ||
+              !app.includes('models=(state.ttsOpenRouterModels||[]).filter(item=>item.isFree===true)')) {
+            fail("TTS must offer all/free/paid/unpriced models, default to free, and keep voice-agent tests free by default.");
           }
           for (const provider of ["chatterbox", "indicf5", "svara"]) {
             if (!app.includes('option value="' + provider + '"')) {
