@@ -2513,3 +2513,23 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
 .ovl-compact-select-option[hidden]{display:none}
 @keyframes ovlSelectIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.ovl-compact-select-panel{animation:none}}
+
+/* OpenVoice Agents: distinguish local microphone visualizer from hosted chat */
+.agents-voice-caption{max-width:min(92%,620px);font-size:12px;line-height:1.45;letter-spacing:.01em}
+.agents-voice-view:has(.agents-call-button.is-active) .agents-voice-caption{color:#416a55;font-weight:600}
+.agents-chat-status{min-height:19px}
+.agents-chat-status i{flex:none;transition:background .18s,box-shadow .18s}
+.agents-chat-status[data-state="loading"] i{background:#b68b42;box-shadow:0 0 0 3px #b68b421a;animation:agentsStatusPulse 1s ease-in-out infinite}
+.agents-chat-status[data-state="connected"] i{background:#3f9b6a;box-shadow:0 0 0 3px #3f9b6a1a}
+.agents-chat-status[data-state="error"] i{background:#c35b57;box-shadow:0 0 0 3px #c35b571a}
+.agents-chat-status[data-state="needs-auth"] i{background:#9b8a62}
+.agents-chat-status small{max-width:58%;text-align:right;line-height:1.35}
+@keyframes agentsStatusPulse{50%{opacity:.45;box-shadow:0 0 0 5px #b68b420a}}
+@media(max-width:560px){
+  .agents-voice-caption{font-size:10px;max-width:95%;bottom:14px}
+  .agents-chat-status{align-items:flex-start;flex-wrap:wrap}
+  .agents-chat-status small{width:100%;max-width:none;margin-left:13px;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){
+  .agents-chat-status[data-state="loading"] i{animation:none}
+}
