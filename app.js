@@ -1301,15 +1301,26 @@ print(response.status_code)`
     if(!response.ok)throw new Error(data.message||"The OpenVoice backend request failed.");
     return data;
   }
-  async function openVoiceAudio(text,speed=1){
+  async function openVoiceAudio(text,options={}){
     const user=firebaseAuth?.currentUser;
     if(!user)throw new Error("Please sign in before generating speech.");
     if(!OPENVOICE_API_BASE)throw new Error("Backend URL is not configured. Check the Render API URL in index.html.");
     const token=await user.getIdToken();
+    const payload={
+      text,
+      language:options.language||"en",
+      provider:options.provider||"auto",
+      exaggeration:Number(options.exaggeration??0.5),
+      pace:Number(options.pace??0.5),
+      temperature:Number(options.temperature??0.8),
+      seed:Number(options.seed??0),
+      referenceAudioBase64:options.referenceAudioBase64||"",
+      referenceText:options.referenceText||""
+    };
     const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/generate",{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-      body:JSON.stringify({text,speed})
+      body:JSON.stringify(payload)
     });
     if(!response.ok){
       const data=await response.json().catch(()=>({}));
