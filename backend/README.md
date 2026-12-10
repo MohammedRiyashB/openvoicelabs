@@ -26,3 +26,13 @@ npm run dev
 ```
 
 This first milestone provides authenticated text-agent sessions and LLM replies. It does not yet provide live microphone streaming, speech-to-text, text-to-speech, WebSocket/WebRTC transport, billing, or persistent agent storage. Those require provider-specific integrations and will be added as separately tested milestones.
+
+
+## Text-to-speech
+
+- `POST /api/v1/tts/generate` requires a Firebase ID token.
+- JSON body: `{ "text": "Hello from OpenVoiceLabs", "speed": 1.0 }`.
+- Returns an audio response for direct playback or download.
+- Default provider: public Hugging Face Space `fdaudens/kokoro-mcp` (Kokoro-82M).
+- The current provider supports English (US), the Kokoro Heart voice and speed from 0.5x to 2.0x. Other voice and prosody controls are not passed through.
+- Optional Render variables: `HF_TTS_SPACE` and `HF_TOKEN` (only needed when using a private Space).
