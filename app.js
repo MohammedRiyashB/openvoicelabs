@@ -55,7 +55,7 @@
     ["as","Assamese","indicf5"],["bn","Bengali","indicf5"],["gu","Gujarati","indicf5"],["kn","Kannada","indicf5"],
     ["ml","Malayalam","indicf5"],["mr","Marathi","indicf5"],["or","Odia","indicf5"],["pa","Punjabi","indicf5"],
     ["ta","Tamil","indicf5"],["te","Telugu","indicf5"]
-  ].map(([code,name,provider],index)=>({code,name,provider,role:provider==="indicf5"?"Indian-language reference voice":"Multilingual built-in voice",desc:provider==="indicf5"?"Requires a voice sample and its transcript":"Built-in natural reference voice; optional voice styling sample",tags:[provider==="indicf5"?"IndicF5":"Chatterbox", "Speech synthesis"],initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]}));
+  ].map(([code,name,provider],index)=>({code,name,provider,providers:code==="hi"?["chatterbox","indicf5"]:[provider],role:provider==="indicf5"?"Indian-language reference voice":"Multilingual built-in voice",desc:provider==="indicf5"?"Requires a voice sample and its transcript":"Built-in natural reference voice; optional voice styling sample",tags:[provider==="indicf5"?"IndicF5":"Chatterbox", "Speech synthesis"],initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]}));
   const voices = ttsLanguageCatalog;
   const projects = [
     {name:"Product launch — English",type:"Text to speech",date:"Today · 10:42 AM",status:"Ready",glyph:"◉",color:"ic-purple"},
@@ -801,7 +801,7 @@
     const appPage=isProtectedPage(state.page);
     $("#pageContent").innerHTML=appPage?appShell(content):content;
     const agentChatLanguage=$("#agentChatLanguage");
-    if(agentChatLanguage){agentChatLanguage.innerHTML=ttsLanguageCatalog.map(item=>'<option value="'+item.code+'">'+escapeHtml(item.name)+'</option>').join("");agentChatLanguage.value=state.agentChatLanguage||"en";agentChatLanguage.addEventListener("change",e=>{state.agentChatLanguage=e.target.value;const indic=ttsLanguageCatalog.find(item=>item.code===e.target.value)?.provider==="indicf5";const transcript=$("#agentChatReferenceTextWrap");if(transcript)transcript.hidden=!indic;});
+    if(agentChatLanguage){agentChatLanguage.innerHTML=ttsLanguageCatalog.map(item=>'<option value="'+item.code+'">'+escapeHtml(item.name)+'</option>').join("");agentChatLanguage.value=state.agentChatLanguage||"en";const activeChatIndic=ttsLanguageCatalog.find(item=>item.code===agentChatLanguage.value)?.provider==="indicf5";const chatTranscriptWrap=$("#agentChatReferenceTextWrap");if(chatTranscriptWrap)chatTranscriptWrap.hidden=!activeChatIndic;const chatSampleName=$("#agentChatVoiceSampleName");if(chatSampleName&&!state.agentChatReferenceAudioName)chatSampleName.textContent=activeChatIndic?"Required for IndicF5":"Optional for Chatterbox";agentChatLanguage.addEventListener("change",e=>{state.agentChatLanguage=e.target.value;const indic=ttsLanguageCatalog.find(item=>item.code===e.target.value)?.provider==="indicf5";const transcript=$("#agentChatReferenceTextWrap");if(transcript)transcript.hidden=!indic;const sampleName=$("#agentChatVoiceSampleName");if(sampleName&&!state.agentChatReferenceAudioName)sampleName.textContent=indic?"Required for IndicF5":"Optional for Chatterbox";});
       const chatSample=$("#agentChatVoiceSample");
       if(chatSample&&!chatSample.dataset.openVoiceBound){chatSample.dataset.openVoiceBound="true";chatSample.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{state.agentChatReferenceAudioBase64=await readAudioDataUrl(file);state.agentChatReferenceAudioName=file.name;const label=$("#agentChatVoiceSampleName");if(label)label.textContent=file.name+" · ready";}catch(error){e.target.value="";toast(error.message);}});}
       const chatConsent=$("#agentChatVoiceConsent");
@@ -1077,9 +1077,9 @@
     if(providerSelect){
       const chatterboxOption=providerSelect.querySelector('option[value="chatterbox"]');
       const indicOption=providerSelect.querySelector('option[value="indicf5"]');
-      if(chatterboxOption)chatterboxOption.disabled=info.provider!=="chatterbox";
-      if(indicOption)indicOption.disabled=info.provider!=="indicf5";
-      if(providerSelect.value!=="auto"&&providerSelect.value!==info.provider){providerSelect.value="auto";state.ttsProvider="auto";}
+      if(chatterboxOption)chatterboxOption.disabled=!info.providers.includes("chatterbox");
+      if(indicOption)indicOption.disabled=!info.providers.includes("indicf5");
+      if(providerSelect.value!=="auto"&&!info.providers.includes(providerSelect.value)){providerSelect.value="auto";state.ttsProvider="auto";}
     }
     const indic=selectedSpeechProvider()==="indicf5";
     const wrap=$("#ttsReferenceTextWrap");
