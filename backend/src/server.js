@@ -16,12 +16,20 @@ const spaceClients = new Map();
 const spaceEndpoints = new Map();
 const CHATTERBOX_LANGUAGES = ["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
 const INDIC_LANGUAGES = ["as","bn","gu","hi","kn","ml","mr","or","pa","ta","te"];
+const SVARA_LANGUAGES = {
+  as:"Assamese (অসমীয়া)", bn:"Bengali (বাংলা)", bho:"Bhojpuri (भोजपुरी)", brx:"Bodo (बर’/बड़ो)",
+  hne:"Chhattisgarhi (छत्तीसगढ़ी)", doi:"Dogri (डोगरी)", gu:"Gujarati (ગુજરાતી)", hi:"Hindi (हिन्दी)",
+  kn:"Kannada (ಕನ್ನಡ)", mai:"Maithili (मैथिली)", mag:"Magahi (मगही)", ml:"Malayalam (മലയാളം)",
+  mr:"Marathi (मराठी)", ne:"Nepali (नेपाली)", pa:"Punjabi (ਪੰਜਾਬੀ)", sa:"Sanskrit (संस्कृतम्)",
+  ta:"Tamil (தமிழ்)", te:"Telugu (తెలుగు)", "en-IN":"English (Indian)"
+};
+const SVARA_SPACE = process.env.HF_SVARA_TTS_SPACE || "kenpath/svara-tts";
 const LANGUAGE_NAMES = {
-  ar:"Arabic", da:"Danish", de:"German", el:"Greek", en:"English", es:"Spanish", fi:"Finnish",
+  ar:"Arabic", da:"Danish", de:"German", el:"Greek", en:"English", "en-IN":"English (Indian)", es:"Spanish", fi:"Finnish",
   fr:"French", he:"Hebrew", hi:"Hindi", it:"Italian", ja:"Japanese", ko:"Korean", ms:"Malay",
   nl:"Dutch", no:"Norwegian", pl:"Polish", pt:"Portuguese", ru:"Russian", sv:"Swedish",
-  sw:"Swahili", tr:"Turkish", zh:"Chinese", as:"Assamese", bn:"Bengali", gu:"Gujarati",
-  kn:"Kannada", ml:"Malayalam", mr:"Marathi", or:"Odia", pa:"Punjabi", ta:"Tamil", te:"Telugu"
+  sw:"Swahili", tr:"Turkish", zh:"Chinese", as:"Assamese", bn:"Bengali", bho:"Bhojpuri", brx:"Bodo", hne:"Chhattisgarhi", doi:"Dogri", gu:"Gujarati",
+  kn:"Kannada", mai:"Maithili", mag:"Magahi", ml:"Malayalam", mr:"Marathi", ne:"Nepali", or:"Odia", pa:"Punjabi", sa:"Sanskrit", ta:"Tamil", te:"Telugu"
 };
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "https://openvoicelabs.web.app,https://openvoicelabs.firebaseapp.com,http://localhost:5000,http://127.0.0.1:5000")
   .split(",").map((origin) => origin.trim()).filter(Boolean);
@@ -77,7 +85,7 @@ app.get("/api/health", (_req, res) => res.json({
     openRouter: Boolean(process.env.OPENROUTER_API_KEY),
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
-    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5"]
+    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5", "Svara TTS"]
   }
 }));
 
@@ -86,7 +94,8 @@ app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
     defaultProvider: "auto",
     providers: [
       { id: "chatterbox", name: "Chatterbox Multilingual", languages: CHATTERBOX_LANGUAGES, referenceVoiceOptional: true, textLimitPerChunk: 300 },
-      { id: "indicf5", name: "AI4Bharat IndicF5", languages: INDIC_LANGUAGES, referenceVoiceRequired: true, referenceTranscriptRequired: true }
+      { id: "indicf5", name: "AI4Bharat IndicF5", languages: INDIC_LANGUAGES, referenceVoiceRequired: true, referenceTranscriptRequired: true },
+      { id: "svara", name: "Svara TTS", languages: Object.keys(SVARA_LANGUAGES), voices: ["Male","Female"], emotionTags: ["neutral","formal","chat","clear","happy","surprise","sad","fear","anger","disgust"] }
     ],
     languages: Object.entries(LANGUAGE_NAMES).map(([code, name]) => ({
       code, name,
@@ -273,6 +282,8 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const language = typeof req.body?.language === "string" ? req.body.language.toLowerCase() : "en";
   const requestedProvider = typeof req.body?.provider === "string" ? req.body.provider.toLowerCase() : "auto";
+  const gender = req.body?.gender === "Male" ? "Male" : "Female";
+  const emotion = typeof req.body?.emotion === "string" ? req.body.emotion.toLowerCase() : "neutral";
   const exaggeration = req.body?.exaggeration === undefined ? 0.5 : Number(req.body.exaggeration);
   const temperature = req.body?.temperature === undefined ? 0.8 : Number(req.body.temperature);
   const pace = req.body?.pace === undefined ? 0.5 : Number(req.body.pace);
@@ -284,15 +295,21 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
     error: "unsupported_language", message: "Choose a language supported by the connected speech models."
   });
   let provider = requestedProvider;
-  if (provider === "auto") provider = CHATTERBOX_LANGUAGES.includes(language) ? "chatterbox" : "indicf5";
-  if (!["chatterbox","indicf5"].includes(provider)) return res.status(400).json({
-    error: "unsupported_provider", message: "Choose Auto, Chatterbox Multilingual or AI4Bharat IndicF5."
+  if (provider === "auto") provider = Object.hasOwn(SVARA_LANGUAGES, language) ? "svara" : (CHATTERBOX_LANGUAGES.includes(language) ? "chatterbox" : "indicf5");
+  if (!["chatterbox","indicf5","svara"].includes(provider)) return res.status(400).json({
+    error: "unsupported_provider", message: "Choose Auto, Chatterbox Multilingual, AI4Bharat IndicF5 or Svara TTS."
   });
   if (provider === "chatterbox" && !CHATTERBOX_LANGUAGES.includes(language)) return res.status(400).json({
     error: "language_provider_mismatch", message: "That language is not available in Chatterbox. Choose Auto or AI4Bharat IndicF5."
   });
   if (provider === "indicf5" && !INDIC_LANGUAGES.includes(language)) return res.status(400).json({
-    error: "language_provider_mismatch", message: "IndicF5 supports 11 Indian languages. Choose Chatterbox for this language."
+    error: "language_provider_mismatch", message: "IndicF5 supports 11 Indian languages."
+  });
+  if (provider === "svara" && !Object.hasOwn(SVARA_LANGUAGES, language)) return res.status(400).json({
+    error: "language_provider_mismatch", message: "Svara does not support this language option."
+  });
+  if (!["neutral","formal","chat","clear","happy","surprise","sad","fear","anger","disgust"].includes(emotion)) return res.status(400).json({
+    error: "invalid_emotion", message: "Choose a supported Svara emotion style."
   });
   if (![exaggeration,temperature,pace,seed].every(Number.isFinite) || exaggeration < 0.25 || exaggeration > 2 || temperature < 0.05 || temperature > 5 || pace < 0.2 || pace > 1 || seed < 0 || seed > 2147483647) {
     return res.status(400).json({ error: "invalid_voice_settings", message: "Check the voice expression, pace, temperature and seed settings." });
@@ -318,17 +335,21 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   });
 
   try {
-    const space = provider === "indicf5" ? INDICF5_SPACE : CHATTERBOX_SPACE;
-    const endpointName = provider === "indicf5" ? "synthesize_speech" : "generate_tts_audio";
+    const space = provider === "indicf5" ? INDICF5_SPACE : (provider === "svara" ? SVARA_SPACE : CHATTERBOX_SPACE);
+    const endpointName = provider === "indicf5" ? "synthesize_speech" : (provider === "svara" ? "generate_speech" : "generate_tts_audio");
     const client = await getSpaceClient(space);
     const endpoint = await getSpaceEndpoint(space, endpointName);
     const refFile = referenceBuffer ? handle_file(referenceBuffer) : null;
-    const chunks = splitText(text, provider === "indicf5" ? 420 : 280);
+    const chunks = splitText(text, provider === "indicf5" ? 420 : (provider === "svara" ? 240 : 280));
     const audioBuffers = [];
     for (const chunk of chunks) {
       let prediction;
       if (provider === "indicf5") {
         prediction = await client.predict(endpoint, [chunk, refFile, referenceText]);
+      } else if (provider === "svara") {
+        const styledText = emotion === "neutral" ? chunk : chunk + " <" + emotion + ">";
+        const SvaraTemp = Math.max(0.3, Math.min(1.2, temperature));
+        prediction = await client.predict(endpoint, [SVARA_LANGUAGES[language], gender, styledText, SvaraTemp, pace, 1.1, 2048]);
       } else {
         prediction = await client.predict(endpoint, [chunk, language, refFile, exaggeration, temperature, seed, pace]);
       }
