@@ -59,6 +59,9 @@ jobs:
           for (const id of ["authForm", "authEmail", "authPassword", "authStatus", "authSubmit"]) {
             if (!authMarkup.includes('id="' + id + '"')) fail("Auth form is missing #" + id + ".");
           }
+          if (!authMarkup.includes('id="authForm" novalidate>\' +\\n        \'<label class="auth-field"')) {
+            fail("Email and password fields must be concatenated into the returned auth page markup.");
+          }
 
           const authInitStart = app.indexOf("function initFirebaseAuth()");
           const authInitEnd = app.indexOf("function homePage()", authInitStart);
