@@ -221,9 +221,9 @@
   function renderLanding() {
     var token = ++currentPageToken;
     app.innerHTML = '<div class="screen-loading">Loading OpenVoiceLabs</div>';
-    fetch("stitch-source/openvoicelabs-redesign/landing/code.html", { cache: "no-cache" }).then(function (response) {
+    fetch(LANDING_SOURCE, { cache: "no-cache" }).then(function (response) {
       if (response.ok) return response;
-      return fetch(LANDING_SOURCE, { cache: "no-cache" });
+      return fetch("stitch-source/openvoicelabs-redesign/landing/code.html", { cache: "no-cache" });
     }).then(function (response) {
       if (response.ok) return response;
       return fetch(ROOT + "01._overview/code.html", { cache: "no-cache" });
