@@ -75,21 +75,12 @@ for (const item of screensToGenerate) {
   console.log("Generated", item.key, "=>", screenId);
 }
 
-console.log("Downloading Stitch HTML, screenshots and referenced assets...");
-const download = await project.downloadAssets(tempOutput, {
-  fileMode: 0o644,
-  assetsSubdir: "assets"
-});
-if (!download?.success) {
-  throw new Error(download?.error?.message || "Stitch export failed.");
-}
-if (download.warnings?.length) {
-  for (const warning of download.warnings) {
-    console.warn("Stitch export warning:", warning);
-  }
-}
-
+console.log("Fetching generated Stitch screens directly...");
+const screens = await project.screens();
+const finalOutput = "stitch-source/openvoicelabs-redesign";
+await fs.rm(finalOutput, { recursive: true, force: true });
 await fs.mkdir(finalOutput, { recursive: true });
+
 const manifest = {
   projectId,
   projectUrl: "https://stitch.withgoogle.com/projects/" + projectId,
@@ -98,36 +89,43 @@ const manifest = {
 };
 
 for (const item of generated) {
-  const trace = download.screens.find(entry =>
-    entry.screenId === item.screenId || item.screenId.endsWith(entry.screenId)
-  );
-  if (!trace) {
-    console.warn("No exported files found for", item.key, item.screenId);
-    continue;
+  const screen = screens.find(entry => entry.id === item.screenId || entry.screenId === item.screenId);
+  if (!screen) {
+    throw new Error("Generated Stitch screen not found in project: " + item.key + " (" + item.screenId + ")");
   }
-  const sourceDir = path.join(tempOutput, trace.screenSlug);
+
   const targetDir = path.join(finalOutput, item.key);
-  await fs.rm(targetDir, { recursive: true, force: true });
-  await fs.cp(sourceDir, targetDir, { recursive: true });
+  await fs.mkdir(targetDir, { recursive: true });
+  const html = await screen.getHtml();
+  if (typeof html !== "string" || !html.trim()) {
+    throw new Error("Stitch returned empty HTML for " + item.key);
+  }
+  await fs.writeFile(path.join(targetDir, "code.html"), html, "utf8");
+
+  try {
+    const png = await screen.getImage();
+    if (png && png.length) {
+      await fs.writeFile(path.join(targetDir, "screen.png"), png);
+    }
+  } catch (error) {
+    console.warn("Screenshot unavailable for", item.key, error?.message || error);
+  }
+
   manifest.screens.push({
     key: item.key,
     screenId: item.screenId,
     html: "stitch-source/openvoicelabs-redesign/" + item.key + "/code.html",
     screenshot: "stitch-source/openvoicelabs-redesign/" + item.key + "/screen.png"
   });
+  console.log("Exported", item.key, "=>", item.screenId);
 }
 
 if (manifest.screens.length !== generated.length) {
-  throw new Error(
-    "Stitch generated " + generated.length + " screens, but only " +
-    manifest.screens.length + " screen exports were found. Check the workflow logs."
-  );
+  throw new Error("Not all generated Stitch screens were exported.");
 }
 
 await fs.writeFile(
   path.join(finalOutput, "manifest.json"),
-  JSON.stringify(manifest, null, 2) + "\n"
+  JSON.stringify(manifest, null, 2) + "\\n"
 );
-await fs.rm(tempOutput, { recursive: true, force: true });
-console.log("Exported", manifest.screens.length, "Stitch screens and public assets.");
 console.log("Stitch project:", manifest.projectUrl);
