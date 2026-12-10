@@ -2,20 +2,57 @@
 
 Node.js 20 + Express backend for Render.
 
-## Routes
+## Live routes
 
-- `GET /api/health` — service and integration readiness.
-- `POST /api/v1/agents/session` — creates an authenticated text-agent session.
-- `POST /api/v1/agents/chat` — authenticated OpenRouter chat completion.
+- `GET /api/health` — public service and integration readiness.
+- `GET /api/v1/tts/catalog` — authenticated speech model and language catalog.
+- `POST /api/v1/agents/session` — creates an authenticated agent session.
+- `POST /api/v1/agents/chat` — authenticated OpenRouter chat completion with conversation history.
+- `POST /api/v1/tts/generate` — authenticated multilingual speech generation. Returns a WAV audio response.
 
-Protected routes require a Firebase ID token in `Authorization: Bearer <token>`. Firebase Admin verifies tokens. Provider secrets stay in Render environment variables and must never be placed in frontend JavaScript.
+All `/api/v1/*` routes require a Firebase ID token in `Authorization: Bearer <token>`. Firebase Admin verifies the token. OpenRouter and Hugging Face credentials remain server-side; never place provider keys in frontend JavaScript.
+
+## Connected providers
+
+**OpenRouter** generates the agent's text response. Set `OPENROUTER_API_KEY` and choose a model/router ID with `OPENROUTER_MODEL` (default: `openrouter/free`). The frontend sends only the Firebase ID token to this backend.
+
+**Chatterbox Multilingual** is the default global speech model. It supports 23 languages: Arabic, Danish, German, Greek, English, Spanish, Finnish, French, Hebrew, Hindi, Italian, Japanese, Korean, Malay, Dutch, Norwegian, Polish, Portuguese, Russian, Swedish, Swahili, Turkish and Chinese. It has a built-in language-matched voice; an optional permitted reference recording can guide speaker style. The hosted Space limits each inference call to 300 characters, so the backend splits longer scripts into short segments and combines the resulting WAV audio.
+
+**AI4Bharat IndicF5** is used for Indian languages outside the Chatterbox language set: Assamese, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Hindi is routed to Chatterbox by default but can be generated with IndicF5 by selecting that provider. IndicF5 requires a voice recording and the exact transcript spoken in that recording. Only use recordings you own or have explicit permission to use.
+
+The language list is model-dependent; this service does not claim support for every language. Shared public Hugging Face Spaces can be queued, paused or temporarily unavailable, and their availability is outside this app's control.
+
+## TTS request
+
+```json
+{
+  "text": "Hello from OpenVoiceLabs.",
+  "language": "en",
+  "provider": "auto",
+  "exaggeration": 0.5,
+  "pace": 0.5,
+  "temperature": 0.8,
+  "referenceAudioBase64": "",
+  "referenceText": ""
+}
+```
+
+- `language` is a supported language code from `GET /api/v1/tts/catalog`.
+- `provider` is `auto`, `chatterbox` or `indicf5`.
+- For IndicF5, include a base64 audio data URL and the exact `referenceText`.
+- Reference audio is limited to 4 MB. Script text is limited to 5,000 characters.
+- Response content type is `audio/wav`.
 
 ## Render environment variables
 
-- `FIREBASE_SERVICE_ACCOUNT_JSON`: complete Firebase service-account JSON as one JSON value. Generate it in Firebase Console → Project settings → Service accounts. Keep it private.
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: complete Firebase service-account JSON. Keep it private.
 - `OPENROUTER_API_KEY`: OpenRouter API key.
-- `OPENROUTER_MODEL`: model/router ID enabled in your OpenRouter account (default: `openrouter/free`).
+- `OPENROUTER_MODEL`: enabled OpenRouter model/router ID.
 - `ALLOWED_ORIGINS`: comma-separated frontend origins.
+- `APP_URL`: public frontend URL used in the OpenRouter request metadata.
+- `HF_TTS_SPACE`: Chatterbox Space ID; defaults to `ResembleAI/Chatterbox-Multilingual-TTS`.
+- `HF_INDIC_TTS_SPACE`: IndicF5 Space ID; defaults to `ai4bharat/IndicF5`.
+- `HF_TOKEN`: optional token for private or gated Hugging Face Spaces; not required for the public default Spaces.
 
 ## Local development
 
@@ -25,14 +62,6 @@ cp .env.example .env
 npm run dev
 ```
 
-This first milestone provides authenticated text-agent sessions and LLM replies. It does not yet provide live microphone streaming, speech-to-text, text-to-speech, WebSocket/WebRTC transport, billing, or persistent agent storage. Those require provider-specific integrations and will be added as separately tested milestones.
+## Not yet provided by this backend
 
-
-## Text-to-speech
-
-- `POST /api/v1/tts/generate` requires a Firebase ID token.
-- JSON body: `{ "text": "Hello from OpenVoiceLabs", "speed": 1.0 }`.
-- Returns an audio response for direct playback or download.
-- Default provider: public Hugging Face Space `fdaudens/kokoro-mcp` (Kokoro-82M).
-- The current provider supports English (US), the Kokoro Heart voice and speed from 0.5x to 2.0x. Other voice and prosody controls are not passed through.
-- Optional Render variables: `HF_TTS_SPACE` and `HF_TOKEN` (only needed when using a private Space).
+The current agent test is OpenRouter text chat followed by a separate hosted TTS request. It is not low-latency live voice streaming. Speech-to-text, WebSocket/WebRTC transport, transcription, dubbing, music, sound effects, image/video generation, payment processing and persistent agent/project storage need their own provider integrations. The remaining UI preview cards must not be treated as active services.
