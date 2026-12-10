@@ -46,6 +46,12 @@
     agentOpenRouterVoiceName: "",
     agentOpenRouterVoiceSearch: "",
     agentOpenRouterFormat: "mp3",
+    agentChatModels: [],
+    agentChatModelsLoaded: false,
+    agentChatModelsLoading: false,
+    agentChatModelId: "openrouter/free",
+    agentSpeechModelId: "auto",
+    agentModelsError: "",
     agentConversation: [],
     agentChatLanguage: "en",
     agentChatVoiceType: "default",
@@ -715,9 +721,21 @@
           <div class="agents-template-row"><span>START WITH A TEMPLATE</span><div><button type="button" data-agent-template="support">Customer support</button><button type="button" data-agent-template="sales">Sales assistant</button><button type="button" data-agent-template="booking">Appointment booking</button></div></div>
           <div class="agents-form-grid">
             <label class="agent-field agent-field-wide"><span>Agent name</span><input id="agentName" maxlength="60" value="My voice assistant" placeholder="e.g. Support assistant"></label>
-            <label class="agent-field"><span>Voice identity</span><select id="agentVoice"><option value="default">Natural model default</option><option value="Female">Female voice style · Svara</option><option value="Male">Male voice style · Svara</option><option value="reference">Use my permitted recording</option><option value="openrouter">OpenRouter · global voice catalogue</option></select></label>
-            <div class="agent-field agent-field-wide" id="agentOpenRouterControls" hidden></div>
+            <label class="agent-field"><span>Voice identity</span><select id="agentVoice"><option value="default">Natural model default</option><option value="Female">Female voice style · Svara</option><option value="Male">Male voice style · Svara</option><option value="reference">Use my permitted recording</option></select></label>
             <label class="agent-field"><span>Response language</span><select id="agentLanguage">${ttsLanguageCatalog.map(item=>'<option value="'+item.code+'" '+(item.code==="en"?"selected":"")+'>'+escapeHtml(item.name)+'</option>').join("")}</select></label>
+            <section class="agent-models-section agent-field-wide" aria-labelledby="agentModelsHeading">
+              <div class="agent-models-heading">
+                <div><span class="agents-builder-kicker">MODEL CONFIGURATION</span><h3 id="agentModelsHeading">Models</h3><p>Choose the AI model for replies and the speech model for voice output. Free models load automatically.</p></div>
+                <span class="agent-models-live"><i></i> LIVE CATALOG</span>
+              </div>
+              <div class="agent-models-grid">
+                <label class="agent-field"><span>Conversation model</span><select id="agentChatModel"><option value="openrouter/free" selected>Auto · OpenRouter free routing</option></select><small>Free text models only · OpenRouter</small></label>
+                <label class="agent-field"><span>Speech model</span><select id="agentSpeechModel"><option value="auto" selected>Auto · best available for language</option><option value="chatterbox">Chatterbox Multilingual</option><option value="svara">Svara TTS</option><option value="indicf5">AI4Bharat IndicF5</option></select><small>Free OpenRouter speech models are added automatically.</small></label>
+              </div>
+              <div class="agent-speech-model-options" id="agentSpeechModelOptions" hidden></div>
+              <p class="agent-models-status" id="agentModelsStatus" role="status" aria-live="polite">Loading free OpenRouter models when the agent builder opens…</p>
+            </section>
+
             <label class="agent-field agent-field-wide"><span>Reference voice sample · your recording or a voice you have permission to use</span><input id="agentVoiceSample" type="file" accept="audio/*"><small id="agentVoiceSampleName">Optional for Chatterbox; required for IndicF5 languages.</small></label><label class="agent-field agent-field-wide"><span><input id="agentVoiceConsent" type="checkbox"> I own this recording or have explicit permission to use this voice.</span></label>
             <label class="agent-field agent-field-wide" id="agentReferenceTextWrap" hidden><span>Exact transcript of the reference recording</span><textarea id="agentReferenceText" rows="3" placeholder="Write exactly what is spoken in your uploaded voice sample…"></textarea></label>
             <label class="agent-field agent-field-wide"><span>First message</span><input id="agentGreeting" maxlength="220" value="Hi! I’m your OpenVoice assistant. How can I help you today?" placeholder="What should the agent say first?"></label>
@@ -742,6 +760,16 @@
   function escapeHtml(value){return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
   function initAgentsWorkspace(){
     ["agentName","agentVoice","agentLanguage","agentGreeting"].forEach(id=>$("#"+id)?.addEventListener("input",updateAgentPreview));
+    $("#agentChatModel")?.addEventListener("change",event=>{
+      state.agentChatModelId=event.target.value||"openrouter/free";
+      updateAgentPreview();
+    });
+    $("#agentSpeechModel")?.addEventListener("change",event=>{
+      state.agentSpeechModelId=event.target.value||"auto";
+      state.agentOpenRouterModelId=state.agentSpeechModelId.startsWith("openrouter:")?state.agentSpeechModelId.slice(10):"";
+      updateAgentVoiceRequirements();
+      updateAgentPreview();
+    });
     $("#agentLanguage")?.addEventListener("change",()=>{updateAgentVoiceRequirements();updateAgentPreview();});
     $("#agentVoice")?.addEventListener("change",()=>{updateAgentVoiceRequirements();updateAgentPreview();});
     $("#agentVoiceSample")?.addEventListener("change",async e=>{
@@ -755,9 +783,69 @@
     $("#agentReferenceText")?.addEventListener("input",e=>state.agentReferenceText=e.target.value);
     $("#agentVoiceConsent")?.addEventListener("change",e=>state.agentVoiceConsent=e.target.checked);
     $("#agentTestForm")?.addEventListener("submit",e=>{e.preventDefault();sendAgentTestMessage()});
-    $("#agentVoice")?.addEventListener("change",()=>{updateAgentVoiceRequirements();updateAgentPreview();});
     updateAgentPreview();updateAgentVoiceRequirements();
+    loadOpenRouterAgentModels();
     loadOpenRouterSpeechModels();
+  }
+  async function loadOpenRouterAgentModels(){
+    if(state.agentChatModelsLoaded||state.agentChatModelsLoading)return;
+    state.agentChatModelsLoading=true;
+    const status=$("#agentModelsStatus");
+    if(status)status.textContent="Fetching verified-free OpenRouter chat models…";
+    try{
+      const user=firebaseAuth?.currentUser;
+      if(!user)throw new Error("Sign in to load your free OpenRouter models.");
+      if(!OPENVOICE_API_BASE)throw new Error("The Render backend URL is not configured.");
+      const token=await user.getIdToken();
+      const response=await fetch(OPENVOICE_API_BASE+"/api/v1/agents/models",{
+        headers:{Authorization:"Bearer "+token},
+        signal:AbortSignal.timeout(25000)
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.message||"Free OpenRouter chat models could not be loaded.");
+      state.agentChatModels=Array.isArray(data.models)?data.models.filter(model=>model.isFree===true):[];
+      state.agentChatModelsLoaded=true;
+      state.agentModelsError="";
+      syncAgentChatModelOptions();
+      if(status)status.textContent=state.agentChatModels.length
+        ?state.agentChatModels.length+" verified-free conversation models loaded automatically."
+        :"No individual free chat models are listed right now. Auto · OpenRouter free routing remains available.";
+    }catch(error){
+      state.agentModelsError=error.message||"Could not load OpenRouter models.";
+      state.agentChatModelsLoaded=true;
+      if(status)status.textContent=state.agentModelsError+" Auto free routing remains available.";
+    }finally{
+      state.agentChatModelsLoading=false;
+    }
+  }
+  function syncAgentChatModelOptions(){
+    const select=$("#agentChatModel");
+    if(!select)return;
+    const current=state.agentChatModelId||"openrouter/free";
+    select.innerHTML='<option value="openrouter/free">Auto · OpenRouter free routing</option>'+
+      (state.agentChatModels.length?'<optgroup label="Verified free chat models">'+state.agentChatModels.map(model=>'<option value="'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+' · FREE</option>').join("")+'</optgroup>':'');
+    if(current!=="openrouter/free"&&state.agentChatModels.some(model=>model.id===current))select.value=current;
+    else {state.agentChatModelId="openrouter/free";select.value="openrouter/free";}
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+    enhanceCompactSelects(select.parentElement||select);
+  }
+  function syncAgentSpeechModelOptions(){
+    const select=$("#agentSpeechModel");
+    if(!select)return;
+    const current=state.agentSpeechModelId||"auto";
+    const base='<option value="auto">Auto · best available for language</option>'+
+      '<option value="chatterbox">Chatterbox Multilingual</option>'+
+      '<option value="svara">Svara TTS</option>'+
+      '<option value="indicf5">AI4Bharat IndicF5</option>';
+    const models=(state.ttsOpenRouterModels||[]).filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free");
+    select.innerHTML=base+(models.length?'<optgroup label="OpenRouter · verified free speech models">'+models.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+' · FREE</option>').join("")+'</optgroup>':'');
+    if(current.startsWith("openrouter:")&&models.some(model=>"openrouter:"+model.id===current))select.value=current;
+    else if(["auto","chatterbox","svara","indicf5"].includes(current))select.value=current;
+    else {state.agentSpeechModelId="auto";select.value="auto";}
+    state.agentSpeechModelId=select.value;
+    state.agentOpenRouterModelId=select.value.startsWith("openrouter:")?select.value.slice(10):"";
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+    enhanceCompactSelects(select.parentElement||select);
   }
   function updateAgentVoiceRequirements(){
     const code=$("#agentLanguage")?.value||"en";
