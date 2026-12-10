@@ -1944,3 +1944,8 @@ body.auth-screen{background:#fff;color:#111827}
 .auth-signup-shell .auth-brand{margin:4px auto 25px}
 .auth-signup-shell .auth-brand-logo{width:176px}
 @media(max-width:480px){.auth-brand{margin-bottom:30px}.auth-brand-logo{width:164px;max-height:35px}}
+
+
+/* Prevent the default workspace shell flashing before app bootstrap finishes. */
+body.app-booting{background:#faf9f6}
+body.app-booting .app-shell{visibility:hidden}
