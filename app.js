@@ -123,7 +123,7 @@
   }
   function authBusy(busy){
     const signup=state.page==="signup",submit=$("#authSubmit"),spinner=$("#authSpinner"),label=$("#authSubmitText");
-    if(submit){submit.disabled=busy||!authFormValid();submit.classList.toggle("is-loading",busy);}
+    if(submit){submit.disabled=busy;submit.classList.toggle("is-loading",busy);}
     if(spinner)spinner.hidden=!busy;
     if(label)label.textContent=busy?(signup?"Creating account…":"Signing in…"):(signup?"Sign up":"Sign in");
     const google=document.querySelector("[data-action='auth-google']");if(google)google.disabled=busy;
@@ -131,7 +131,7 @@
   function bindAuthPage(){
     const form=$("#authForm");if(!form)return;
     const signup=state.page==="signup",email=$("#authEmail"),password=$("#authPassword");
-    const update=()=>{const btn=$("#authSubmit");if(btn)btn.disabled=!authFormValid();};
+    const update=()=>{const btn=$("#authSubmit");if(btn)btn.disabled=false;};
     email?.addEventListener("blur",()=>{
       const value=email.value.trim();
       if(value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");
