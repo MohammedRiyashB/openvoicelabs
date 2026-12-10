@@ -253,7 +253,8 @@
     for (var i = 0; i < aliases.length; i++) {
       if (value.indexOf(aliases[i][0]) !== -1) return aliases[i][1];
     }
-    if (value.indexOf("get started") !== -1 || value.indexOf("create free") !== -1 || value.indexOf("generate free") !== -1) return "sign-up";
+    if (value.indexOf("generate free") !== -1) return "text-to-speech";
+    if (value.indexOf("get started") !== -1 || value.indexOf("create free") !== -1) return "sign-up";
     if (value.indexOf("generate speech") !== -1 || value.indexOf("generate voice") !== -1) return "text-to-speech";
     if (value.indexOf("create voice") !== -1) return "voice-lab";
     if (value.indexOf("request demo") !== -1) return "help-support";
@@ -350,6 +351,16 @@
 
     var button = event.target.closest("button");
     if (button && !button.disabled) {
+      var buttonText = (button.innerText || button.textContent || "").toLowerCase();
+      if (button.closest("#screen-content")) {
+        if (buttonText.indexOf("continue to studio") !== -1 || buttonText.indexOf("skip setup") !== -1) {
+          event.preventDefault();
+          navigate("overview");
+          return;
+        }
+        if (button.id !== "audio-play") handleButton(button);
+        return;
+      }
       var buttonRoute = routeFromLabel(button.innerText || button.textContent);
       if (buttonRoute) {
         event.preventDefault();
