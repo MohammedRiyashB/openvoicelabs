@@ -350,7 +350,10 @@
       case "profile":openModal("profile");break;
       case "help":case "notifications":case "privacy":case "status":toast("This workspace section will be connected in a later release.");break;
       case "filter-projects":toast("Project filters will be available when project data is connected.");break;
-      case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(!prompt && !["clone","studio"].includes(kind)){toast("Add a prompt or instructions first.");break}if(["clone","studio"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a media file first.");break}toast("Your "+(pageNames[kind]||"workspace")+" setup is ready. Connect the backend to run generation.");break;}
+      case "studio-add-track":toast("Timeline layout is ready. Connect the production engine to add media tracks.");break;
+      case "agent-test":toast("Agent testing requires a connected realtime model.");break;
+      case "realtime-start":toast("Realtime sessions require a secure server-issued token.");break;
+      case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(["clone","align","media","remix"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a source file first.");break}if(kind==="clone"&&!$("#cloneConsent")?.checked){toast("Confirm you have permission to clone this voice.");break}if(["soundfx","music","voicedesign","dialogue","agents","align","media","remix","realtime","audionative"].includes(kind)&&!prompt){toast("Add the required prompt or content first.");break}toast("Your "+(pageNames[kind]||"workspace")+" is configured. Connect the backend to run this action.");break;}
     }
   }
   document.addEventListener("click",e=>{
