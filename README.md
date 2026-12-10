@@ -1,28 +1,26 @@
-# OpenVoice Labs — Frontend
+# OpenVoiceLabs
 
-A responsive, frontend-only AI voice workspace. The visual direction combines a focused voice-generation workspace with multilingual dubbing, audio transformation and voice discovery flows.
+OpenVoiceLabs is a branded AI voice and audio creation workspace. Its product direction covers a broad creative suite while using an original OpenVoiceLabs interface and identity.
 
-## Included
-- Home dashboard with quick actions and recent projects
-- Text-to-speech editor with voice selection, model/language settings, range controls and browser-native demo playback
-- Multilingual dubbing wizard: upload → language settings → review/export preview
-- Voice changer, speech-to-text and voice-isolator upload flows
-- Voice library with filters and favorites
-- Projects view with search
-- Responsive desktop and mobile navigation
+## Workspace screens
+- Home and Studio production workspace
+- Text to Speech and Text to Dialogue
+- AI Dubbing
+- Sound Effects and Music generation workspaces
+- Voice Changer, Speech to Text and Voice Isolator
+- Voice Design and Voice Cloning setup
+- Voice Library and My Voices
+- Conversational Agents workspace
+- Projects, API connection, Usage & Billing, and Settings
+
+## Current implementation status
+The repository currently contains a responsive frontend preview. Screens include interactive navigation, editors, upload selection, configuration controls, sample content and preview-mode actions. Generation, transcription, cloning, dubbing, music, sound effects, agent deployment, authentication, billing and persistent project storage are not live until connected to backend services and authorized AI providers. Demo actions must not be represented as completed generation.
 
 ## Run locally
-Open `index.html` in a browser, or serve the folder with any static web server.
+Open `index.html` in a browser, or serve this directory with a static web server.
 
 ## GitHub Pages
-In the repository settings, open **Pages**, choose **Deploy from a branch**, select `main` and the root folder, then save. No build step is required.
+In repository Settings → Pages, select **Deploy from a branch**, choose `main` and the root folder, then save.
 
-## Backend integration points
-The UI deliberately uses demo data. Connect APIs in `app.js` for:
-- Speech generation and generated audio playback
-- Voice catalog, voice previews, favorites and custom voices
-- Dubbing upload, translation, speaker detection, lip sync and export
-- Audio conversion, transcription and voice isolation
-- Authentication, projects, credits, billing and account settings
-
-The browser-native speech preview is only a local UI preview. It is not OpenVoice model output. No user files are uploaded by this frontend.
+## Backend integration
+Implement server-side routes for speech generation, transcription, voice design/cloning, dubbing, audio processing, music and sound effects, realtime agents, authentication, projects, billing and usage. Keep provider credentials server-side; never expose production API keys in browser code.
