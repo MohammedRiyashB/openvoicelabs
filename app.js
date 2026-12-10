@@ -9,7 +9,7 @@
     sourceLang: "Auto detect",
     targetLang: "Tamil",
     lipSync: true,
-    voiceFilter: "All voices",
+    voiceFilter: "All languages",
     voiceSearch: "",
     projectSearch: "",
     favorites: ["Maya Chen"],
@@ -19,7 +19,15 @@
     homeCarouselIndex: 0,
     sidebarMoreOpen: false,
     ttsAudioUrl: null,
-    ttsGenerating: false
+    ttsGenerating: false,
+    ttsLanguage: "en",
+    ttsProvider: "auto",
+    ttsReferenceAudioBase64: "",
+    ttsReferenceAudioName: "",
+    ttsReferenceText: "",
+    agentReferenceAudioBase64: "",
+    agentReferenceText: "",
+    agentConversation: []
   };
 
   const firebaseAuth = (() => { try { return window.firebase?.apps?.length ? window.firebase.auth() : null; } catch (_) { return null; } })();
@@ -29,14 +37,18 @@
   let authPersistenceReady = Promise.resolve();
   let authNavigationStarted = false;
 
-  const voices = [
-    {name:"Maya Chen",role:"Warm storyteller",desc:"Calm, expressive and conversational",tags:["Female","American","Warm"],initial:"M",tone:"tone-a"},
-    {name:"James Carter",role:"Confident narrator",desc:"Clear delivery with a rich low tone",tags:["Male","British","Narration"],initial:"J",tone:"tone-b"},
-    {name:"Ananya Rao",role:"Friendly presenter",desc:"Bright, natural and easy to listen to",tags:["Female","Indian","Friendly"],initial:"A",tone:"tone-c"},
-    {name:"Leo Martin",role:"Creative voice",desc:"Youthful energy with a playful edge",tags:["Male","American","Energetic"],initial:"L",tone:"tone-d"},
-    {name:"Sofia Laurent",role:"Elegant storyteller",desc:"Soft, measured and articulate",tags:["Female","French","Calm"],initial:"S",tone:"tone-e"},
-    {name:"Arjun Mehta",role:"Thoughtful narrator",desc:"Grounded voice for long-form content",tags:["Male","Indian","Deep"],initial:"A",tone:"tone-f"}
-  ];
+  const ttsLanguageCatalog = [
+    ["ar","Arabic","chatterbox"],["da","Danish","chatterbox"],["de","German","chatterbox"],["el","Greek","chatterbox"],
+    ["en","English","chatterbox"],["es","Spanish","chatterbox"],["fi","Finnish","chatterbox"],["fr","French","chatterbox"],
+    ["he","Hebrew","chatterbox"],["hi","Hindi","chatterbox"],["it","Italian","chatterbox"],["ja","Japanese","chatterbox"],
+    ["ko","Korean","chatterbox"],["ms","Malay","chatterbox"],["nl","Dutch","chatterbox"],["no","Norwegian","chatterbox"],
+    ["pl","Polish","chatterbox"],["pt","Portuguese","chatterbox"],["ru","Russian","chatterbox"],["sv","Swedish","chatterbox"],
+    ["sw","Swahili","chatterbox"],["tr","Turkish","chatterbox"],["zh","Chinese","chatterbox"],
+    ["as","Assamese","indicf5"],["bn","Bengali","indicf5"],["gu","Gujarati","indicf5"],["kn","Kannada","indicf5"],
+    ["ml","Malayalam","indicf5"],["mr","Marathi","indicf5"],["or","Odia","indicf5"],["pa","Punjabi","indicf5"],
+    ["ta","Tamil","indicf5"],["te","Telugu","indicf5"]
+  ].map(([code,name,provider],index)=>({code,name,provider,role:provider==="indicf5"?"Indian-language reference voice":"Multilingual built-in voice",desc:provider==="indicf5"?"Requires a voice sample and its transcript":"Built-in natural reference voice; optional voice styling sample",tags:[provider==="indicf5"?"IndicF5":"Chatterbox", "Speech synthesis"],initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]}));
+  const voices = ttsLanguageCatalog;
   const projects = [
     {name:"Product launch — English",type:"Text to speech",date:"Today · 10:42 AM",status:"Ready",glyph:"◉",color:"ic-purple"},
     {name:"Creator intro — Tamil",type:"AI dubbing",date:"Yesterday · 4:18 PM",status:"Ready",glyph:"◫",color:"ic-peach"},
