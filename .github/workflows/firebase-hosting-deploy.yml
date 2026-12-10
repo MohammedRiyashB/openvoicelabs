@@ -66,6 +66,24 @@ jobs:
               !backend.includes('requireFirebaseUser')) {
             fail("OpenRouter TTS catalogue and authenticated speech route must be present.");
           }
+          const demoRouteStart = backend.indexOf('app.post("/api/v1/tts/demo"');
+          const demoRouteEnd = backend.indexOf('app.get("/api/v1/tts/catalog"', demoRouteStart);
+          const demoRoute = demoRouteStart >= 0 && demoRouteEnd > demoRouteStart
+            ? backend.slice(demoRouteStart, demoRouteEnd) : "";
+          if (!demoRoute.includes("limit: 8") ||
+              !demoRoute.includes('sampleType === "creative"') ||
+              !demoRoute.includes('sampleType === "localization"') ||
+              !demoRoute.includes("localizationSamples") ||
+              !app.includes('"/api/v1/tts/demo"') ||
+              !app.includes("playHostedHomePreview") ||
+              app.includes("speechSynthesis") ||
+              app.includes("SpeechSynthesisUtterance") ||
+              app.toLowerCase().includes("browser voice")) {
+            fail("Homepage voice previews must use the rate-limited hosted TTS demo route, not browser speech.");
+          }
+          for (const id of ["creativeVoiceDescription", "localizePreviewStatus", "creativeDuration"]) {
+            if (!app.includes('id="' + id + '"')) fail("Hosted homepage audio preview is missing #" + id + ".");
+          }
           for (const id of ["ttsOpenRouterControls", "ttsOpenRouterCatalogStatus", "ttsProvider"]) {
             if (!app.includes('id="' + id + '"')) fail("OpenRouter TTS UI is missing #" + id + ".");
           }
