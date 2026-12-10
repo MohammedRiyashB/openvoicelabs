@@ -1404,3 +1404,31 @@ body.marketing-home .page-wrap,.marketing-shell{background:var(--ov-paper)!impor
  .closing-cta{margin-left:auto;margin-right:auto;width:calc(100% - 14vw)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.product-tab,.agents-orb,.agents-orb-aura{animation:none!important;transition:none!important}}
+
+
+/* Explicitly restore the shared wordmark in every brand slot. */
+body.marketing-home .marketing-header .marketing-brand,
+body.marketing-home .marketing-footer .marketing-brand{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex:0 0 178px!important;width:178px!important;min-width:178px!important;max-width:178px!important;
+ height:38px!important;overflow:visible!important;line-height:0!important;
+}
+body.marketing-home .marketing-header .brand-logo-img,
+body.marketing-home .marketing-footer .brand-logo-img,
+.sidebar .brand-logo-img{
+ display:block!important;visibility:visible!important;opacity:1!important;position:static!important;
+ transform:none!important;width:178px!important;height:auto!important;min-width:0!important;
+ max-width:178px!important;max-height:34px!important;aspect-ratio:auto!important;
+ object-fit:contain!important;object-position:left center!important;margin:0!important;padding:0!important;
+ border:0!important;background:transparent!important;
+}
+@media(max-width:760px){
+ body.marketing-home .marketing-header .marketing-brand,
+ body.marketing-home .marketing-footer .marketing-brand{
+  flex-basis:154px!important;width:154px!important;min-width:154px!important;max-width:154px!important;height:34px!important;
+ }
+ body.marketing-home .marketing-header .brand-logo-img,
+ body.marketing-home .marketing-footer .brand-logo-img{
+  width:154px!important;max-width:154px!important;max-height:30px!important;
+ }
+}
