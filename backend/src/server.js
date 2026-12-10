@@ -34,13 +34,61 @@ const LANGUAGE_NAMES = {
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "https://openvoicelabs.web.app,https://openvoicelabs.firebaseapp.com,http://localhost:5000,http://127.0.0.1:5000")
   .split(",").map((origin) => origin.trim()).filter(Boolean);
 
+
+let openRouterChatCache = { expiresAt: 0, models: [], fetchedAt: null };
+
+async function fetchOpenRouterChatCatalog(forceRefresh = false) {
+  if (!forceRefresh && openRouterChatCache.expiresAt > Date.now()) return openRouterChatCache;
+  const headers = process.env.OPENROUTER_API_KEY
+    ? { Authorization: "Bearer " + process.env.OPENROUTER_API_KEY }
+    : {};
+  const response = await fetch("https://openrouter.ai/api/v1/models?output_modalities=text", {
+    headers,
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!response.ok) throw new Error("OpenRouter chat model catalogue returned HTTP " + response.status + ".");
+  const payload = await response.json();
+  const models = (payload?.data || []).filter((item) => {
+    const architecture = item.architecture || {};
+    const inputs = architecture.input_modalities || item.input_modalities || [];
+    const outputs = architecture.output_modalities || item.output_modalities || [];
+    const pricing = item.pricing || {};
+    const requiredPrices = pricing.prompt !== undefined && pricing.prompt !== null &&
+      pricing.completion !== undefined && pricing.completion !== null &&
+      Number.isFinite(Number(pricing.prompt)) && Number.isFinite(Number(pricing.completion));
+    const allPricesZero = Object.values(pricing).every((value) => {
+      if (value === null || value === undefined || value === "") return true;
+      const amount = Number(value);
+      return Number.isFinite(amount) && amount === 0;
+    });
+    return inputs.includes("text") && outputs.includes("text") &&
+      requiredPrices && Number(pricing.prompt) === 0 &&
+      Number(pricing.completion) === 0 && allPricesZero;
+  }).map((item) => ({
+    id: item.id,
+    name: item.name || item.id,
+    description: typeof item.description === "string" ? item.description : "",
+    contextLength: Number(item.context_length) || null,
+    author: item.id?.split("/")[0] || "",
+    pricing: { prompt: item.pricing.prompt, completion: item.pricing.completion },
+    isFree: true
+  })).sort((a, b) => a.name.localeCompare(b.name));
+
+  openRouterChatCache = {
+    expiresAt: Date.now() + 5 * 60 * 1000,
+    models,
+    fetchedAt: new Date().toISOString()
+  };
+  return openRouterChatCache;
+}
+
 let openRouterSpeechCache = { expiresAt: 0, models: [], fetchedAt: null };
 
 async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
   if (!forceRefresh && openRouterSpeechCache.expiresAt > Date.now()) return openRouterSpeechCache;
   const [speechResponse, pricingResponse] = await Promise.all([
     fetch("https://openrouter.ai/api/v1/audio/speech/models", { signal: AbortSignal.timeout(20000) }),
-    fetch("https://openrouter.ai/api/v1/models?output_modalities=audio", { signal: AbortSignal.timeout(20000) }).catch(() => null)
+    fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", { signal: AbortSignal.timeout(20000) }).catch(() => null)
   ]);
   if (!speechResponse.ok) throw new Error("OpenRouter speech catalogue returned HTTP " + speechResponse.status + ".");
   const speechPayload = await speechResponse.json();
@@ -289,6 +337,25 @@ app.get("/api/v1/tts/openrouter-models", requireFirebaseUser, async (_req, res) 
   }
 });
 
+app.get("/api/v1/agents/models", requireFirebaseUser, async (_req, res) => {
+  try {
+    const catalog = await fetchOpenRouterChatCatalog();
+    res.set("Cache-Control", "private, max-age=300");
+    res.json({
+      provider: "OpenRouter",
+      defaultModel: "openrouter/free",
+      fetchedAt: catalog.fetchedAt,
+      models: catalog.models
+    });
+  } catch (error) {
+    console.error("OpenRouter chat model catalogue failed:", error.message);
+    res.status(502).json({
+      error: "openrouter_chat_catalog_unavailable",
+      message: "Free OpenRouter chat models could not be loaded. The automatic free route remains available."
+    });
+  }
+});
+
 app.post("/api/v1/agents/session", requireFirebaseUser, (req, res) => {
   const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 80) : "OpenVoice assistant";
   const instructions = typeof req.body?.instructions === "string" ? req.body.instructions.trim().slice(0, 4000) : "";
@@ -316,7 +383,24 @@ app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
   const history = Array.isArray(req.body?.history) ? req.body.history.slice(-20).filter((item) =>
     item && ["user","assistant"].includes(item.role) && typeof item.content === "string"
   ).map((item) => ({ role: item.role, content: item.content.slice(0, 4000) })) : [];
-  const model = process.env.OPENROUTER_MODEL || "openrouter/free";
+  const requestedModel = typeof req.body?.model === "string" ? req.body.model.trim() : "";
+  let model = "openrouter/free";
+  if (requestedModel && requestedModel !== "openrouter/free") {
+    try {
+      const catalog = await fetchOpenRouterChatCatalog();
+      if (!catalog.models.some((item) => item.id === requestedModel)) return res.status(400).json({
+        error: "unsupported_chat_model",
+        message: "Choose a currently available free OpenRouter chat model from the Models section."
+      });
+      model = requestedModel;
+    } catch (error) {
+      console.error("OpenRouter chat model validation failed:", error.message);
+      return res.status(502).json({
+        error: "chat_model_catalog_unavailable",
+        message: "The free model list is temporarily unavailable. Choose Auto · OpenRouter free routing and try again."
+      });
+    }
+  }
   const system = [
     instructions || "You are OpenVoiceLabs, a helpful, friendly and concise conversational voice assistant.",
     "Respond in natural spoken language. Avoid markdown tables, excessive formatting and long lists unless requested.",
@@ -352,7 +436,7 @@ app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
     if (typeof reply !== "string" || !reply.trim()) return res.status(502).json({
       error: "empty_provider_response", message: "The AI provider returned an empty response."
     });
-    res.json({ reply: reply.trim(), model: data.model || model, usage: data.usage || null });
+    res.json({ reply: reply.trim(), model: data.model || model, usage: data.usage || null, selectedModel: model });
   } catch (error) {
     console.error("Agent chat error:", error.message);
     res.status(error.name === "TimeoutError" ? 504 : 502).json({
@@ -481,7 +565,7 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
     try {
       const catalog = await fetchOpenRouterSpeechCatalog();
       const modelId = typeof req.body?.model === "string" ? req.body.model.trim() : "";
-      const selectedModel = catalog.models.find((item) => item.id === modelId);
+      const selectedModel = catalog.models.find((item) => item.id === modelId && item.isFree === true);
       if (!selectedModel) return res.status(400).json({
         error: "unknown_speech_model", message: "Choose a current OpenRouter text-to-speech model from the model list."
       });
