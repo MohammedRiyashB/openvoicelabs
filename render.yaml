@@ -24,5 +24,7 @@ services:
         value: ResembleAI/Chatterbox-Multilingual-TTS
       - key: HF_INDIC_TTS_SPACE
         value: ai4bharat/IndicF5
+      - key: HF_SVARA_TTS_SPACE
+        value: kenpath/svara-tts
       - key: HF_TOKEN
         sync: false
