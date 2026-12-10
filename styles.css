@@ -1130,3 +1130,97 @@ body.marketing-home .hero-bottom-line{
   .marketing-header .brand-logo-img{width:154px;height:28px}
   .marketing-footer .brand-logo-img{width:178px;height:31px}
 }
+
+
+/* One consistently sized, uncropped wordmark in every brand position */
+.brand-logo-img{
+  display:block!important;
+  width:178px!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:34px!important;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  overflow:visible!important;
+  line-height:normal!important;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-user-drag:none;
+  -webkit-touch-callout:none;
+}
+.marketing-brand:has(.brand-logo-img){
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:178px!important;
+  height:36px!important;
+  max-width:100%!important;
+  min-width:0!important;
+  flex:0 0 178px!important;
+  overflow:visible!important;
+  line-height:normal!important;
+  padding:0!important;
+  margin:0!important;
+}
+.marketing-header .marketing-brand,
+.marketing-footer .marketing-brand{
+  width:178px!important;
+  max-width:178px!important;
+  min-width:178px!important;
+  flex:0 0 178px!important;
+  overflow:visible!important;
+}
+.marketing-footer{
+  min-height:112px!important;
+  align-items:center!important;
+  overflow:visible!important;
+  padding-top:28px!important;
+  padding-bottom:28px!important;
+}
+.marketing-footer .marketing-brand .brand-logo-img{
+  width:178px!important;
+  height:auto!important;
+  max-height:34px!important;
+}
+.sidebar .brand{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-height:42px!important;
+  gap:0!important;
+  padding:0 11px 24px!important;
+  overflow:visible!important;
+}
+.sidebar .brand-logo-img{
+  width:178px!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:34px!important;
+  object-fit:contain!important;
+}
+@media(max-width:760px){
+  .marketing-header .marketing-brand,
+  .marketing-footer .marketing-brand{
+    width:154px!important;
+    max-width:154px!important;
+    min-width:154px!important;
+    flex:0 0 154px!important;
+  }
+  .marketing-header .brand-logo-img,
+  .marketing-footer .brand-logo-img{
+    width:154px!important;
+    max-width:154px!important;
+    height:auto!important;
+    max-height:30px!important;
+  }
+}
