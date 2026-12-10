@@ -259,6 +259,7 @@
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;
       if(!AudioContextClass)throw new Error("Audio analyser is not supported in this browser.");
       orbAudioContext=new AudioContextClass();
+      if(orbAudioContext.state==="suspended")await orbAudioContext.resume();
       const source=orbAudioContext.createMediaStreamSource(orbAudioStream);
       const analyser=orbAudioContext.createAnalyser();
       analyser.fftSize=256;
