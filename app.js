@@ -159,7 +159,7 @@
     firebaseAuth.getRedirectResult().catch(error=>{authRedirectError=authErrorText(error);if(state.page==="signin")authMessage(authRedirectError);});
     firebaseAuth.onAuthStateChanged(user=>{
       authUser=user||null;updateAuthChrome();
-      if(user&&state.page==="signin"){state.page="dashboard";render();}
+      if(user&&(state.page==="signin"||state.page==="home")){state.page="dashboard";render();}
     });
   }
 
@@ -680,6 +680,7 @@
 
   function navigate(page) {
     if(!pageNames[page])return;
+    if(page==="home"&&(authUser||firebaseAuth?.currentUser))page="dashboard";
     if(page!=="home"){stopOrbCapture();stopAgentDemo();destroyAgentOrbShader();}
     state.page=page;
     if(page==="dubbing")state.dubStep=1;
