@@ -67,22 +67,48 @@ for (const item of screensToGenerate) {
     throw new Error("Stitch API returned no screen data for " + item.key + ".");
   }
   const screenId = String(screenData.screenId || screenData.name || screenData.id).split("/").pop();
-  const screen = await project.getScreen(screenId);
+  const details = await stitch.callTool("get_screen", {
+    name: "projects/" + projectId + "/screens/" + screenId,
+    projectId,
+    screenId
+  });
 
   const targetDir = path.join(finalOutput, item.key);
   await fs.mkdir(targetDir, { recursive: true });
 
-  const html = await screen.getHtml();
-  if (typeof html !== "string" || !html.trim()) {
-    throw new Error("Stitch returned empty HTML for " + item.key);
+  const findDownloadUrl = (value) => {
+    if (!value || typeof value !== "object") return "";
+    if (typeof value.downloadUrl === "string") return value.downloadUrl;
+    for (const child of Object.values(value)) {
+      const found = findDownloadUrl(child);
+      if (found) return found;
+    }
+    return "";
+  };
+  const htmlAsset = details?.htmlCode;
+  let html = typeof htmlAsset === "string" ? htmlAsset : "";
+  if (!html) {
+    const htmlUrl = findDownloadUrl(htmlAsset) || findDownloadUrl(details);
+    if (htmlUrl) {
+      const response = await fetch(htmlUrl);
+      if (!response.ok) throw new Error("HTML download failed: HTTP " + response.status);
+      html = await response.text();
+    }
+  }
+  if (!html.trim()) {
+    console.error("Stitch get_screen response:", JSON.stringify(details).slice(0, 6000));
+    throw new Error("Stitch returned no downloadable HTML for " + item.key);
   }
   await fs.writeFile(path.join(targetDir, "code.html"), html, "utf8");
 
-  try {
-    const png = await screen.getImage();
-    if (png && png.length) await fs.writeFile(path.join(targetDir, "screen.png"), Buffer.from(png));
-  } catch (error) {
-    console.warn("Screenshot unavailable for", item.key, error?.message || error);
+  const imageUrl = findDownloadUrl(details?.screenshot);
+  if (imageUrl) {
+    try {
+      const response = await fetch(imageUrl);
+      if (response.ok) await fs.writeFile(path.join(targetDir, "screen.png"), Buffer.from(await response.arrayBuffer()));
+    } catch (error) {
+      console.warn("Screenshot unavailable for", item.key, error?.message || error);
+    }
   }
 
   manifest.screens.push({
