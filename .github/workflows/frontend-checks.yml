@@ -15,7 +15,9 @@ jobs:
         with:
           node-version: 20
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check site/public.js
       - name: Check entry point and Stitch routes
         run: |
           test -f index.html
