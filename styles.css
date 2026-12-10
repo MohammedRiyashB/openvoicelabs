@@ -1025,3 +1025,21 @@ body.marketing-home .marketing-footer{border-top:1px solid #e7e5e4}
  body.marketing-home .capability-heading>p{margin-top:16px}
  body.marketing-home .pricing-section{padding-left:16px;padding-right:16px}
 }
+
+
+/* Pricing plan extensions */
+.pricing-extra-row{max-width:1100px;margin:14px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.pricing-extra-card{min-height:82px;padding:16px 19px;background:#fff;border:1px solid #e7e5e4;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.pricing-extra-card>div{display:flex;flex-direction:column;gap:5px}
+.pricing-extra-card b{font-size:11px;letter-spacing:.8px;color:#0c0a09}
+.pricing-extra-card small{font-size:11px;color:#777169}
+.pricing-extra-card button{flex:none;border:1px solid #e7e5e4;border-radius:999px;background:#fff;padding:10px 14px;color:#0c0a09;font:500 11px/1 Inter,sans-serif}
+.pricing-extra-card:last-child button{background:#000;border-color:#000;color:#fff}
+.pricing-extra-card button span{margin-left:7px}
+body.marketing-home button:focus-visible,body.marketing-home a:focus-visible,body.marketing-home input:focus-visible{outline:2px solid #759c94;outline-offset:3px}
+@media(max-width:760px){
+ .pricing-extra-row{grid-template-columns:1fr;gap:9px}
+ .pricing-extra-card{min-height:76px;padding:14px}
+ .pricing-extra-card small{max-width:210px;line-height:1.45}
+ .pricing-extra-card button{font-size:10px;padding:9px 11px}
+}
