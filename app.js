@@ -334,6 +334,8 @@
   document.addEventListener("click",e=>{
     const page=e.target.closest("[data-page]");
     if(page){e.preventDefault();closeModal();navigate(page.dataset.page);return}
+    const tab=e.target.closest("[data-tab]");
+    if(tab){const parent=tab.closest(".workspace-tabs");parent?.querySelectorAll(".workspace-tab").forEach(x=>x.classList.toggle("active",x===tab));toast(tab.dataset.tab==="create"?"Create workspace selected":tab.dataset.tab==="history"?"History will appear when projects are connected":"Workspace settings selected");return}
     const action=e.target.closest("[data-action]");
     if(action){e.preventDefault();handleAction(action.dataset.action,action);return}
     const filter=e.target.closest("[data-filter]");
