@@ -56,15 +56,18 @@ const manifest = {
 
 for (const item of screensToGenerate) {
   console.log("Generating Stitch screen:", item.key);
-  const generation = await project.generate(item.prompt, "DESKTOP");
-  const screen = generation?.first || generation?.screens?.[0];
-  if (!screen) {
-    const count = generation?.screens?.length || 0;
-    throw new Error("Stitch generation returned no usable screen for " + item.key + " (count: " + count + ").");
+  const raw = await stitch.callTool("generate_screen_from_text", {
+    projectId,
+    prompt: item.prompt
+  });
+  const screenData = (raw?.outputComponents || [])
+    .flatMap(component => component?.design?.screens || [])
+    .find(entry => entry?.screenId || entry?.name || entry?.id);
+  if (!screenData) {
+    throw new Error("Stitch API returned no screen data for " + item.key + ".");
   }
-
-  const screenId = screen.id || screen.screenId;
-  if (!screenId) throw new Error("Generated screen has no ID for " + item.key);
+  const screenId = String(screenData.screenId || screenData.name || screenData.id).split("/").pop();
+  const screen = await project.getScreen(screenId);
 
   const targetDir = path.join(finalOutput, item.key);
   await fs.mkdir(targetDir, { recursive: true });
