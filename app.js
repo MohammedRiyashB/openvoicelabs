@@ -446,7 +446,9 @@
   function textPage() {
     const languageOptions = ttsLanguageCatalog.map(item => '<option value="' + item.code + '" ' + (state.ttsLanguage===item.code?'selected':'') + '>' + escapeHtml(item.name) + ' (' + item.code.toUpperCase() + ')</option>').join("");
     const selected = ttsLanguageCatalog.find(item=>item.code===state.ttsLanguage)||ttsLanguageCatalog[4];
-    const indic = state.ttsProvider==="indicf5" || (state.ttsProvider==="auto" && selected.provider==="indicf5");
+    const chosenProvider=state.ttsProvider==="auto"?selected.provider:state.ttsProvider;
+    const indic=chosenProvider==="indicf5";
+    const svara=chosenProvider==="svara";
     return `
       ${pageHeading("VOICE GENERATION","Text to speech","Create natural multilingual speech with real hosted voice models.",button("Browse voice library","voices","secondary-btn"))}
       <div class="tool-layout ovl-tts-layout">
@@ -457,9 +459,10 @@
           <div class="editor-toolbar"><span>Natural punctuation helps the model create pauses.</span><div class="toolbar-actions"><button class="mini-tool" title="Clear text" data-action="clear-text">⌫</button><button class="mini-tool" title="Insert sample" data-action="sample-text">✦</button></div></div>
           <div class="field-row tts-model-row">
             <div><div class="field-label">Language</div><select class="select" id="ttsLanguage">${languageOptions}</select></div>
-            <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option></select></div>
+            <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option></select></div>
           </div>
-          <div class="tts-reference-panel">
+          <div class="tts-svara-controls" id="ttsSvaraControls" ${svara?"":"hidden"}><div><div class="field-label">Voice type</div><select class="select" id="ttsGender"><option value="Female" ${state.ttsGender==="Female"?"selected":""}>Female voice</option><option value="Male" ${state.ttsGender==="Male"?"selected":""}>Male voice</option></select></div><div><div class="field-label">Speaking style</div><select class="select" id="ttsEmotion"><option value="neutral">Natural · neutral</option><option value="chat">Conversational</option><option value="formal">Formal</option><option value="clear">Clear</option><option value="happy">Happy</option><option value="surprise">Surprised</option><option value="sad">Sad</option><option value="fear">Fearful</option><option value="anger">Angry</option><option value="disgust">Disgust</option></select></div><p class="tts-reference-note">Svara supports expressive generation with two voice styles and emotion tags. Emotion is a generation hint, not a guarantee of a particular performance.</p></div>
+          <div class="tts-reference-panel" id="ttsReferencePanel" ${svara?"hidden":""}>
             <div class="editor-title"><h3>Voice identity</h3><small>${indic?"Required for Indian-language generation":"Optional · style speech with a recording you own"}</small></div>
             <label class="tts-upload" for="ttsVoiceSample"><span>＋</span><span><b id="ttsVoiceSampleName">${escapeHtml(state.ttsReferenceAudioName||"Upload a voice sample")}</b><small>WAV, MP3, M4A or WebM · maximum 4 MB</small></span><input id="ttsVoiceSample" type="file" accept="audio/*"></label>
             <label class="tts-consent"><input id="ttsVoiceConsent" type="checkbox"> I own this recording or have explicit permission to use this voice.</label>
@@ -486,7 +489,7 @@
           <div class="divider"></div>
           <div class="setting-row"><div><strong>Generation temperature</strong><small>Variation between generations</small></div><span class="slider-value" id="speechTemperatureValue">0.80</span></div>
           <input class="range" id="speechTemperature" type="range" min="0.05" max="2" step="0.05" value="0.8">
-          <div class="notice">${indic?"IndicF5 supports 11 Indian languages and requires a reference voice plus transcript.":"Chatterbox supports 23 languages with a built-in language-matched voice and optional reference voice."} Hosted Hugging Face capacity can affect queue time and availability.</div>
+          <div class="notice">${svara?"Svara supports 19 Indian/Indian-English language options and Male/Female voice styles.":indic?"IndicF5 supports 11 Indian languages and requires a reference voice plus transcript.":"Chatterbox supports 23 languages with a built-in language-matched voice and optional reference voice."} Hosted Hugging Face capacity can affect queue time and availability.</div>
           <button type="button" class="secondary-btn tts-library-link" data-page="voices">Explore all supported languages →</button>
         </aside>
       </div>`;
@@ -1085,15 +1088,23 @@
     if(providerSelect){
       const chatterboxOption=providerSelect.querySelector('option[value="chatterbox"]');
       const indicOption=providerSelect.querySelector('option[value="indicf5"]');
+      const svaraOption=providerSelect.querySelector('option[value="svara"]');
       if(chatterboxOption)chatterboxOption.disabled=!info.providers.includes("chatterbox");
       if(indicOption)indicOption.disabled=!info.providers.includes("indicf5");
+      if(svaraOption)svaraOption.disabled=!info.providers.includes("svara");
       if(providerSelect.value!=="auto"&&!info.providers.includes(providerSelect.value)){providerSelect.value="auto";state.ttsProvider="auto";}
     }
-    const indic=selectedSpeechProvider()==="indicf5";
+    const provider=selectedSpeechProvider();
+    const indic=provider==="indicf5";
+    const svara=provider==="svara";
+    const svaraControls=$("#ttsSvaraControls");
+    if(svaraControls)svaraControls.hidden=!svara;
+    const referencePanel=$("#ttsReferencePanel");
+    if(referencePanel)referencePanel.hidden=svara;
     const wrap=$("#ttsReferenceTextWrap");
     if(wrap)wrap.hidden=!indic;
     const model=$("#ttsOutputModel");
-    if(model)model.textContent=indic?"AI4Bharat IndicF5":"Chatterbox Multilingual";
+    if(model)model.textContent=indic?"AI4Bharat IndicF5":svara?"Svara TTS":"Chatterbox Multilingual";
     const note=document.querySelector(".tts-reference-note");
     if(note)note.textContent=indic
       ?"IndicF5 needs both the reference recording and its exact transcript. Use a voice you own or have explicit permission to use."
@@ -1115,6 +1126,8 @@
       }catch(error){e.target.value="";toast(error.message);}
     });
     $("#ttsReferenceText")?.addEventListener("input",e=>state.ttsReferenceText=e.target.value);
+    $("#ttsGender")?.addEventListener("change",e=>state.ttsGender=e.target.value);
+    $("#ttsEmotion")?.addEventListener("change",e=>state.ttsEmotion=e.target.value);
     $("#ttsVoiceConsent")?.addEventListener("change",e=>state.ttsVoiceConsent=e.target.checked);
     [["speechExpression","speechExpressionValue"],["speechPace","speechPaceValue"],["speechTemperature","speechTemperatureValue"]].forEach(([inputId,valueId])=>{
       $("#"+inputId)?.addEventListener("input",e=>{const n=$("#"+valueId);if(n)n.textContent=Number(e.target.value).toFixed(2);});
@@ -1160,6 +1173,8 @@
       temperature:Number($("#speechTemperature")?.value||0.8),
       referenceAudioBase64:state.ttsReferenceAudioBase64||"",
       voiceConsent:$("#ttsVoiceConsent")?.checked===true,
+      gender:$("#ttsGender")?.value||state.ttsGender||"Female",
+      emotion:$("#ttsEmotion")?.value||state.ttsEmotion||"neutral",
       referenceText:($("#ttsReferenceText")?.value||state.ttsReferenceText||"").trim()
     };
   }
@@ -1376,7 +1391,9 @@ print(response.status_code)`
       seed:Number(options.seed??0),
       referenceAudioBase64:options.referenceAudioBase64||"",
       referenceText:options.referenceText||"",
-      voiceConsent:options.voiceConsent===true
+      voiceConsent:options.voiceConsent===true,
+      gender:options.gender||"Female",
+      emotion:options.emotion||"neutral"
     };
     const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/generate",{
       method:"POST",
