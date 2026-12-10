@@ -18,7 +18,7 @@ All `/api/v1/*` routes require a Firebase ID token in `Authorization: Bearer <to
 
 **Chatterbox Multilingual** is the default global speech model. It supports 23 languages: Arabic, Danish, German, Greek, English, Spanish, Finnish, French, Hebrew, Hindi, Italian, Japanese, Korean, Malay, Dutch, Norwegian, Polish, Portuguese, Russian, Swedish, Swahili, Turkish and Chinese. It has a built-in language-matched voice; an optional permitted reference recording can guide speaker style. The hosted Space limits each inference call to 300 characters, so the backend splits longer scripts into short segments and combines the resulting WAV audio.
 
-**AI4Bharat IndicF5** is used for Indian languages outside the Chatterbox language set: Assamese, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Hindi is routed to Chatterbox by default but can be generated with IndicF5 by selecting that provider. IndicF5 requires a voice recording and the exact transcript spoken in that recording. Only use recordings you own or have explicit permission to use.
+**Svara TTS** is the automatic choice for 18 Indian languages plus Indian English: Assamese, Bengali, Bhojpuri, Bodo, Chhattisgarhi, Dogri, Gujarati, Hindi, Kannada, Maithili, Magahi, Malayalam, Marathi, Nepali, Punjabi, Sanskrit, Tamil and Telugu, plus English (Indian). It provides Male/Female voice styles and emotion tags. **AI4Bharat IndicF5** remains an optional reference-voice model for 11 Indian languages: Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. IndicF5 requires a voice recording and the exact transcript spoken in that recording. Only use recordings you own or have explicit permission to use.
 
 The language list is model-dependent; this service does not claim support for every language. Shared public Hugging Face Spaces can be queued, paused or temporarily unavailable, and their availability is outside this app's control.
 
@@ -38,7 +38,7 @@ The language list is model-dependent; this service does not claim support for ev
 ```
 
 - `language` is a supported language code from `GET /api/v1/tts/catalog`.
-- `provider` is `auto`, `chatterbox` or `indicf5`.
+- `provider` is `auto`, `chatterbox`, `indicf5` or `svara`.
 - For IndicF5, include a base64 audio data URL and the exact `referenceText`.
 - Reference audio is limited to 4 MB. Script text is limited to 5,000 characters.
 - Response content type is `audio/wav`.
@@ -52,6 +52,7 @@ The language list is model-dependent; this service does not claim support for ev
 - `APP_URL`: public frontend URL used in the OpenRouter request metadata.
 - `HF_TTS_SPACE`: Chatterbox Space ID; defaults to `ResembleAI/Chatterbox-Multilingual-TTS`.
 - `HF_INDIC_TTS_SPACE`: IndicF5 Space ID; defaults to `ai4bharat/IndicF5`.
+- `HF_SVARA_TTS_SPACE`: Svara Space ID; defaults to `kenpath/svara-tts`.
 - `HF_TOKEN`: optional token for private or gated Hugging Face Spaces; not required for the public default Spaces.
 
 ## Local development
