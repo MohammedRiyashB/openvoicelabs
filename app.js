@@ -35,7 +35,7 @@
     {name:"Podcast episode 08",type:"Voice changer",date:"Dec 08 · 11:06 AM",status:"Draft",glyph:"⌁",color:"ic-mint"},
     {name:"Studio notes",type:"Speech to text",date:"Dec 06 · 8:34 PM",status:"Ready",glyph:"≋",color:"ic-blue"}
   ];
-  const pageNames = {home:"Home",studio:"Studio",text:"Text to speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",agents:"Agents",projects:"Projects",api:"API keys",usage:"Usage & billing",settings:"Settings",media:"Image & video",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in"};
+  const pageNames = {home:"Home",studio:"Studio",text:"Text to speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",agents:"Agents",projects:"Projects",api:"API keys",usage:"Usage & billing",settings:"Settings",media:"Image & video",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in",dashboard:"Dashboard"};
   const languages = ["Tamil","English","Hindi","Telugu","Malayalam","Kannada","Bengali","Marathi","Spanish","French","German","Japanese","Korean","Arabic","Portuguese"];
 
   function pageHeading(kicker,title,desc,button="") {
@@ -102,7 +102,7 @@
   }
   function authFormValid(){
     const email=$("#authEmail")?.value.trim()||"",password=$("#authPassword")?.value||"",name=$("#authName")?.value.trim()||"";
-    return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)&&password.length>=6&&(state.authMode!=="signup"||name.length>0);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&password.length>=6&&(state.authMode!=="signup"||name.length>0);
   }
   function authBusy(busy){
     const submit=$("#authSubmit"),spinner=$("#authSpinner"),label=$("#authSubmitText");
@@ -159,8 +159,26 @@
     firebaseAuth.getRedirectResult().catch(error=>{authRedirectError=authErrorText(error);if(state.page==="signin")authMessage(authRedirectError);});
     firebaseAuth.onAuthStateChanged(user=>{
       authUser=user||null;updateAuthChrome();
-      if(user&&state.page==="signin"){state.page="home";render();}
+      if(user&&state.page==="signin"){state.page="dashboard";render();}
     });
+  }
+
+
+  function dashboardPage(){
+    const first=(authUser?.displayName||authUser?.email?.split("@")[0]||"there").split(" ")[0];
+    const identity=authUser?.email?"Signed in as "+escapeHtml(authUser.email):"Your creative workspace is ready.";
+    return `
+      ${pageHeading("YOUR WORKSPACE","Welcome back, ${escapeHtml(first)}","Pick up where you left off or start something new.",'<button class="primary-btn" data-action="create">＋ Create new</button>')}
+      <section class="hero-card"><div class="hero-content"><span class="hero-pill"><i></i> OPENVOICE WORKSPACE</span><h2>Turn your next idea into a voice experience.</h2><p>Create expressive speech, build conversational agents and bring your projects together in one place.</p><button class="primary-btn" data-page="agents">Build a voice agent <span>↗</span></button></div><div class="hero-art"><div class="wave-ring"></div><div class="wave-ring two"></div><div class="orb"></div><span class="floating-label one">Voice agents</span><span class="floating-label two">Creative studio</span></div></section>
+      <div class="section-head"><div><h3>Quick start</h3><p>Jump straight into a workspace</p></div></div>
+      <div class="quick-grid">
+        <button class="quick-card" data-page="agents"><span class="quick-icon ic-mint">◎</span><strong>Voice agents</strong><small>Build and test conversational assistants</small><span class="quick-arrow">↗</span></button>
+        <button class="quick-card" data-page="text"><span class="quick-icon ic-purple">◉</span><strong>Text to speech</strong><small>Turn scripts into spoken audio</small><span class="quick-arrow">↗</span></button>
+        <button class="quick-card" data-page="dubbing"><span class="quick-icon ic-peach">◫</span><strong>Dubbing</strong><small>Localize audio and video</small><span class="quick-arrow">↗</span></button>
+        <button class="quick-card" data-page="studio"><span class="quick-icon ic-blue">▦</span><strong>Studio</strong><small>Bring production pieces together</small><span class="quick-arrow">↗</span></button>
+      </div>
+      <div class="bottom-grid"><section class="panel"><div class="panel-head"><div><h3>Recent projects</h3><small>Your latest workspace activity</small></div><button class="text-link" data-page="projects">View all ↗</button></div><div class="project-list">${projectRows()}</div></section><aside class="activity-card"><h3>Your workspace</h3><p>${identity} Your agent drafts stay saved in this browser.</p><button class="secondary-btn" data-page="agents">Open agents</button></aside></div>
+    `;
   }
 
   function homePage() {
@@ -455,7 +473,7 @@
   function render() {
     document.body.classList.toggle("marketing-home",state.page==="home");
     document.body.classList.toggle("auth-screen",state.page==="signin");
-    const pages={signin:authPage,home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
+    const pages={signin:authPage,dashboard:dashboardPage,home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
     $("#pageContent").innerHTML=(pages[state.page]||homePage)();
     if(state.page==="home"){initAgentOrbShader();updatePricing("yearly");updateHeroProductPreview("agents")}else{destroyAgentOrbShader();stopCreativeWave()}
     $("#pageCrumb").textContent=pageNames[state.page]||"Home";
@@ -905,7 +923,7 @@ print(response.status_code)`
       case "favorite":{const name=el.dataset.voice;if(state.favorites.includes(name))state.favorites=state.favorites.filter(x=>x!==name);else state.favorites.push(name);if(state.page==="voices")render();break}
       case "use-voice":{const name=el.dataset.voice;closeModal();navigate("text");setTimeout(()=>{const v=voices.find(x=>x.name===name);if(v){$("#selectedVoice").textContent=v.name;$("#selectedVoiceInfo").textContent=v.role+" · "+v.tags[1]}toast(name+" selected for your next script.")},0);break}
       case "upgrade":openModal("upgrade");break;
-      case "profile":if(authUser||firebaseAuth?.currentUser){navigate("home")}else{state.authMode="signin";navigate("signin")}break;
+      case "profile":if(authUser||firebaseAuth?.currentUser){navigate("dashboard")}else{state.authMode="signin";navigate("signin")}break;
       case "auth-google":startGoogleAuth();break;
       case "auth-forgot":sendAuthPasswordReset();break;
       case "auth-switch":state.authMode=el.dataset.mode==="signup"?"signup":"signin";authRedirectError="";render();break;
