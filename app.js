@@ -36,7 +36,8 @@
     return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`;
   }
   function button(label,action,kind="primary-btn",icon="") {
-    return `<button class="${kind}" data-action="${action}">${label}${icon ? ` <span class="btn-arrow">${icon}</span>` : ""}</button>`;
+    const attr = pageNames[action] ? "data-page" : "data-action";
+    return `<button class="${kind}" ${attr}="${action}">${label}${icon ? ` <span class="btn-arrow">${icon}</span>` : ""}</button>`;
   }
   function voiceAvatar(v) {
     return `<div class="voice-avatar ${v.tone||""}">${v.initial}</div>`;
