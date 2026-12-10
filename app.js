@@ -1196,6 +1196,7 @@
         });
       }
       if(state.ttsOpenRouterLoaded)syncAgentSpeechModelOptions();
+      else if((authUser||firebaseAuth?.currentUser)&&!state.ttsOpenRouterLoading)loadOpenRouterSpeechModels();
     }
     const agentChatForm=$("#agentsChatForm");
     if(agentChatForm&&!agentChatForm.dataset.openVoiceBound){agentChatForm.dataset.openVoiceBound="true";agentChatForm.addEventListener("submit",sendAgentChat);}
