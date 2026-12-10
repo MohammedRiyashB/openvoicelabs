@@ -19,6 +19,7 @@
 
   const firebaseAuth = (() => { try { return window.firebase?.apps?.length ? window.firebase.auth() : null; } catch (_) { return null; } })();
   let authUser = null;
+  let authReady = !firebaseAuth;
   let authRedirectError = "";
 
   const voices = [
@@ -35,8 +36,22 @@
     {name:"Podcast episode 08",type:"Voice changer",date:"Dec 08 · 11:06 AM",status:"Draft",glyph:"⌁",color:"ic-mint"},
     {name:"Studio notes",type:"Speech to text",date:"Dec 06 · 8:34 PM",status:"Ready",glyph:"≋",color:"ic-blue"}
   ];
-  const pageNames = {home:"Home",studio:"Studio",text:"Text to speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",agents:"Agents",projects:"Projects",api:"API keys",usage:"Usage & billing",settings:"Settings",media:"Image & video",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in",signup:"Sign up"};
+  const pageNames = {home:"Home",studio:"Studio",text:"Text to speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",apps:"Apps",agents:"Agents",projects:"Projects",api:"API keys",usage:"Usage & billing",settings:"Settings",media:"Image & video",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in",signup:"Sign up"};
   const languages = ["Tamil","English","Hindi","Telugu","Malayalam","Kannada","Bengali","Marathi","Spanish","French","German","Japanese","Korean","Arabic","Portuguese"];
+  const appRouteSlugs = {apps:"in",studio:"studio",text:"text-to-speech",dialogue:"text-to-dialogue",dubbing:"dubbing",soundfx:"sound-effects",music:"music",changer:"voice-changer",transcribe:"speech-to-text",isolator:"voice-isolator",voicedesign:"voice-design",clone:"voice-cloning",voices:"voice-library",myvoices:"my-voices",agents:"agents",projects:"projects",api:"api-keys",usage:"usage-billing",settings:"settings",media:"image-video",align:"forced-alignment",remix:"voice-remix",pronunciation:"pronunciation",realtime:"realtime-playground",audionative:"audio-native"};
+  const routePaths = {home:"/",signin:"/app/sign-in",signup:"/app/sign-up"};
+  Object.entries(appRouteSlugs).forEach(([page,slug]) => { routePaths[page] = "/home/apps/" + slug; });
+  function resolvePageFromPath(pathname) {
+    const path = (pathname || "/").replace(/\/+$/, "") || "/";
+    if (path === "/signin" || path === "/sign-in") return "signin";
+    if (path === "/signup" || path === "/sign-up") return "signup";
+    return Object.keys(routePaths).find(page => routePaths[page] === path) || "home";
+  }
+  function isProtectedPage(page) {
+    return !!routePaths[page] && !["home","signin","signup"].includes(page);
+  }
+  state.page = resolvePageFromPath(window.location.pathname);
+
 
   function pageHeading(kicker,title,desc,button="") {
     return `<div class="page-heading"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`;
@@ -53,41 +68,28 @@
   }
 
 
-  function authPage(){
-    const signup=state.page==="signup";
-    return `
-      <main class="auth-shell ${signup?"auth-signup-shell":""}">
-        <a class="auth-brand" href="/" data-page="home" aria-label="OpenVoice Labs home"><img class="auth-brand-logo" src="/openvoicelabs-logo.png?v=20261211-auth-brand-08" width="500" height="96" alt="OpenVoice Labs" draggable="false"></a>
-        <section class="auth-card" aria-labelledby="authTitle">
-          <h1 id="authTitle">${signup?"Create an account":"Welcome back"}</h1>
-          <p class="auth-subtitle">${signup?"Create an account to get started with OpenVoice Labs.":"Sign in to continue to your OpenVoice workspace."}</p>
-          <button class="auth-google-button" type="button" data-action="auth-google">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-            <span>${signup?"Sign up with Google":"Sign in with Google"}</span>
-          </button>
-          <div class="auth-divider"><span></span><b>OR CONTINUE WITH EMAIL</b><span></span></div>
-          <form class="auth-form ${signup?"auth-signup-form":""}" id="authForm" novalidate>
-            <label class="auth-field">
-              <span>Email</span>
-              <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required aria-invalid="false" aria-describedby="authEmailError">
-              <small class="auth-field-error" id="authEmailError" aria-live="polite" hidden>Please enter a valid email address.</small>
-            </label>
-            <label class="auth-field">
-              <span class="auth-password-label">Password ${signup?"":'<button type="button" class="auth-text-link" data-action="auth-forgot">Forgot password?</button>'}</span>
-              <span class="auth-password-wrap">
-                <input id="authPassword" type="password" autocomplete="${signup?"new-password":"current-password"}" minlength="${signup?8:6}" placeholder="${signup?"At least 8 characters":"Enter your password"}" required aria-invalid="false" aria-describedby="${signup?"authPasswordHint":""}">
-                <button type="button" class="auth-eye" data-action="auth-toggle-password" aria-label="Show password" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-              </span>
-              ${signup?'<small class="auth-password-hint" id="authPasswordHint" aria-live="polite">Must be at least 8 characters.</small>':""}
-            </label>
-            ${signup?'<label class="auth-consent"><input type="checkbox" id="authUpdates" class="auth-checkbox"><span>I want to receive product updates, special offers, and announcements from OpenVoice Labs.<small class="auth-consent-note">Optional · Your choice is saved on this device for now.</small></span></label>':""}
-            <div class="auth-status" id="authStatus" role="status" aria-live="polite">${escapeHtml(authRedirectError)}</div>
-            <button class="auth-submit" id="authSubmit" type="submit" disabled><span id="authSubmitText">${signup?"Sign up":"Sign in"}</span><span class="auth-spinner" id="authSpinner" hidden></span></button>
-          </form>
-          <p class="auth-switch">${signup?'Already registered? <button type="button" data-action="auth-switch" data-mode="signin">Sign in</button>':'Don’t have an account? <button type="button" data-action="auth-switch" data-mode="signup">Sign up</button>'}</p>
-        </section>
-        ${signup?'<footer class="auth-legal auth-signup-legal">By continuing, you agree to our <a href="/terms" data-action="auth-legal">Terms of Service</a> and <a href="/privacy" data-action="auth-legal">Privacy Policy</a>.</footer>':'<p class="auth-legal">By continuing, you agree to use OpenVoice Labs responsibly.</p>'}
-      </main>`;
+  function authPage() {
+    const signup = state.page === "signup";
+    return '<main class="auth-viewport"><section class="auth-card" aria-labelledby="authTitle">' +
+      '<h1 id="authTitle">' + (signup ? "Create an account" : "Welcome back") + '</h1>' +
+      '<div class="auth-oauth-stack">' +
+        '<button class="auth-oauth-button" type="button" data-action="auth-google"><span class="auth-oauth-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg></span><span>' + (signup ? "Sign up with Google" : "Sign in with Google") + '</span></button>' +
+        (signup ? "" :
+          '<button class="auth-oauth-button" type="button" data-action="auth-apple"><span class="auth-oauth-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z"/></svg></span><span>Sign in with Apple</span></button>' +
+          '<button class="auth-oauth-button" type="button" data-action="auth-sso"><span class="auth-oauth-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8 7h2m4 0h2M8 11h2m4 0h2"/></svg></span><span>Sign in with SSO</span></button>') +
+      '</div><hr class="auth-divider">' +
+      '<form class="auth-form ' + (signup ? "auth-signup-form" : "") + '" id="authForm" novalidate>' +
+        '<label class="auth-field"><span>Email</span><input id="authEmail" name="email" type="email" autocomplete="email" spellcheck="false" required aria-invalid="false" aria-describedby="authEmailError"><small class="auth-field-error" id="authEmailError" aria-live="polite" hidden></small></label>' +
+        '<label class="auth-field"><span class="auth-password-label"><span>Password</span>' + (signup ? "" : '<button type="button" class="auth-text-link" data-action="auth-forgot">Forgot your password?</button>') + '</span>' +
+          '<span class="auth-password-wrap"><input id="authPassword" name="password" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" minlength="' + (signup ? "8" : "6") + '" required aria-invalid="false" ' + (signup ? 'aria-describedby="authPasswordHint"' : "") + '><button type="button" class="auth-eye" data-action="auth-toggle-password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button></span>' +
+          (signup ? '<small class="auth-password-hint" id="authPasswordHint">Must be at least 8 characters.</small>' : "") + '</label>' +
+        (signup ? '<label class="auth-consent"><input type="checkbox" id="authUpdates" class="auth-checkbox"><span>Send me product updates, special offers, and announcements from OpenVoice Labs.</span></label>' : "") +
+        '<div class="auth-status" id="authStatus" role="status" aria-live="polite">' + escapeHtml(authRedirectError) + '</div>' +
+        '<button class="auth-submit" id="authSubmit" type="submit" disabled><span id="authSubmitText">' + (signup ? "Sign up" : "Sign in") + '</span><span class="auth-spinner" id="authSpinner" hidden></span></button>' +
+      '</form>' +
+      '<p class="auth-switch">' + (signup ? 'Already registered? <button type="button" data-action="auth-switch" data-mode="signin">Sign in</button>' : 'Don’t have an account? <button type="button" data-action="auth-switch" data-mode="signup">Sign up</button>') + '</p>' +
+      (signup ? '<p class="auth-legal">By continuing, you agree to our <a href="/terms" data-action="auth-legal">Terms of Service</a> and <a href="/privacy" data-action="auth-legal">Privacy Policy</a>.</p>' : "") +
+    '</section></main>';
   }
   function authMessage(message,kind="error"){
     const node=$("#authStatus");if(node){node.textContent=message;node.dataset.kind=kind;}else toast(message);
@@ -194,6 +196,12 @@
     try{await firebaseAuth.signInWithRedirect(provider);}
     catch(error){authMessage(authErrorText(error));}
   }
+  async function startAppleAuth() {
+    if (!firebaseAuth) { authMessage("Firebase Authentication is unavailable."); return; }
+    const provider = new firebase.auth.OAuthProvider("apple.com");
+    try { await firebaseAuth.signInWithRedirect(provider); }
+    catch (error) { authMessage(authErrorText(error)); }
+  }
   async function sendAuthPasswordReset(){
     const email=$("#authEmail")?.value.trim();
     if(!email){authMessage("Enter your email address first.");$("#authEmail")?.focus();return;}
@@ -209,13 +217,33 @@
     const initial=(user?.displayName||user?.email||"G").trim().charAt(0).toUpperCase();
     if(sideAvatar)sideAvatar.textContent=initial;if(topAvatar)topAvatar.textContent=initial;
   }
-  function initFirebaseAuth(){
-    if(!firebaseAuth)return;
-    firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
-    firebaseAuth.getRedirectResult().catch(error=>{authRedirectError=authErrorText(error);if(state.page==="signin"||state.page==="signup")authMessage(authRedirectError);});
-    firebaseAuth.onAuthStateChanged(user=>{
-      authUser=user||null;updateAuthChrome();
-      if(user&&(state.page==="signin"||state.page==="signup"||state.page==="home")){state.page="home";render();}
+  function initFirebaseAuth() {
+    if (!firebaseAuth) { authReady = true; return; }
+    firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+    firebaseAuth.getRedirectResult().catch(error => {
+      authRedirectError = authErrorText(error);
+      if (state.page === "signin" || state.page === "signup") authMessage(authRedirectError);
+    });
+    firebaseAuth.onAuthStateChanged(user => {
+      authReady = true;
+      authUser = user || null;
+      updateAuthChrome();
+      if (user && (state.page === "signin" || state.page === "signup")) {
+        let destination = "apps";
+        try {
+          destination = sessionStorage.getItem("ovl-pending-auth-route") || "apps";
+          sessionStorage.removeItem("ovl-pending-auth-route");
+        } catch (_) {}
+        if (!isProtectedPage(destination)) destination = "apps";
+        navigate(destination, {replace:true,skipAuth:true});
+        return;
+      }
+      if (!user && isProtectedPage(state.page)) {
+        try { sessionStorage.setItem("ovl-pending-auth-route", state.page); } catch (_) {}
+        navigate("signin", {replace:true,skipAuth:true});
+        return;
+      }
+      render();
     });
   }
 
@@ -329,6 +357,34 @@
       ${pageHeading("YOUR WORKSPACE","Projects","Pick up where you left off. Every idea, draft and finished creation lives here.",button("＋ New project","create","primary-btn"))}
       <div class="project-toolbar"><input class="input" id="projectSearch" placeholder="Search projects…" value="${state.projectSearch}"><button class="secondary-btn" data-action="filter-projects">☷ Filters</button></div>
       <div class="table-panel"><table class="project-table"><thead><tr><th>Project</th><th>Tool</th><th>Last edited</th><th>Status</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td><div class="table-name"><span class="project-thumb ${p.color}">${p.glyph}</span><strong>${p.name}</strong></div></td><td>${p.type}</td><td>${p.date}</td><td><span class="status-chip ${p.status==="Ready"?"done":""}"><i></i>${p.status}</span></td><td>···</td></tr>`).join("")||'<tr><td colspan="5"><div class="empty-state">No projects found.</div></td></tr>'}</tbody></table></div>`;
+  }
+
+  function appsPage() {
+    const groups = [
+      {title:"Create",desc:"Make speech, music and creative audio.",items:[["text","Text to speech","Turn a script into natural-sounding speech.","TTS","voice"],["dialogue","Text to dialogue","Build conversations with multiple speakers.","DIALOGUE","dialogue"],["dubbing","Dubbing","Localize video and audio into other languages.","DUB","dubbing"],["studio","Studio","Arrange and refine complete audio projects.","STUDIO","studio"],["soundfx","Sound effects","Create sound ideas from a written prompt.","SFX","sound"],["music","Music","Explore original music and soundtrack workflows.","MUSIC","music"],["media","Image & video","Shape visual concepts alongside your voice work.","VISUAL","media"]]},
+      {title:"Voice",desc:"Design, transform and manage voice identities.",items:[["changer","Voice changer","Transform a recording with another vocal style.","CHANGE","voice"],["transcribe","Speech to text","Turn spoken audio into readable text.","STT","transcribe"],["isolator","Voice isolator","Separate speech from background sound.","ISOLATE","audio"],["voicedesign","Voice design","Describe and shape a new voice profile.","DESIGN","voice"],["clone","Voice cloning","Create a voice from recordings you have rights to use.","CLONE","voice"],["voices","Voice library","Browse available voice profiles.","LIBRARY","voice"],["myvoices","My voices","Manage your saved voice profiles.","MY VOICES","voice"],["remix","Voice remix","Explore alternate delivery and voice treatments.","REMIX","voice"],["pronunciation","Pronunciation","Manage pronunciation rules and guidance.","SPEAK","voice"]]},
+      {title:"Build",desc:"Prototype agents and developer workflows.",items:[["agents","Agents","Design and test conversational voice agents.","AGENTS","agent"],["realtime","Realtime playground","Explore low-latency voice interaction flows.","REALTIME","agent"],["audionative","Audio Native","Prepare audio experiences for content.","AUDIO","audio"],["api","API keys","Explore developer integration settings.","API","code"],["align","Forced alignment","Align words and timestamps to audio.","ALIGN","audio"],["projects","Projects","Review your saved creative work.","PROJECTS","projects"]]}
+    ];
+    return '<main class="apps-page"><div class="apps-heading"><div><span class="apps-eyebrow">OPENVOICE LABS · APPS</span><h1>What would you like to create?</h1><p>Choose a tool to start a new voice, audio or agent workflow.</p></div><label class="apps-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="appsSearch" type="search" placeholder="Search apps" aria-label="Search apps"></label></div>' +
+      groups.map(group => '<section class="apps-group"><div class="apps-group-heading"><h2>' + group.title + '</h2><p>' + group.desc + '</p></div><div class="apps-grid">' +
+        group.items.map(item => '<button class="app-tile" type="button" data-page="' + item[0] + '" data-app-card><span class="app-tile-icon">' + item[3] + '</span><span class="app-tile-copy"><strong>' + item[1] + '</strong><small>' + item[2] + '</small></span><span class="app-tile-arrow">↗</span></button>').join("") +
+      '</div></section>').join("") +
+      '<p class="apps-empty" id="appsEmpty" hidden>No apps match that search.</p></main>';
+  }
+  function bindAppsPage() {
+    const input = $("#appsSearch");
+    if (!input) return;
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      let visible = 0;
+      $(".app-tile").forEach(tile => {
+        const show = !query || tile.textContent.toLowerCase().includes(query);
+        tile.hidden = !show;
+        if (show) visible++;
+      });
+      $(".apps-group").forEach(group => { group.hidden = !group.querySelector(".app-tile:not([hidden])"); });
+      const empty = $("#appsEmpty"); if (empty) empty.hidden = visible > 0;
+    });
   }
 
   function workspacePage(type) {
@@ -512,20 +568,24 @@
   function render() {
     document.body.classList.toggle("marketing-home",state.page==="home");
     document.body.classList.toggle("auth-screen",state.page==="signin"||state.page==="signup");
-    const pages={signin:authPage,signup:authPage,home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
-    $("#pageContent").innerHTML=(pages[state.page]||homePage)();
+    const pages={signin:authPage,signup:authPage,home:homePage,apps:appsPage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
+    const content=(pages[state.page]||homePage)();
+    const appPage=isProtectedPage(state.page);
+    const appHeader='<header class="app-pagebar"><a class="app-pagebar-brand" href="/home/apps/in" data-page="apps"><img src="/openvoicelabs-logo.png?v=20261211-auth-routes-01" alt="OpenVoice Labs" width="500" height="96"></a><nav><button type="button" data-page="apps" class="' + (state.page==="apps"?"active":"") + '">Apps</button><button type="button" data-page="projects">Projects</button><span class="app-pagebar-user">' + escapeHtml(authUser?.displayName||authUser?.email||"") + '</span><button type="button" class="app-signout" data-action="auth-signout">Sign out</button></nav></header>';
+    $("#pageContent").innerHTML=appPage?'<div class="app-page-shell">'+appHeader+'<div class="app-page-main">'+content+'</div></div>':content;
     if(state.page==="home"){initAgentOrbShader();updatePricing("yearly");updateHeroProductPreview("agents")}else{destroyAgentOrbShader();stopCreativeWave()}
     if($("#pageCrumb"))$("#pageCrumb").textContent=pageNames[state.page]||"Home";
-    $$(".nav-item[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===state.page));
+    $(".nav-item[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===state.page));
     $("#pageContent").focus({preventScroll:true});
     if(state.page==="signin"||state.page==="signup") bindAuthPage();
+    if(state.page==="apps") bindAppsPage();
     if(state.page==="text") bindTextPage();
     if(state.page==="dubbing") bindDubbingPage();
     if(["changer","transcribe","isolator"].includes(state.page)) bindUploadPage();
     if(state.page==="voices") bindVoiceSearch();
     if(state.page==="agents") initAgentsWorkspace();
     if(state.page==="projects") bindProjectSearch();
-    document.body.classList.remove("app-booting");
+    if(authReady || !appPage) document.body.classList.remove("app-booting");
   }
   let orbAudioContext = null;
   let orbAudioStream = null;
@@ -718,12 +778,21 @@
     document.querySelectorAll("[data-code-tab]").forEach(button=>button.classList.toggle("active",button.dataset.codeTab===kind));
   }
 
-  function navigate(page) {
-    if(!pageNames[page])return;
-    if(page!=="home"){stopOrbCapture();stopAgentDemo();destroyAgentOrbShader();}
-    state.page=page;
-    if(page==="dubbing")state.dubStep=1;
+  function navigate(page, options = {}) {
+    if (!pageNames[page]) return;
+    if (isProtectedPage(page) && !(authUser || firebaseAuth?.currentUser) && !options.skipAuth) {
+      try { sessionStorage.setItem("ovl-pending-auth-route", page); } catch (_) {}
+      return navigate("signin", {replace:true, skipAuth:true});
+    }
+    if (page !== "home") { stopOrbCapture(); stopAgentDemo(); destroyAgentOrbShader(); }
+    state.page = page;
+    if (page === "dubbing") state.dubStep = 1;
     $("#sidebar")?.classList.remove("open");
+    const target = routePaths[page] || "/";
+    if (window.location.pathname !== target) {
+      if (options.replace) history.replaceState({page}, "", target);
+      else history.pushState({page}, "", target);
+    }
     render();
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -963,11 +1032,14 @@ print(response.status_code)`
       case "favorite":{const name=el.dataset.voice;if(state.favorites.includes(name))state.favorites=state.favorites.filter(x=>x!==name);else state.favorites.push(name);if(state.page==="voices")render();break}
       case "use-voice":{const name=el.dataset.voice;closeModal();navigate("text");setTimeout(()=>{const v=voices.find(x=>x.name===name);if(v){$("#selectedVoice").textContent=v.name;$("#selectedVoiceInfo").textContent=v.role+" · "+v.tags[1]}toast(name+" selected for your next script.")},0);break}
       case "upgrade":openModal("upgrade");break;
-      case "profile":if(authUser||firebaseAuth?.currentUser){navigate("home")}else{navigate("signin")}break;
+      case "profile":if(authUser||firebaseAuth?.currentUser){navigate("apps")}else{navigate("signin")}break;
       case "auth-google":startGoogleAuth();break;
+      case "auth-apple":startAppleAuth();break;
+      case "auth-sso":authMessage("Enterprise SSO is not configured for this Firebase project yet.","info");break;
+      case "auth-signout":if(firebaseAuth)firebaseAuth.signOut().then(()=>navigate("home",{replace:true})).catch(error=>toast(authErrorText(error)));else navigate("home",{replace:true});break;
       case "auth-forgot":sendAuthPasswordReset();break;
       case "auth-switch":authRedirectError="";navigate(el.dataset.mode==="signup"?"signup":"signin");break;
-      case "auth-signup":if(authUser||firebaseAuth?.currentUser)navigate("home");else navigate("signup");break;
+      case "auth-signup":if(authUser||firebaseAuth?.currentUser)navigate("apps");else navigate("signup");break;
       case "auth-legal":toast("OpenVoice Labs legal documents are being prepared for publication.");break;
       case "auth-toggle-password":{const input=$("#authPassword");if(input){input.type=input.type==="password"?"text":"password";el.setAttribute("aria-label",input.type==="password"?"Show password":"Hide password")}break;}
       case "help":case "notifications":case "privacy":case "status":toast("This workspace section will be connected in a later release.");break;
@@ -1083,6 +1155,18 @@ print(response.status_code)`
     if(e.target.closest("[data-protected-logo]"))e.preventDefault();
   },{capture:true});
 
+  if (isProtectedPage(state.page)) document.body.classList.add("app-booting");
+  if (isProtectedPage(state.page) && !firebaseAuth) state.page = "signin";
   render();
   initFirebaseAuth();
+  window.addEventListener("popstate", () => {
+    const nextPage = resolvePageFromPath(window.location.pathname);
+    if (isProtectedPage(nextPage) && !(authUser || firebaseAuth?.currentUser)) {
+      state.page = nextPage;
+      navigate("signin",{replace:true,skipAuth:true});
+      return;
+    }
+    state.page = nextPage;
+    render();
+  });
 })();
