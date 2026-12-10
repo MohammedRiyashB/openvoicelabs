@@ -56,7 +56,7 @@ const manifest = {
 
 for (const item of screensToGenerate) {
   console.log("Generating Stitch screen:", item.key);
-  const generation = await project.generate(item.prompt, { deviceType: "DESKTOP" });
+  const generation = await project.generate(item.prompt, "DESKTOP");
   const screen = generation?.first || generation?.screens?.[0];
   if (!screen) {
     const count = generation?.screens?.length || 0;
