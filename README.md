@@ -3,7 +3,7 @@
 OpenVoiceLabs is an original AI voice and audio creation workspace. The product direction is broad creative-suite coverage with a distinct OpenVoiceLabs identity and interface.
 
 ## Frontend workspace coverage
-- Home dashboard and creative-suite directory
+- Marketing homepage and creative-suite directory
 - Studio timeline workspace
 - Text to Speech and Text to Dialogue
 - AI Dubbing
