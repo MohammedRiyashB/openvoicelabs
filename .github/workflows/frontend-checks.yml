@@ -1,0 +1,32 @@
+name: Frontend checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check entry point and Stitch routes
+        run: |
+          test -f index.html
+          test -f styles.css
+          test -f README.md
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("app.js").read_text()
+          route_folders = re.findall(r'^\\s*"[^"]+": \\["[^"]+", "([^"]+)"\\]', source, re.M)
+          missing = [folder for folder in route_folders if not (Path("stitch-source/stitch_elevenlabs_voice_ai_studio") / folder / "code.html").is_file()]
+          assert not missing, f"Missing Stitch screens: {missing}"
+          print(f"Validated {len(route_folders)} Stitch screen routes.")
+          PY
