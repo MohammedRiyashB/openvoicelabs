@@ -61,9 +61,15 @@
     ["hne","Chhattisgarhi","svara"],["doi","Dogri","svara"],["mai","Maithili","svara"],["mag","Magahi","svara"],
     ["ne","Nepali","svara"],["sa","Sanskrit","svara"],["en-IN","English (Indian)","svara"]
   ].map(([code,name,provider],index)=>{
-    const providers=provider==="chatterbox"?["chatterbox"]:(provider==="svara"?["svara","indicf5"]:["indicf5"]);
+    const indicCodes=["as","bn","gu","hi","kn","ml","mr","or","pa","ta","te"];
+    const providers=[];
+    if(provider==="chatterbox")providers.push("chatterbox");
+    if(provider==="svara")providers.push("svara");
+    if(provider==="indicf5"||indicCodes.includes(code))providers.push("indicf5");
     if(code==="hi")providers.push("chatterbox");
-    return {code,name,provider,providers,role:provider==="svara"?"Expressive Indian speech · Male and Female":provider==="indicf5"?"Reference-voice Indian speech":"Multilingual built-in voice",desc:provider==="svara"?"Svara · Male or Female voice with emotion styles":provider==="indicf5"?"Bring a permitted voice sample and its transcript":"Chatterbox built-in voice · optional reference style",tags:[provider==="svara"?"Svara TTS":provider==="indicf5"?"IndicF5":"Chatterbox","Speech synthesis"],initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]};
+    const role=providers.includes("svara")?"Expressive Indian speech · Male and Female":providers.includes("indicf5")?"Reference-voice Indian speech":"Multilingual built-in voice";
+    const desc=providers.includes("svara")?"Svara · Male/Female voices and emotion styles":providers.includes("indicf5")?"IndicF5 reference recording and transcript available":"Chatterbox built-in voice · optional reference style";
+    return {code,name,provider,providers,role,desc,tags:providers.map(id=>id==="svara"?"Svara TTS":id==="indicf5"?"IndicF5":"Chatterbox"),initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]};
   });
   const voices = ttsLanguageCatalog;
   const projects = [
