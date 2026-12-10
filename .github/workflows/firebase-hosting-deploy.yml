@@ -22,7 +22,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check backend/src/server.js
 
       - name: Validate browser route and DOM invariants
         run: |
@@ -33,6 +35,21 @@ jobs:
           const html = fs.readFileSync("index.html", "utf8");
           const hosting = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
           const fail = (message) => { console.error("UI preflight failed:", message); process.exit(1); };
+
+          const backend = fs.readFileSync("backend/src/server.js", "utf8");
+          if (!backend.includes('/api/v1/tts/openrouter-models') ||
+              !backend.includes('https://openrouter.ai/api/v1/audio/speech') ||
+              !backend.includes('requireFirebaseUser')) {
+            fail("OpenRouter TTS catalogue and authenticated speech route must be present.");
+          }
+          for (const id of ["ttsOpenRouterControls", "ttsOpenRouterCatalogStatus", "ttsProvider"]) {
+            if (!app.includes('id="' + id + '"')) fail("OpenRouter TTS UI is missing #" + id + ".");
+          }
+          if (!app.includes("loadOpenRouterSpeechModels()") ||
+              !app.includes("model:options.model||") ||
+              !app.includes("provider:options.provider||")) {
+            fail("OpenRouter TTS catalog and selected model must be connected to speech generation.");
+          }
 
           if (/(?<!\$)\$\([^)]*\)\.forEach\s*\(/.test(app)) {
             fail("A single-element querySelector result is being iterated with forEach.");
