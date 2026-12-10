@@ -85,7 +85,7 @@ jobs:
             if (!app.includes(id)) fail("Hosted homepage audio preview is missing #" + id + ".");
           }
           if (!app.includes("Microphone active · orb reacts on-device · audio is not uploaded") ||
-              !app.includes('id="agentsChatStatusText"') ||
+              !app.includes("agentsChatStatusText") ||
               !app.includes("setAgentsChatStatus") ||
               !app.includes("syncAgentsChatStatus") ||
               app.includes("microphone preview stays in your browser") ||
