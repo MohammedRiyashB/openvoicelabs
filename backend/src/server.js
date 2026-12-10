@@ -5,14 +5,24 @@ import rateLimit from "express-rate-limit";
 import crypto from "node:crypto";
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { Client } from "@gradio/client";
+import { Client, handle_file } from "@gradio/client";
 
 const app = express();
 const PORT = Number(process.env.PORT || 10000);
-const HF_TTS_SPACE = process.env.HF_TTS_SPACE || "fdaudens/kokoro-mcp";
+const CHATTERBOX_SPACE = process.env.HF_TTS_SPACE || "ResembleAI/Chatterbox-Multilingual-TTS";
+const INDICF5_SPACE = process.env.HF_INDIC_TTS_SPACE || "ai4bharat/IndicF5";
 const HF_TOKEN = process.env.HF_TOKEN || "";
-let kokoroClientPromise = null;
-let kokoroEndpointPromise = null;
+const spaceClients = new Map();
+const spaceEndpoints = new Map();
+const CHATTERBOX_LANGUAGES = ["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
+const INDIC_LANGUAGES = ["as","bn","gu","hi","kn","ml","mr","or","pa","ta","te"];
+const LANGUAGE_NAMES = {
+  ar:"Arabic", da:"Danish", de:"German", el:"Greek", en:"English", es:"Spanish", fi:"Finnish",
+  fr:"French", he:"Hebrew", hi:"Hindi", it:"Italian", ja:"Japanese", ko:"Korean", ms:"Malay",
+  nl:"Dutch", no:"Norwegian", pl:"Polish", pt:"Portuguese", ru:"Russian", sv:"Swedish",
+  sw:"Swahili", tr:"Turkish", zh:"Chinese", as:"Assamese", bn:"Bengali", gu:"Gujarati",
+  kn:"Kannada", ml:"Malayalam", mr:"Marathi", or:"Odia", pa:"Punjabi", ta:"Tamil", te:"Telugu"
+};
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "https://openvoicelabs.web.app,https://openvoicelabs.firebaseapp.com,http://localhost:5000,http://127.0.0.1:5000")
   .split(",").map((origin) => origin.trim()).filter(Boolean);
 
@@ -28,16 +38,11 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"],
   maxAge: 86400
 }));
-app.use(express.json({ limit: "1mb" }));
-
-const apiLimiter = rateLimit({
-  windowMs: 60_000,
-  limit: 30,
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
+app.use(express.json({ limit: "8mb" }));
+app.use("/api/", rateLimit({
+  windowMs: 60_000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false,
   message: { error: "rate_limit", message: "Too many requests. Please wait a moment and try again." }
-});
-app.use("/api/", apiLimiter);
+}));
 
 let firebaseAuth = null;
 try {
@@ -52,17 +57,14 @@ try {
 }
 
 function requireFirebaseUser(req, res, next) {
-  if (!firebaseAuth) {
-    return res.status(503).json({
-      error: "auth_not_configured",
-      message: "Configure FIREBASE_SERVICE_ACCOUNT_JSON in the Render environment."
-    });
-  }
+  if (!firebaseAuth) return res.status(503).json({
+    error: "auth_not_configured", message: "Configure FIREBASE_SERVICE_ACCOUNT_JSON in the Render environment."
+  });
   const match = (req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
   if (!match) return res.status(401).json({ error: "unauthorized", message: "A Firebase sign-in token is required." });
   firebaseAuth.verifyIdToken(match[1])
     .then((decoded) => { req.user = { uid: decoded.uid, email: decoded.email || null }; next(); })
-    .catch(() => res.status(401).json({ error: "invalid_token", message: "Your sign-in session expired. Please sign in again." }));
+    .catch(() => res.status(401).json({ error: "invalid_token", message: "Your Firebase sign-in session expired. Please sign in again." }));
 }
 
 app.get("/", (_req, res) => res.json({ name: "OpenVoiceLabs API", status: "online", health: "/api/health" }));
@@ -75,9 +77,26 @@ app.get("/api/health", (_req, res) => res.json({
     openRouter: Boolean(process.env.OPENROUTER_API_KEY),
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
-    ttsProvider: HF_TTS_SPACE
+    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5"]
   }
 }));
+
+app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
+  res.json({
+    defaultProvider: "auto",
+    providers: [
+      { id: "chatterbox", name: "Chatterbox Multilingual", languages: CHATTERBOX_LANGUAGES, referenceVoiceOptional: true, textLimitPerChunk: 300 },
+      { id: "indicf5", name: "AI4Bharat IndicF5", languages: INDIC_LANGUAGES, referenceVoiceRequired: true, referenceTranscriptRequired: true }
+    ],
+    languages: Object.entries(LANGUAGE_NAMES).map(([code, name]) => ({
+      code, name,
+      providers: [
+        ...(CHATTERBOX_LANGUAGES.includes(code) ? ["chatterbox"] : []),
+        ...(INDIC_LANGUAGES.includes(code) ? ["indicf5"] : [])
+      ]
+    }))
+  });
+});
 
 app.post("/api/v1/agents/session", requireFirebaseUser, (req, res) => {
   const name = typeof req.body?.name === "string" ? req.body.name.trim().slice(0, 80) : "OpenVoice assistant";
@@ -87,39 +106,46 @@ app.post("/api/v1/agents/session", requireFirebaseUser, (req, res) => {
     sessionId: crypto.randomUUID(),
     agent: { name, greeting, instructions },
     userId: req.user.uid,
-    mode: "text-chat",
-    message: "Text conversation session created. Live audio transport is not enabled yet."
+    mode: "openrouter-chat-and-tts",
+    message: "OpenRouter text responses and hosted speech generation are available. Live streaming microphone transport is separate."
   });
 });
 
 app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
-  if (!message || message.length > 4000) {
-    return res.status(400).json({ error: "invalid_message", message: "Enter a message between 1 and 4000 characters." });
-  }
-  if (!process.env.OPENROUTER_API_KEY) {
-    return res.status(503).json({ error: "provider_not_configured", message: "Add OPENROUTER_API_KEY in Render environment settings." });
-  }
+  if (!message || message.length > 4000) return res.status(400).json({
+    error: "invalid_message", message: "Enter a message between 1 and 4000 characters."
+  });
+  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
+    error: "provider_not_configured", message: "Add OPENROUTER_API_KEY in Render environment settings."
+  });
   const agent = req.body?.agent && typeof req.body.agent === "object" ? req.body.agent : {};
   const instructions = typeof agent.instructions === "string" ? agent.instructions.slice(0, 4000) : "";
+  const language = typeof req.body?.language === "string" ? req.body.language.slice(0, 40) : "";
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-20).filter((item) =>
+    item && ["user","assistant"].includes(item.role) && typeof item.content === "string"
+  ).map((item) => ({ role: item.role, content: item.content.slice(0, 4000) })) : [];
   const model = process.env.OPENROUTER_MODEL || "openrouter/free";
+  const system = [
+    instructions || "You are OpenVoiceLabs, a helpful, friendly and concise conversational voice assistant.",
+    "Respond in natural spoken language. Avoid markdown tables, excessive formatting and long lists unless requested.",
+    language ? "Speak and write in " + language + " unless the user requests another language." : "",
+    "Never claim to have performed an action you cannot actually perform."
+  ].filter(Boolean).join("\n\n");
   try {
     const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
         "Content-Type": "application/json",
         "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
         "X-Title": "OpenVoiceLabs"
       },
       body: JSON.stringify({
         model,
-        messages: [
-          { role: "system", content: instructions || "You are OpenVoiceLabs, a helpful, friendly, concise conversational voice assistant. Respond naturally as if speaking aloud. Do not claim to perform actions you cannot perform." },
-          { role: "user", content: message }
-        ],
+        messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }],
         temperature: 0.7,
-        max_tokens: 700
+        max_tokens: 900
       }),
       signal: AbortSignal.timeout(45_000)
     });
@@ -132,9 +158,9 @@ app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
       });
     }
     const reply = data?.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) {
-      return res.status(502).json({ error: "empty_provider_response", message: "The AI provider returned an empty response." });
-    }
+    if (typeof reply !== "string" || !reply.trim()) return res.status(502).json({
+      error: "empty_provider_response", message: "The AI provider returned an empty response."
+    });
     res.json({ reply: reply.trim(), model: data.model || model, usage: data.usage || null });
   } catch (error) {
     console.error("Agent chat error:", error.message);
@@ -145,91 +171,186 @@ app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
   }
 });
 
+async function getSpaceClient(space) {
+  if (!spaceClients.has(space)) {
+    const promise = Client.connect(space, HF_TOKEN ? { token: HF_TOKEN } : {});
+    spaceClients.set(space, promise);
+  }
+  try { return await spaceClients.get(space); }
+  catch (error) { spaceClients.delete(space); spaceEndpoints.delete(space); throw error; }
+}
 
-async function getKokoroClientAndEndpoint() {
-  if (!kokoroClientPromise) {
-    kokoroClientPromise = Client.connect(HF_TTS_SPACE, HF_TOKEN ? { token: HF_TOKEN } : {});
+async function getSpaceEndpoint(space, preferredName) {
+  if (spaceEndpoints.has(space)) return spaceEndpoints.get(space);
+  const client = await getSpaceClient(space);
+  const api = await client.view_api();
+  const endpoints = Object.entries({ ...(api?.named_endpoints || {}), ...(api?.unnamed_endpoints || {}) });
+  const preferred = endpoints.find(([name]) => name.toLowerCase().includes(preferredName.toLowerCase()));
+  const selected = preferred || endpoints[0];
+  if (!selected) throw new Error("The configured speech model has no callable Gradio endpoint.");
+  const endpoint = selected[0].startsWith("/") ? selected[0] : "/" + selected[0];
+  spaceEndpoints.set(space, endpoint);
+  return endpoint;
+}
+
+function splitText(text, maxChars) {
+  const words = text.replace(/\s+/g, " ").trim().split(" ");
+  const chunks = [];
+  let current = "";
+  for (const word of words) {
+    if (!current) { current = word; continue; }
+    if ((current + " " + word).length <= maxChars) { current += " " + word; continue; }
+    chunks.push(current);
+    current = word;
   }
-  try {
-    const client = await kokoroClientPromise;
-    if (!kokoroEndpointPromise) {
-      kokoroEndpointPromise = client.view_api().then((api) => {
-        const named = Object.entries(api?.named_endpoints || {});
-        const unnamed = Object.entries(api?.unnamed_endpoints || {});
-        const endpoints = [...named, ...unnamed];
-        const selected = endpoints.find(([name]) => /text_to_audio|text.?to.?speech|tts/i.test(name)) || endpoints[0];
-        if (!selected) throw new Error("The configured Hugging Face Space has no callable Gradio endpoint.");
-        return selected[0].startsWith("/") ? selected[0] : "/" + selected[0];
-      });
-    }
-    return { client, endpoint: await kokoroEndpointPromise };
-  } catch (error) {
-    kokoroClientPromise = null;
-    kokoroEndpointPromise = null;
-    throw error;
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+function findFileData(value, depth = 0) {
+  if (!value || depth > 5) return null;
+  if (Array.isArray(value)) {
+    for (const item of value) { const found = findFileData(item, depth + 1); if (found) return found; }
+    return null;
   }
+  if (typeof value === "object") {
+    if (typeof value.url === "string" || typeof value.path === "string") return value;
+    for (const item of Object.values(value)) { const found = findFileData(item, depth + 1); if (found) return found; }
+  }
+  return null;
+}
+
+async function downloadGradioAudio(space, prediction) {
+  const file = findFileData(prediction?.data);
+  if (!file) throw new Error("The speech model did not return an audio file.");
+  const location = file.url || file.path;
+  const base = "https://" + space.replace("/", "-") + ".hf.space";
+  const url = /^https?:\/\//i.test(location) ? location : new URL(location, base).toString();
+  const response = await fetch(url, { signal: AbortSignal.timeout(90_000) });
+  if (!response.ok) throw new Error("The speech model audio could not be downloaded.");
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (!buffer.length || buffer.length > 30 * 1024 * 1024) throw new Error("The speech model returned an invalid or oversized audio file.");
+  return buffer;
+}
+
+function parseWav(buffer) {
+  if (buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WAVE") return null;
+  let offset = 12, format = null, audio = null;
+  while (offset + 8 <= buffer.length) {
+    const id = buffer.toString("ascii", offset, offset + 4);
+    const size = buffer.readUInt32LE(offset + 4);
+    const start = offset + 8;
+    if (start + size > buffer.length) return null;
+    if (id === "fmt ") format = buffer.subarray(start, start + size);
+    if (id === "data") audio = buffer.subarray(start, start + size);
+    offset = start + size + (size % 2);
+  }
+  return format && audio ? { format, audio } : null;
+}
+
+function joinWavBuffers(buffers) {
+  if (buffers.length === 1) return buffers[0];
+  const parts = buffers.map(parseWav);
+  if (parts.some((part) => !part)) throw new Error("The model returned audio that cannot be combined safely. Shorten the script and try again.");
+  const format = parts[0].format;
+  if (parts.some((part) => !part.format.equals(format))) throw new Error("The model changed audio format between segments. Please try a shorter script.");
+  const audio = Buffer.concat(parts.map((part) => part.audio));
+  const header = Buffer.alloc(12 + 8 + format.length + 8);
+  header.write("RIFF", 0); header.writeUInt32LE(header.length + audio.length - 8, 4);
+  header.write("WAVE", 8); header.write("fmt ", 12); header.writeUInt32LE(format.length, 16);
+  format.copy(header, 20);
+  const dataHeader = 20 + format.length;
+  header.write("data", dataHeader); header.writeUInt32LE(audio.length, dataHeader + 4);
+  return Buffer.concat([header, audio]);
 }
 
 app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
-  const speed = req.body?.speed === undefined ? 1 : Number(req.body.speed);
-  if (!text || text.length > 5000) {
-    return res.status(400).json({ error: "invalid_text", message: "Enter text between 1 and 5000 characters." });
+  const language = typeof req.body?.language === "string" ? req.body.language.toLowerCase() : "en";
+  const requestedProvider = typeof req.body?.provider === "string" ? req.body.provider.toLowerCase() : "auto";
+  const exaggeration = req.body?.exaggeration === undefined ? 0.5 : Number(req.body.exaggeration);
+  const temperature = req.body?.temperature === undefined ? 0.8 : Number(req.body.temperature);
+  const pace = req.body?.pace === undefined ? 0.5 : Number(req.body.pace);
+  const seed = req.body?.seed === undefined ? 0 : Number(req.body.seed);
+  if (!text || text.length > 5000) return res.status(400).json({
+    error: "invalid_text", message: "Enter text between 1 and 5000 characters."
+  });
+  if (!LANGUAGE_NAMES[language]) return res.status(400).json({
+    error: "unsupported_language", message: "Choose a language supported by the connected speech models."
+  });
+  let provider = requestedProvider;
+  if (provider === "auto") provider = CHATTERBOX_LANGUAGES.includes(language) ? "chatterbox" : "indicf5";
+  if (!["chatterbox","indicf5"].includes(provider)) return res.status(400).json({
+    error: "unsupported_provider", message: "Choose Auto, Chatterbox Multilingual or AI4Bharat IndicF5."
+  });
+  if (provider === "chatterbox" && !CHATTERBOX_LANGUAGES.includes(language)) return res.status(400).json({
+    error: "language_provider_mismatch", message: "That language is not available in Chatterbox. Choose Auto or AI4Bharat IndicF5."
+  });
+  if (provider === "indicf5" && !INDIC_LANGUAGES.includes(language)) return res.status(400).json({
+    error: "language_provider_mismatch", message: "IndicF5 supports 11 Indian languages. Choose Chatterbox for this language."
+  });
+  if (![exaggeration,temperature,pace,seed].every(Number.isFinite) || exaggeration < 0.25 || exaggeration > 2 || temperature < 0.05 || temperature > 5 || pace < 0.2 || pace > 1 || seed < 0 || seed > 2147483647) {
+    return res.status(400).json({ error: "invalid_voice_settings", message: "Check the voice expression, pace, temperature and seed settings." });
   }
-  if (!Number.isFinite(speed) || speed < 0.5 || speed > 2) {
-    return res.status(400).json({ error: "invalid_speed", message: "Speech speed must be between 0.5x and 2.0x." });
+  const referenceBase64 = typeof req.body?.referenceAudioBase64 === "string" ? req.body.referenceAudioBase64 : "";
+  const referenceText = typeof req.body?.referenceText === "string" ? req.body.referenceText.trim().slice(0, 1200) : "";
+  let referenceBuffer = null;
+  if (referenceBase64) {
+    try { referenceBuffer = Buffer.from(referenceBase64.replace(/^data:.*?;base64,/, ""), "base64"); }
+    catch (_) { return res.status(400).json({ error: "invalid_reference_audio", message: "The voice sample could not be read." }); }
+    if (!referenceBuffer.length || referenceBuffer.length > 4 * 1024 * 1024) return res.status(400).json({
+      error: "invalid_reference_audio", message: "Use a voice sample smaller than 4 MB."
+    });
   }
+  if (provider === "indicf5" && (!referenceBuffer || referenceText.length < 5)) return res.status(400).json({
+    error: "indic_reference_required",
+    message: "IndicF5 needs a short voice recording and the exact words spoken in that recording. Upload a sample you own or have permission to use, then enter its transcript."
+  });
+
   try {
-    const { client, endpoint } = await getKokoroClientAndEndpoint();
-    const prediction = await client.predict(endpoint, [text, speed]);
-    const audioFile = Array.isArray(prediction?.data)
-      ? prediction.data.find((item) => item && typeof item === "object" && (typeof item.url === "string" || typeof item.path === "string"))
-      : null;
-    const fileLocation = audioFile?.url || audioFile?.path;
-    if (!fileLocation) {
-      console.error("Kokoro returned an unexpected audio result.");
-      return res.status(502).json({ error: "invalid_tts_output", message: "The speech provider did not return an audio file. Please try again." });
+    const space = provider === "indicf5" ? INDICF5_SPACE : CHATTERBOX_SPACE;
+    const endpointName = provider === "indicf5" ? "synthesize_speech" : "generate_tts_audio";
+    const client = await getSpaceClient(space);
+    const endpoint = await getSpaceEndpoint(space, endpointName);
+    const refFile = referenceBuffer ? handle_file(referenceBuffer) : null;
+    const chunks = splitText(text, provider === "indicf5" ? 420 : 280);
+    const audioBuffers = [];
+    for (const chunk of chunks) {
+      let prediction;
+      if (provider === "indicf5") {
+        prediction = await client.predict(endpoint, [chunk, refFile, referenceText]);
+      } else {
+        prediction = await client.predict(endpoint, [chunk, language, refFile, exaggeration, temperature, seed, pace]);
+      }
+      audioBuffers.push(await downloadGradioAudio(space, prediction));
     }
-    const spaceBase = /^https?:\/\//i.test(HF_TTS_SPACE)
-      ? HF_TTS_SPACE
-      : "https://" + HF_TTS_SPACE.replace("/", "-") + ".hf.space";
-    const audioUrl = new URL(fileLocation, spaceBase).toString();
-    const audioResponse = await fetch(audioUrl, { signal: AbortSignal.timeout(90_000) });
-    if (!audioResponse.ok) {
-      console.error("Could not download Kokoro audio:", audioResponse.status);
-      return res.status(502).json({ error: "tts_audio_unavailable", message: "The speech provider created audio but it could not be retrieved. Please try again." });
-    }
-    const audioBuffer = Buffer.from(await audioResponse.arrayBuffer());
-    if (!audioBuffer.length || audioBuffer.length > 30 * 1024 * 1024) {
-      return res.status(502).json({ error: "invalid_audio_size", message: "The provider returned an invalid or oversized audio file." });
-    }
-    const upstreamType = (audioResponse.headers.get("content-type") || "").split(";")[0].toLowerCase();
-    const audioType = upstreamType.startsWith("audio/") ? upstreamType : "audio/wav";
+    const audioBuffer = joinWavBuffers(audioBuffers);
     res.set({
-      "Content-Type": audioType,
+      "Content-Type": "audio/wav",
       "Content-Length": String(audioBuffer.length),
-      "Content-Disposition": 'inline; filename="openvoicelabs-kokoro.wav"',
+      "Content-Disposition": 'inline; filename="openvoicelabs-speech.wav"',
       "Cache-Control": "no-store",
-      "X-TTS-Provider": "Kokoro-82M"
+      "X-TTS-Provider": provider,
+      "X-TTS-Language": language
     });
     return res.status(200).send(audioBuffer);
   } catch (error) {
-    console.error("Kokoro TTS generation failed:", error?.message || error);
+    console.error("TTS generation failed:", provider, error?.message || error);
     const timedOut = error?.name === "TimeoutError" || /timeout/i.test(error?.message || "");
     return res.status(timedOut ? 504 : 502).json({
       error: timedOut ? "tts_timeout" : "tts_provider_error",
       message: timedOut
-        ? "Speech generation took too long. Try a shorter script or retry shortly."
-        : "The free Kokoro speech service is unavailable or busy. Please retry in a moment."
+        ? "Speech generation took too long. The hosted model may be busy; try a shorter script."
+        : (error?.message || "The hosted speech model is unavailable. Please retry shortly.")
     });
   }
 });
 
 app.use((err, _req, res, _next) => {
-  if (err?.type === "entity.too.large") return res.status(413).json({ error: "payload_too_large", message: "Request body is too large." });
+  if (err?.type === "entity.too.large") return res.status(413).json({ error: "payload_too_large", message: "The request is too large. Use a smaller voice sample." });
   if (err?.message?.includes("CORS")) return res.status(403).json({ error: "cors_blocked", message: "This website origin is not allowed." });
   console.error("Unhandled API error:", err);
   res.status(500).json({ error: "internal_error", message: "An unexpected server error occurred." });
 });
 
-app.listen(PORT, "0.0.0.0", () => console.log(`OpenVoiceLabs backend listening on port ${PORT}`));
+app.listen(PORT, "0.0.0.0", () => console.log("OpenVoiceLabs backend listening on port " + PORT));
