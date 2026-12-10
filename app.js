@@ -969,6 +969,9 @@
     state.agentOpenRouterVoiceName=a.speechVoice||"";
     state.agentOpenRouterFormat=a.speechFormat||"mp3";
     if($("#agentChatModel"))$("#agentChatModel").value=state.agentChatModelId;
+    if($("#agentSpeechModel"))$("#agentSpeechModel").value=state.agentSpeechModelId;
+    syncAgentChatModelOptions();
+    syncAgentSpeechModelOptions();
     $("#agentLanguage").value=ttsLanguageCatalog.some(item=>item.code===a.language)?a.language:(ttsLanguageCatalog.find(item=>item.name===a.language)?.code||"en");$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentVoiceRequirements();updateAgentPreview();toast("Agent draft loaded.");
   }
   async function sendAgentTestMessage(){
@@ -1733,15 +1736,23 @@
         ?state.ttsOpenRouterModels.length+" free OpenRouter speech models loaded · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Paid and unpriced models are excluded."
         :"No confirmed zero-priced OpenRouter TTS models are available right now. Your Chatterbox, Svara and IndicF5 voices remain available.";
       updateTtsModelHints();
-      if($("#agentVoice")?.value==="openrouter")renderAgentOpenRouterControls();
+      syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
+      const agentModelStatus=$("#agentModelsStatus");
+      if(agentModelStatus){
+        const speechCount=state.ttsOpenRouterModels.length;
+        const chatCount=state.agentChatModels.length;
+        agentModelStatus.textContent=chatCount+" free conversation models · "+speechCount+" free speech models loaded automatically.";
+      }
       if(state.page==="voices")render();
     }catch(error){
       state.ttsOpenRouterError=error.message||"Could not load OpenRouter models.";
       state.ttsOpenRouterLoaded=true;
       if(status)status.textContent=state.ttsOpenRouterError+" Reload the page to retry.";
-      if($("#agentVoice")?.value==="openrouter")renderAgentOpenRouterControls();
+      syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
+      const agentModelStatus=$("#agentModelsStatus");
+      if(agentModelStatus)agentModelStatus.textContent=(state.agentChatModels.length||0)+" free conversation models loaded. OpenRouter speech catalogue is unavailable; Auto / Chatterbox / Svara / IndicF5 remain available.";
     }finally{
       state.ttsOpenRouterLoading=false;
     }
@@ -2183,7 +2194,8 @@ async function sendAgentChat(event){
       const agent={name:$("#agentsPersonaName")?.textContent||"OpenVoice agent",instructions:"You are a helpful, friendly, concise OpenVoiceLabs conversational assistant. Respond naturally and clearly."};
       await ensureAgentSession(agent);
       const history=state.agentConversation.slice(-20);
-      const data=await openVoiceApi("/api/v1/agents/chat",{message:value,agent,sessionId:activeAgentSession,language:languageName(language),history});
+      const selectedModel=state.agentChatModelId||"openrouter/free";
+      const data=await openVoiceApi("/api/v1/agents/chat",{message:value,agent,sessionId:activeAgentSession,language:languageName(language),history,model:selectedModel});
       setAgentsChatStatus("OpenRouter replied",$("#agentChatAutoSpeak")?.checked?"Preparing hosted speech…":"Reply ready · tap Speak reply for audio","connected");
       state.agentConversation.push({role:"user",content:value},{role:"assistant",content:data.reply});
       pending.textContent=data.reply;
