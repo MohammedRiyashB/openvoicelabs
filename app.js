@@ -204,7 +204,9 @@
     authReady=true;
     try{sessionStorage.removeItem("ovl-pending-auth-route");}catch(_){}
     updateAuthChrome();
-    navigate("apphome",{replace:true,skipAuth:true});
+    // Force a clean route transition after Firebase confirms the session.
+    // This avoids leaving the browser on the sign-in screen if SPA state is stale.
+    window.location.replace(routePaths.apphome || "/home/apps/");
   }
   async function startGoogleAuth(){
     if(!firebaseAuth){authMessage("Firebase Authentication could not initialize. Check the Firebase Hosting setup for this site.");return;}
