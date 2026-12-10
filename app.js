@@ -327,7 +327,8 @@
       case "upgrade":openModal("upgrade");break;
       case "profile":openModal("profile");break;
       case "help":case "notifications":case "privacy":case "status":toast("This workspace section will be connected in a later release.");break;
-      case "filter-projects":toast("Project filters will be available when project data is connected.");break;\n      case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(!prompt && !["clone","studio"].includes(kind)){toast("Add a prompt or instructions first.");break}if(["clone","studio"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a media file first.");break}toast("Your "+(pageNames[kind]||"workspace")+" setup is ready. Connect the backend to run generation.");break;}
+      case "filter-projects":toast("Project filters will be available when project data is connected.");break;
+      case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(!prompt && !["clone","studio"].includes(kind)){toast("Add a prompt or instructions first.");break}if(["clone","studio"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a media file first.");break}toast("Your "+(pageNames[kind]||"workspace")+" setup is ready. Connect the backend to run generation.");break;}
     }
   }
   document.addEventListener("click",e=>{
@@ -340,7 +341,8 @@
     const toggle=e.target.closest("[data-toggle]");
     if(toggle){toggle.classList.toggle("on");if(toggle.dataset.toggle==="lipSync")state.lipSync=toggle.classList.contains("on");return}
   });
-  $("#modalClose").addEventListener("click",closeModal);\n  document.addEventListener("change",e=>{if(e.target.id==="workspaceFile"){const n=$("#workspaceFileName");if(n)n.textContent=e.target.files?.[0]?.name||"Choose a file"}});
+  $("#modalClose").addEventListener("click",closeModal);
+  document.addEventListener("change",e=>{if(e.target.id==="workspaceFile"){const n=$("#workspaceFileName");if(n)n.textContent=e.target.files?.[0]?.name||"Choose a file"}});
   $("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
   $("#mobileMenu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
   $("#globalSearch").addEventListener("keydown",e=>{
