@@ -966,7 +966,7 @@ print(response.status_code)`
       case "auth-google":startGoogleAuth();break;
       case "auth-forgot":sendAuthPasswordReset();break;
       case "auth-switch":authRedirectError="";navigate(el.dataset.mode==="signup"?"signup":"signin");break;
-      case "auth-signup":if(authUser||firebaseAuth?.currentUser)navigate("dashboard");else navigate("signup");break;
+      case "auth-signup":if(authUser||firebaseAuth?.currentUser)navigate("home");else navigate("signup");break;
       case "auth-legal":toast("OpenVoice Labs legal documents are being prepared for publication.");break;
       case "auth-toggle-password":{const input=$("#authPassword");if(input){input.type=input.type==="password"?"text":"password";el.setAttribute("aria-label",input.type==="password"?"Show password":"Hide password")}break;}
       case "help":case "notifications":case "privacy":case "status":toast("This workspace section will be connected in a later release.");break;
