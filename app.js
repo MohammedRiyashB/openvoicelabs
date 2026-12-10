@@ -1251,7 +1251,7 @@
     return ttsLanguageCatalog.find(item=>item.code===lang)?.provider||"chatterbox";
   }
   function syncOpenRouterLanguages(models){
-    const select=$("#ttsLanguage");
+    const selects=["#ttsLanguage","#agentLanguage","#agentChatLanguage"].map(selector=>$(selector)).filter(Boolean);
     const names=typeof Intl!=="undefined"&&Intl.DisplayNames?new Intl.DisplayNames(["en"],{type:"language"}):null;
     const added=[];
     (models||[]).forEach(model=>{
@@ -1275,12 +1275,13 @@
         };
         ttsLanguageCatalog.push(entry);
         added.push(entry);
-        if(select){
+        selects.forEach(select=>{
+          if([...select.options].some(option=>option.value.toLowerCase()===code.toLowerCase()))return;
           const option=document.createElement("option");
           option.value=code;
           option.textContent=name+" ("+code.toUpperCase()+") · OpenRouter";
           select.append(option);
-        }
+        });
       });
     });
     return added.length;
@@ -1313,6 +1314,9 @@
       select.append(group);
     }
     if(current.startsWith("openrouter:")&&selected)select.value=current;
+  }
+  function updateAgentVoiceRequirementsIfVisible(){
+    if($("#agentVoice"))updateAgentVoiceRequirements();
   }
   function renderOpenRouterSpeechControls(){
     const container=$("#ttsOpenRouterControls");
@@ -1400,10 +1404,14 @@
         ?state.ttsOpenRouterModels.length+" live speech models loaded · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Search models and voices above."
         :"OpenRouter returned no public text-to-speech models.";
       updateTtsModelHints();
+      if($("#agentVoice")?.value==="openrouter")renderAgentOpenRouterControls();
+      updateAgentVoiceRequirementsIfVisible();
     }catch(error){
       state.ttsOpenRouterError=error.message||"Could not load OpenRouter models.";
       state.ttsOpenRouterLoaded=true;
       if(status)status.textContent=state.ttsOpenRouterError+" Reload the page to retry.";
+      if($("#agentVoice")?.value==="openrouter")renderAgentOpenRouterControls();
+      updateAgentVoiceRequirementsIfVisible();
     }finally{
       state.ttsOpenRouterLoading=false;
     }
