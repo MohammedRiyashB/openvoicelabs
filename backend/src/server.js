@@ -57,8 +57,9 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
       const speechOutput = item.output_modalities.find((modality) => modality.type === "speech") || {};
       const supported = speechOutput.supported_parameters || {};
       const pricingItem = pricingById.get(item.id) || {};
-      const voiceValues = Array.isArray(supported.voice?.values)
-        ? supported.voice.values
+      const voiceParameter = supported.voice || null;
+      const voiceValues = Array.isArray(voiceParameter?.values)
+        ? voiceParameter.values
         : (Array.isArray(pricingItem.supported_voices) ? pricingItem.supported_voices : []);
       const formats = Array.isArray(supported.response_format?.values) && supported.response_format.values.length
         ? supported.response_format.values
@@ -66,20 +67,28 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
       const speedRange = supported.speed?.type === "range"
         ? { min: Number(supported.speed.min), max: Number(supported.speed.max) }
         : null;
-      const promptPrice = Number(pricingItem.pricing?.prompt);
-      const completionPrice = Number(pricingItem.pricing?.completion);
+      const promptRaw = pricingItem.pricing?.prompt ?? null;
+      const completionRaw = pricingItem.pricing?.completion ?? null;
+      const promptPrice = promptRaw === null ? null : Number(promptRaw);
+      const completionPrice = completionRaw === null ? null : Number(completionRaw);
       const providers = [...new Set((item.endpoints || []).map((endpoint) => endpoint.provider_name).filter(Boolean))];
+      const languages = Array.isArray(speechOutput.languages) ? speechOutput.languages
+        : (Array.isArray(item.languages) ? item.languages : []);
       return {
         id: item.id,
         name: item.name || item.id,
         description: item.description || "",
         providers,
         voices: voiceValues,
+        voiceMode: voiceValues.length ? "preset" : voiceParameter?.type === "unknown" ? "prompt" : "default",
+        voiceCount: voiceValues.length,
         formats,
         speedRange: speedRange && Number.isFinite(speedRange.min) && Number.isFinite(speedRange.max) ? speedRange : null,
         supportsInstructions: Object.hasOwn(supported, "instructions"),
-        languages: Array.isArray(speechOutput.languages) ? speechOutput.languages : (Array.isArray(item.languages) ? item.languages : []),
-        isFree: Number.isFinite(promptPrice) && Number.isFinite(completionPrice) && promptPrice === 0 && completionPrice === 0
+        languages: languages.filter((value) => typeof value === "string"),
+        languageCount: languages.filter((value) => typeof value === "string").length,
+        pricing: { prompt: promptRaw, completion: completionRaw },
+        isFree: promptPrice === 0 && completionPrice === 0
       };
     });
   openRouterSpeechCache = { expiresAt: Date.now() + 15 * 60 * 1000, models, fetchedAt: new Date().toISOString() };
