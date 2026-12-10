@@ -239,7 +239,7 @@
 
   function currentRoute() {
     var hash = window.location.hash || "#home";
-    var publicMatch = hash.match(/^#\\/public\\/([a-z0-9-]+)/i);
+    var publicMatch = hash.match(/^#\/public\/([a-z0-9-]+)/i);
     if (publicMatch && window.OVPublic && window.OVPublic.isRoute(publicMatch[1])) return "public:" + publicMatch[1];
     if (hash === "#home" || hash === "#/" || hash === "#") return "landing";
     var match = hash.match(/^#\/app\/([a-z0-9-]+)/i);
