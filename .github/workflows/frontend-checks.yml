@@ -15,12 +15,17 @@ jobs:
         with:
           node-version: 20
       - name: Check JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check --input-type=module < firebase-init.js
       - name: Check entry point and Stitch routes
         run: |
           test -f index.html
           test -f styles.css
           test -f README.md
+          test -f firebase.json
+          test -f .firebaserc
+          test -f firebase-init.js
           python - <<'PY'
           from pathlib import Path
           source = Path("app.js").read_text()
