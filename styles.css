@@ -1949,3 +1949,8 @@ body.auth-screen{background:#fff;color:#111827}
 /* Prevent the default workspace shell flashing before app bootstrap finishes. */
 body.app-booting{background:#faf9f6}
 body.app-booting .app-shell{visibility:hidden}
+
+
+/* The marketing homepage and auth pages do not contain the workspace shell. */
+body.marketing-home .sidebar,
+body.auth-screen .sidebar{display:none!important}
