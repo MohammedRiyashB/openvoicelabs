@@ -197,11 +197,16 @@ function splitText(text, maxChars) {
   const words = text.replace(/\s+/g, " ").trim().split(" ");
   const chunks = [];
   let current = "";
-  for (const word of words) {
-    if (!current) { current = word; continue; }
-    if ((current + " " + word).length <= maxChars) { current += " " + word; continue; }
-    chunks.push(current);
-    current = word;
+  for (const originalWord of words) {
+    const pieces = originalWord.length > maxChars
+      ? originalWord.match(new RegExp(".{1," + maxChars + "}", "g")) || [originalWord]
+      : [originalWord];
+    for (const word of pieces) {
+      if (!current) { current = word; continue; }
+      if ((current + " " + word).length <= maxChars) { current += " " + word; continue; }
+      chunks.push(current);
+      current = word;
+    }
   }
   if (current) chunks.push(current);
   return chunks;
