@@ -25,6 +25,7 @@ jobs:
           rm -rf dist
           mkdir -p dist
           cp index.html styles.css app.js dist/
+          cp -R site dist/site
           cp -R stitch-source dist/stitch-source
           test -f dist/index.html
           test -f dist/stitch-source/stitch_elevenlabs_voice_ai_studio/01._overview/code.html
