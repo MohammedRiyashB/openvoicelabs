@@ -17,7 +17,9 @@
     toolFile: null,
     homeTab: "quickstarts",
     homeCarouselIndex: 0,
-    sidebarMoreOpen: false
+    sidebarMoreOpen: false,
+    ttsAudioUrl: null,
+    ttsGenerating: false
   };
 
   const firebaseAuth = (() => { try { return window.firebase?.apps?.length ? window.firebase.auth() : null; } catch (_) { return null; } })();
@@ -422,27 +424,29 @@
           <div class="field-label">Your text <span id="charCount">0 / 5,000 characters</span></div>
           <textarea class="textarea" id="ttsText" maxlength="5000" placeholder="Type something worth listening to…&#10;&#10;Your words will come to life here."></textarea>
           <div class="editor-toolbar"><span>Tip: Use punctuation to guide natural pauses.</span><div class="toolbar-actions"><button class="mini-tool" title="Clear text" data-action="clear-text">⌫</button><button class="mini-tool" title="Insert sample" data-action="sample-text">✦</button></div></div>
-          <div class="field-label">Choose a voice</div>
-          <button class="voice-select" data-action="choose-voice"><span class="voice-avatar">M</span><span class="voice-meta"><strong id="selectedVoice">Maya Chen</strong><small id="selectedVoiceInfo">Warm storyteller · American</small></span><span class="preview-btn">▶</span><span>⌄</span></button>
+          <div class="field-label">Connected voice</div>
+          <button class="voice-select" type="button" data-action="preview" aria-label="Preview Kokoro Heart voice"><span class="voice-avatar">K</span><span class="voice-meta"><strong id="selectedVoice">Kokoro Heart</strong><small id="selectedVoiceInfo">US English · Natural voice</small></span><span class="preview-btn">▶</span><span>↗</span></button>
           <div class="field-row">
-            <div><div class="field-label">Model</div><select class="select" id="ttsModel"><option>OpenVoice Natural v1</option><option>OpenVoice Expressive v1</option><option>OpenVoice Multilingual beta</option></select></div>
-            <div><div class="field-label">Language</div><select class="select" id="ttsLanguage"><option>Auto detect</option><option>English</option><option>Tamil</option><option>Hindi</option><option>Spanish</option></select></div>
+            <div><div class="field-label">Model</div><select class="select" id="ttsModel" disabled><option>Kokoro-82M</option></select></div>
+            <div><div class="field-label">Language</div><select class="select" id="ttsLanguage" disabled><option>English (US)</option></select></div>
           </div>
           <div class="audio-preview">
-            <div class="audio-preview-head"><span>VOICE PREVIEW</span><span>Sample · 0:08</span></div>
+            <div class="audio-preview-head"><span>GENERATED AUDIO</span><span>WAV · 24 kHz</span></div>
             <div class="waveform">${[18,32,48,22,60,84,44,68,35,25,74,92,56,33,64,45,23,76,52,35,68,42,18,54,88,36,59,27,49,70,30,46,18,64,40,22,55,33,72,45,26,59,34,78,41,22,62,39,56,25,71,34,49,18,61].map((v)=>`<i style="--h:${v}%"></i>`).join("")}</div>
-            <div class="audio-controls"><button class="play-large" data-action="preview">▶</button><span class="audio-time">0:00</span><div class="audio-track"><span></span></div><span class="audio-time">0:08</span></div>
+            <div class="audio-controls"><button class="play-large" type="button" data-action="preview" aria-label="Generate or play speech">▶</button><span class="audio-time">0:00</span><div class="audio-track"><span></span></div><span class="audio-time">WAV</span></div>
+            <audio id="ttsGeneratedAudio" class="tts-generated-audio" controls hidden></audio>
+            <a id="ttsDownload" class="tts-download-link" download="OpenVoiceLabs-Kokoro.wav" hidden>↓ Download WAV</a>
+            <p class="tts-output-status" id="ttsOutputStatus" role="status">Generate speech to create a playable audio file.</p>
           </div>
-          <div class="generate-bar"><small>Estimated usage: <strong>~1 credit per character</strong></small><button class="primary-btn" data-action="generate">Generate speech <span>✦</span></button></div>
+          <div class="generate-bar"><small>Provider: <strong>Free hosted Kokoro-82M</strong></small><button class="primary-btn" id="ttsGenerateButton" type="button" data-action="generate">Generate speech <span>✦</span></button></div>
         </section>
         <aside class="settings-panel">
           <h3>Voice settings</h3>
-          <div class="setting-row"><div><strong>Stability</strong><small>Consistent delivery</small></div><span class="slider-value" id="stabilityValue">65</span></div><input class="range" id="stability" type="range" min="0" max="100" value="65">
-          <div class="setting-row"><div><strong>Similarity</strong><small>Match the selected voice</small></div><span class="slider-value" id="similarityValue">80</span></div><input class="range" id="similarity" type="range" min="0" max="100" value="80">
-          <div class="setting-row"><div><strong>Style exaggeration</strong><small>Expressive variation</small></div><span class="slider-value" id="styleValue">20</span></div><input class="range" id="style" type="range" min="0" max="100" value="20">
+          <div class="setting-row"><div><strong>Speech speed</strong><small>Adjust the delivery pace</small></div><span class="slider-value" id="speechSpeedValue">1.0×</span></div>
+          <input class="range" id="speechSpeed" type="range" min="0.5" max="2" step="0.1" value="1">
           <div class="divider"></div>
-          <div class="setting-row"><div><strong>Speaker boost</strong><small>Enhance voice presence</small></div><button class="toggle on" data-toggle="speakerBoost" aria-label="Toggle speaker boost"></button></div>
-          <div class="notice">Generation controls are ready for your speech API connection. This preview currently runs in demo mode.</div>
+          <div class="setting-row"><div><strong>Voice identity</strong><small>Provider's available voice</small></div><strong class="slider-value">Heart</strong></div>
+          <div class="notice">Connected to Kokoro-82M on Hugging Face. This free provider currently supports English (US), one voice and speech speed. Text is sent to the hosted provider to generate audio.</div>
         </aside>
       </div>`;
   }
@@ -989,7 +993,7 @@
   function bindTextPage(){
     const input=$("#ttsText"),count=$("#charCount");
     input?.addEventListener("input",()=>count.textContent=`${input.value.length.toLocaleString()} / 5,000 characters`);
-    ["stability","similarity","style"].forEach(id=>{$("#"+id)?.addEventListener("input",e=>$("#"+id+"Value").textContent=e.target.value)});
+    $("#speechSpeed")?.addEventListener("input",e=>$("#speechSpeedValue").textContent=Number(e.target.value).toFixed(1)+"×");
   }
   function bindDubbingPage(){
     const f=$("#dubFile");f?.addEventListener("change",()=>{state.dubbingFile=f.files?.[0]?.name||"";render()});
@@ -1008,19 +1012,48 @@
   function bindProjectSearch(){
     $("#projectSearch")?.addEventListener("input",e=>{state.projectSearch=e.target.value;const pos=e.target.selectionStart;render();const field=$("#projectSearch");field?.focus();field?.setSelectionRange(pos,pos)});
   }
-  function browserPreview(){
-    const txt=$("#ttsText")?.value.trim();
-    if(!txt){toast("Add a script first to preview your voice.");return}
-    if(!("speechSynthesis" in window)){toast("Audio preview is not supported in this browser.");return}
-    window.speechSynthesis.cancel();
-    const utterance=new SpeechSynthesisUtterance(txt.slice(0,450));
-    utterance.rate=1;utterance.pitch=1;
-    const voicesAvailable=window.speechSynthesis.getVoices();
-    const selected=voicesAvailable.find(v=>v.lang.startsWith("en"));
-    if(selected)utterance.voice=selected;
-    window.speechSynthesis.speak(utterance);
-    toast("Playing a local browser preview. Connect the voice API for OpenVoice audio.");
+  async function previewTtsAudio(){
+    const audio=$("#ttsGeneratedAudio");
+    if(audio && state.ttsAudioUrl){
+      audio.currentTime=0;
+      try{await audio.play();}catch(_){toast("Tap the audio player's play control to listen.");}
+      return;
+    }
+    const text=$("#ttsText")?.value.trim()||"Hello! This is a sample of the Kokoro voice from OpenVoiceLabs.";
+    await generateTtsSpeech(text,{autoPlay:true});
   }
+
+  async function generateTtsSpeech(text,{autoPlay=false}={}){
+    if(state.ttsGenerating)return;
+    const button=$("#ttsGenerateButton");
+    const originalButton=button?.innerHTML||"Generate speech";
+    const status=$("#ttsOutputStatus");
+    state.ttsGenerating=true;
+    if(button){button.disabled=true;button.textContent="Generating speech…";}
+    if(status)status.textContent="Connecting to Kokoro-82M and generating your audio…";
+    try{
+      const speed=Number($("#speechSpeed")?.value||1);
+      const blob=await openVoiceAudio(text,speed);
+      const nextUrl=URL.createObjectURL(blob);
+      if(state.ttsAudioUrl)URL.revokeObjectURL(state.ttsAudioUrl);
+      state.ttsAudioUrl=nextUrl;
+      const player=$("#ttsGeneratedAudio");
+      if(player){player.src=nextUrl;player.hidden=false;player.load();}
+      const download=$("#ttsDownload");
+      if(download){download.href=nextUrl;download.hidden=false;}
+      if(status)status.textContent="Speech generated successfully. Play it here or download the WAV file.";
+      if(autoPlay && player){try{await player.play();}catch(_){toast("Your audio is ready. Press play to listen.");}}
+      toast("Speech generated successfully.");
+    }catch(error){
+      const message=error?.message||"Speech generation failed. Please try again.";
+      if(status)status.textContent=message;
+      toast(message);
+    }finally{
+      state.ttsGenerating=false;
+      if(button){button.disabled=false;button.innerHTML=originalButton;}
+    }
+  }
+
 
 
   let agentOrbTargetVolume=0,agentOrbState=0,agentOrbPalette=0;
@@ -1174,6 +1207,24 @@ print(response.status_code)`
     if(!response.ok)throw new Error(data.message||"The OpenVoice backend request failed.");
     return data;
   }
+  async function openVoiceAudio(text,speed=1){
+    const user=firebaseAuth?.currentUser;
+    if(!user)throw new Error("Please sign in before generating speech.");
+    if(!OPENVOICE_API_BASE)throw new Error("Backend URL is not configured. Check the Render API URL in index.html.");
+    const token=await user.getIdToken();
+    const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/generate",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify({text,speed})
+    });
+    if(!response.ok){
+      const data=await response.json().catch(()=>({}));
+      throw new Error(data.message||"The speech backend could not generate audio.");
+    }
+    const blob=await response.blob();
+    if(!blob.size)throw new Error("The speech provider returned an empty audio file.");
+    return blob;
+  }
   async function ensureAgentSession(agent){
     if(activeAgentSession)return activeAgentSession;
     const data=await openVoiceApi("/api/v1/agents/session",agent);
@@ -1214,11 +1265,11 @@ print(response.status_code)`
       case "creative-preview":playCreativePreview();break;
       case "localize-preview-play":playLocalizationPreview();break;
       case "close-modal":closeModal();break;
-      case "choose-voice":openModal("voice");break;
-      case "preview":browserPreview();break;
+      case "choose-voice":toast("The connected Kokoro provider currently offers Kokoro Heart (US English).");break;
+      case "preview":previewTtsAudio();break;
       case "generate":{
-        const txt=$("#ttsText")?.value.trim();if(!txt){toast("Write a script before generating.");break}
-        state.generated=true;toast("Frontend is ready. Connect your speech-generation API to create the final audio.");break;
+        const txt=$("#ttsText")?.value.trim();if(!txt){toast("Write a script before generating.");$("#ttsText")?.focus();break}
+        generateTtsSpeech(txt);break;
       }
       case "clear-text":if($("#ttsText")){$("#ttsText").value="";$("#charCount").textContent="0 / 5,000 characters"}break;
       case "sample-text":if($("#ttsText")){$("#ttsText").value="Every great story deserves to be heard. With OpenVoice, your words can travel further, sound more human, and connect with people everywhere.";$("#charCount").textContent=$("#ttsText").value.length+" / 5,000 characters"}break;
@@ -1228,7 +1279,7 @@ print(response.status_code)`
       case "dub-back":state.dubStep=Math.max(1,state.dubStep-1);render();break;
       case "tool-process":{const file=$("#toolFile")?.files?.[0]||state.toolFile;if(!file){toast("Upload a file first to continue.");break}toast("File selected. Connect the processing API to run this tool.");break}
       case "favorite":{const name=el.dataset.voice;if(state.favorites.includes(name))state.favorites=state.favorites.filter(x=>x!==name);else state.favorites.push(name);if(state.page==="voices")render();break}
-      case "use-voice":{const name=el.dataset.voice;closeModal();navigate("text");setTimeout(()=>{const v=voices.find(x=>x.name===name);if(v){$("#selectedVoice").textContent=v.name;$("#selectedVoiceInfo").textContent=v.role+" · "+v.tags[1]}toast(name+" selected for your next script.")},0);break}
+      case "use-voice":{closeModal();navigate("text");setTimeout(()=>{if($("#selectedVoice"))$("#selectedVoice").textContent="Kokoro Heart";if($("#selectedVoiceInfo"))$("#selectedVoiceInfo").textContent="US English · Kokoro-82M";toast("The connected free provider currently supports Kokoro Heart only.")},0);break}
       case "upgrade":openModal("upgrade");break;
       case "profile":if(authUser||firebaseAuth?.currentUser){navigate("apphome")}else{navigate("signin")}break;
       case "sidebar-toggle":{const side=$("#ovlSidebar"),scrim=$("#ovlSidebarScrim");const open=!side?.classList.contains("open");side?.classList.toggle("open",open);if(scrim){scrim.hidden=!open;scrim.classList.toggle("visible",open);}const toggle=document.querySelector(".ovl-mobile-menu");if(toggle)toggle.setAttribute("aria-expanded",String(open));break;}
