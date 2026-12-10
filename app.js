@@ -217,6 +217,94 @@
   }
 
 
+
+  const agentTemplates={
+    support:{name:"Customer support",voice:"Ananya Rao",language:"English",greeting:"Hello! Thanks for contacting us. How can I help today?",instructions:"You are a calm, helpful customer support agent. Understand the issue, ask one question at a time, give concise steps, and never invent policies or account details. If you cannot help, explain that a human teammate should take over."},
+    sales:{name:"Sales assistant",voice:"Maya Chen",language:"English",greeting:"Hi! What are you looking to achieve today?",instructions:"You are a friendly product consultant. Ask about the customer's goals, explain relevant benefits clearly, and never pressure the customer or invent prices, discounts, or product capabilities."},
+    booking:{name:"Appointment assistant",voice:"Arjun Mehta",language:"English",greeting:"Hello! I can help you prepare an appointment request.",instructions:"You are an efficient appointment assistant. Collect the preferred service, date, time and contact details one at a time. Confirm details before submitting. Do not claim a booking is complete unless a booking system confirms it."}
+  };
+  function readAgentDrafts(){try{return JSON.parse(localStorage.getItem("ovl-agent-drafts")||"[]")}catch(_){return []}}
+  function agentsWorkspacePage(){
+    const drafts=readAgentDrafts();
+    const cards=drafts.map((a,i)=>`<button class="agent-saved-card" type="button" data-agent-load="${i}"><span class="agent-saved-icon">◎</span><span><b>${escapeHtml(a.name)}</b><small>${escapeHtml(a.voice)} · ${escapeHtml(a.language)}</small></span><i>↗</i></button>`).join("");
+    return `
+      ${pageHeading("OPENVOICE AGENTS","Build a voice agent","Create a conversational assistant for support, sales, bookings and more.",'<button class="secondary-btn" data-action="agent-new">＋ New agent</button>')}
+      <section class="agents-builder">
+        <div class="agents-builder-main">
+          <div class="agents-builder-intro"><div><span class="agents-builder-kicker">AGENT CONFIGURATION</span><h2>Give your agent a <em>purpose.</em></h2><p>Define how it speaks, what it knows and how it should help.</p></div><span class="agents-draft-status"><i></i> LOCAL DRAFT</span></div>
+          <div class="agents-template-row"><span>START WITH A TEMPLATE</span><div><button type="button" data-agent-template="support">Customer support</button><button type="button" data-agent-template="sales">Sales assistant</button><button type="button" data-agent-template="booking">Appointment booking</button></div></div>
+          <div class="agents-form-grid">
+            <label class="agent-field agent-field-wide"><span>Agent name</span><input id="agentName" maxlength="60" value="My voice assistant" placeholder="e.g. Support assistant"></label>
+            <label class="agent-field"><span>Voice</span><select id="agentVoice"><option>Maya Chen</option><option>Ananya Rao</option><option>Arjun Mehta</option><option>James Carter</option><option>Leo Martin</option><option>Sofia Laurent</option></select></label>
+            <label class="agent-field"><span>Language</span><select id="agentLanguage"><option>English</option><option>Tamil</option><option>Hindi</option><option>Telugu</option><option>Malayalam</option><option>Kannada</option><option>Spanish</option><option>French</option></select></label>
+            <label class="agent-field agent-field-wide"><span>First message</span><input id="agentGreeting" maxlength="220" value="Hi! I’m your OpenVoice assistant. How can I help you today?" placeholder="What should the agent say first?"></label>
+            <label class="agent-field agent-field-wide"><span>Agent instructions</span><textarea id="agentInstructions" rows="7" maxlength="4000" placeholder="Describe the agent's role, tone, rules and how it should respond...">You are a helpful, friendly assistant. Listen carefully, answer clearly, and ask one question at a time. If you do not know something, say so instead of guessing.</textarea><small>Be specific about the agent’s role, tone, boundaries and escalation rules.</small></label>
+          </div>
+          <div class="agents-builder-footer"><span>Drafts are saved in this browser only.</span><button class="primary-btn" type="button" data-action="agent-save">Save agent <span>↗</span></button></div>
+        </div>
+        <aside class="agents-builder-side">
+          <div class="agent-test-head"><span class="agents-builder-kicker">LIVE PREVIEW</span><span class="agent-preview-pill"><i></i> LOCAL TEST</span></div>
+          <div class="agent-preview-orb"><span class="agents-mini-orb"></span></div>
+          <h3 id="agentPreviewName">My voice assistant</h3><p id="agentPreviewMeta">Maya Chen · English</p>
+          <div class="agent-preview-greeting" id="agentPreviewGreeting">“Hi! I’m your OpenVoice assistant. How can I help you today?”</div>
+          <div class="agent-test-log" id="agentTestLog" aria-live="polite"><div class="agent-test-message agent-test-bot">Your agent preview is ready. Send a message or use the microphone if your browser supports speech recognition.</div></div>
+          <form class="agent-test-compose" id="agentTestForm"><input id="agentTestInput" maxlength="240" placeholder="Type a test message…" autocomplete="off" aria-label="Test message"><button type="submit" aria-label="Send test message">↑</button></form>
+          <div class="agent-test-actions"><button type="button" data-action="agent-mic">♩ Talk to agent</button><button type="button" data-action="agent-speak-greeting">▶ Hear greeting</button></div>
+          <p class="agent-preview-disclaimer">Browser preview only. It uses device speech tools and scripted feedback — connect a realtime AI backend for real conversations.</p>
+        </aside>
+      </section>
+      <section class="agents-library-section"><div class="agents-library-heading"><div><span class="agents-builder-kicker">YOUR WORKSPACE</span><h2>Saved agents</h2></div><span>${drafts.length} saved</span></div><div class="agents-saved-grid">${cards||'<div class="agents-empty-card"><span>◎</span><b>No saved agents yet</b><p>Choose a template, configure your agent and save your first draft.</p></div>'}</div></section>
+    `;
+  }
+  function escapeHtml(value){return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+  function initAgentsWorkspace(){
+    ["agentName","agentVoice","agentLanguage","agentGreeting"].forEach(id=>$("#"+id)?.addEventListener("input",updateAgentPreview));
+    $("#agentTestForm")?.addEventListener("submit",e=>{e.preventDefault();sendAgentTestMessage()});
+    updateAgentPreview();
+  }
+  function updateAgentPreview(){
+    const name=$("#agentName")?.value.trim()||"My voice assistant",voice=$("#agentVoice")?.value||"Maya Chen",language=$("#agentLanguage")?.value||"English",greeting=$("#agentGreeting")?.value.trim()||"Hello!";
+    if($("#agentPreviewName"))$("#agentPreviewName").textContent=name;
+    if($("#agentPreviewMeta"))$("#agentPreviewMeta").textContent=voice+" · "+language;
+    if($("#agentPreviewGreeting"))$("#agentPreviewGreeting").textContent="“"+greeting+"”";
+  }
+  function applyAgentTemplate(key){
+    const t=agentTemplates[key];if(!t)return;
+    $("#agentName").value=t.name;$("#agentVoice").value=t.voice;$("#agentLanguage").value=t.language;$("#agentGreeting").value=t.greeting;$("#agentInstructions").value=t.instructions;updateAgentPreview();
+    toast("Template loaded. Customize it and save your agent.");
+  }
+  function saveAgentDraft(){
+    const agent={name:$("#agentName")?.value.trim()||"Untitled agent",voice:$("#agentVoice")?.value||"Maya Chen",language:$("#agentLanguage")?.value||"English",greeting:$("#agentGreeting")?.value.trim()||"Hello!",instructions:$("#agentInstructions")?.value.trim()||"",updatedAt:new Date().toISOString()};
+    if(!agent.instructions){toast("Add instructions before saving.");return}
+    const drafts=readAgentDrafts();const existing=drafts.findIndex(a=>a.name.toLowerCase()===agent.name.toLowerCase());
+    if(existing>=0)drafts[existing]=agent;else drafts.unshift(agent);
+    try{localStorage.setItem("ovl-agent-drafts",JSON.stringify(drafts.slice(0,20)));toast("Agent draft saved in this browser.");render()}catch(_){toast("Could not save this draft in browser storage.")}
+  }
+  function loadAgentDraft(index){
+    const a=readAgentDrafts()[index];if(!a)return;
+    $("#agentName").value=a.name;$("#agentVoice").value=a.voice;$("#agentLanguage").value=a.language;$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentPreview();toast("Agent draft loaded.");
+  }
+  function sendAgentTestMessage(){
+    const input=$("#agentTestInput"),log=$("#agentTestLog"),message=input?.value.trim();if(!message||!log)return;
+    const user=document.createElement("div");user.className="agent-test-message agent-test-user";user.textContent=message;log.appendChild(user);input.value="";
+    const reply=document.createElement("div");reply.className="agent-test-message agent-test-bot";reply.textContent="I heard: “"+message.slice(0,120)+"”. This is a local preview, not an AI-generated answer. Connect a realtime model to let "+($("#agentName")?.value.trim()||"your agent")+" understand and respond to requests.";log.appendChild(reply);log.scrollTop=log.scrollHeight;
+  }
+  function speakAgentText(text){
+    if(!("speechSynthesis" in window)){toast("Speech playback is not supported in this browser.");return}
+    window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.96;
+    const lang=($("#agentLanguage")?.value||"English")==="Tamil"?"ta-IN":($("#agentLanguage")?.value||"English")==="Hindi"?"hi-IN":"en-US";
+    u.lang=lang;const list=window.speechSynthesis.getVoices();const chosen=list.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(chosen)u.voice=chosen;window.speechSynthesis.speak(u);
+  }
+  function startAgentRecognition(){
+    const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!Recognition){toast("Speech recognition is not available in this browser. Type a message to test instead.");return}
+    const recognition=new Recognition();recognition.lang=($("#agentLanguage")?.value||"English")==="Tamil"?"ta-IN":"en-IN";recognition.interimResults=false;recognition.maxAlternatives=1;
+    toast("Listening… speak after the microphone prompt.");
+    recognition.onresult=e=>{const input=$("#agentTestInput");if(input)input.value=e.results[0][0].transcript;sendAgentTestMessage()};
+    recognition.onerror=()=>toast("Microphone recognition failed. Check browser permission and try again.");
+    recognition.start();
+  }
+
   function mediaStudioPage() {
     return `
       ${pageHeading("HIGGSFIELD CREATIVE WORKSPACE","Image & video studio","Create campaign visuals, product imagery and cinematic video concepts alongside your voice workflow.",'<button class="secondary-btn" data-action="media-connect">Connect generation</button>')}
@@ -249,7 +337,7 @@
 
   function render() {
     document.body.classList.toggle("marketing-home",state.page==="home");
-    const pages={home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:()=>workspacePage("agents"),projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
+    const pages={home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
     $("#pageContent").innerHTML=(pages[state.page]||homePage)();
     if(state.page==="home"){initAgentOrbShader();updatePricing("yearly");updateHeroProductPreview("agents")}else{destroyAgentOrbShader();stopCreativeWave()}
     $("#pageCrumb").textContent=pageNames[state.page]||"Home";
@@ -259,6 +347,7 @@
     if(state.page==="dubbing") bindDubbingPage();
     if(["changer","transcribe","isolator"].includes(state.page)) bindUploadPage();
     if(state.page==="voices") bindVoiceSearch();
+    if(state.page==="agents") initAgentsWorkspace();
     if(state.page==="projects") bindProjectSearch();
   }
   let orbAudioContext = null;
@@ -703,6 +792,10 @@ print(response.status_code)`
       case "explore-tools":$(".suite-heading")?.scrollIntoView({behavior:"smooth",block:"start"});break;
       case "studio-add-track":toast("Timeline layout is ready. Connect the production engine to add media tracks.");break;
       case "agent-test":toast("Agent testing requires a connected realtime model.");break;
+      case "agent-save":saveAgentDraft();break;
+      case "agent-new":if($("#agentName")){$("#agentName").value="New voice agent";$("#agentVoice").value="Maya Chen";$("#agentLanguage").value="English";$("#agentGreeting").value="Hello! How can I help you today?";$("#agentInstructions").value="You are a helpful, friendly voice assistant. Answer clearly, ask one question at a time, and never invent information.";$("#agentTestLog").innerHTML="";updateAgentPreview();}break;
+      case "agent-mic":startAgentRecognition();break;
+      case "agent-speak-greeting":speakAgentText($("#agentGreeting")?.value.trim()||"Hello!");break;
       case "realtime-start":toast("Realtime sessions require a secure server-issued token.");break;
       case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(["clone","align","media","remix"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a source file first.");break}if(kind==="clone"&&!$("#cloneConsent")?.checked){toast("Confirm you have permission to clone this voice.");break}if(["soundfx","music","voicedesign","dialogue","agents","align","media","remix","realtime","audionative"].includes(kind)&&!prompt){toast("Add the required prompt or content first.");break}toast("Your "+(pageNames[kind]||"workspace")+" is configured. Connect the backend to run this action.");break;}
     }
@@ -743,6 +836,8 @@ print(response.status_code)`
       document.querySelectorAll("[data-hub-panel]").forEach(panel=>{panel.hidden=panel.dataset.hubPanel!==key;panel.classList.toggle("active",!panel.hidden)});
       updateHeroProductPreview(key);return;
     }
+    const agentTemplate=e.target.closest("[data-agent-template]");if(agentTemplate){applyAgentTemplate(agentTemplate.dataset.agentTemplate);return;}
+    const savedAgent=e.target.closest("[data-agent-load]");if(savedAgent){loadAgentDraft(Number(savedAgent.dataset.agentLoad));return;}
     const agentMode=e.target.closest("[data-agent-mode]");
     if(agentMode){setAgentMode(agentMode.dataset.agentMode);return}
     const personaChoice=e.target.closest("[data-agent-persona-choice]");
