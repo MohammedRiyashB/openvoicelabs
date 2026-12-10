@@ -12,7 +12,8 @@
     voiceSearch: "",
     projectSearch: "",
     favorites: ["Maya Chen"],
-    generated: false
+    generated: false,
+    toolFile: null
   };
 
   const voices = [
@@ -236,10 +237,10 @@
     $("#targetLanguage")?.addEventListener("change",e=>state.targetLang=e.target.value);
   }
   function bindUploadPage(){
-    const f=$("#toolFile");f?.addEventListener("change",()=>{$("#toolFileName").textContent=f.files?.[0]?.name||"Upload audio to process"});
+    const f=$("#toolFile");f?.addEventListener("change",()=>{state.toolFile=f.files?.[0]||null;$("#toolFileName").textContent=state.toolFile?.name||"Upload audio to process"});
     const dz=$(".dropzone");dz?.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("dragover")});
     dz?.addEventListener("dragleave",()=>dz.classList.remove("dragover"));
-    dz?.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("dragover");const file=e.dataTransfer.files?.[0];if(file)$("#toolFileName").textContent=file.name});
+    dz?.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("dragover");const file=e.dataTransfer.files?.[0];if(file){state.toolFile=file;$("#toolFileName").textContent=file.name}});
   }
   function bindVoiceSearch(){
     $("#voiceSearch")?.addEventListener("input",e=>{state.voiceSearch=e.target.value;const grid=$("#voiceGrid");if(grid)grid.innerHTML=voiceCards()});
@@ -276,7 +277,7 @@
         if(state.dubStep===1&&!state.dubbingFile){toast("Choose an audio or video file first.");break}
         if(state.dubStep<3){state.dubStep++;render()}else toast("Dubbing API connection point is ready.");break;
       case "dub-back":state.dubStep=Math.max(1,state.dubStep-1);render();break;
-      case "tool-process":{const file=$("#toolFile")?.files?.[0];if(!file){toast("Upload a file first to continue.");break}toast("File selected. Connect the processing API to run this tool.");break}
+      case "tool-process":{const file=$("#toolFile")?.files?.[0]||state.toolFile;if(!file){toast("Upload a file first to continue.");break}toast("File selected. Connect the processing API to run this tool.");break}
       case "favorite":{const name=el.dataset.voice;if(state.favorites.includes(name))state.favorites=state.favorites.filter(x=>x!==name);else state.favorites.push(name);if(state.page==="voices")render();break}
       case "use-voice":{const name=el.dataset.voice;closeModal();navigate("text");setTimeout(()=>{const v=voices.find(x=>x.name===name);if(v){$("#selectedVoice").textContent=v.name;$("#selectedVoiceInfo").textContent=v.role+" · "+v.tags[1]}toast(name+" selected for your next script.")},0);break}
       case "upgrade":openModal("upgrade");break;
