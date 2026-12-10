@@ -32,3 +32,13 @@ This repository is intentionally frontend-only. Navigation and UI states are wir
 ## Design
 
 The original Zest design system uses Bricolage Grotesque and Plus Jakarta Sans, a light lavender canvas, electric violet primary actions, amber and cyan accents, rounded controls, and soft tonal surfaces. Original Stitch exports remain unchanged for reference.
+
+
+## Publish with GitHub Pages
+
+1. Open the repository **Settings → Pages**.
+2. Under **Build and deployment**, select **Deploy from a branch**.
+3. Choose branch `main` and folder `/(root)`, then save.
+4. Open the Pages URL shown in Settings after the first deployment finishes.
+
+The app uses hash-based routes and relative screen paths, so it works from the repository subpath on GitHub Pages.
