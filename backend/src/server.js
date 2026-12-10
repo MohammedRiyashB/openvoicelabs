@@ -108,9 +108,9 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
         isFree: isConfirmedFree
       };
     })
-    // Publish every current text-to-speech model. The UI defaults to confirmed-free
-    // models and labels paid or unpriced models before they can be selected.
-  openRouterSpeechCache = { expiresAt: Date.now() + 15 * 60 * 1000, models, fetchedAt: new Date().toISOString() };
+    // Publish only models with verified $0 prompt, completion and other price fields.
+    .filter((model) => model.isFree === true);
+  openRouterSpeechCache = { expiresAt: Date.now() + 5 * 60 * 1000, models, fetchedAt: new Date().toISOString() };
   return openRouterSpeechCache;
 }
 
