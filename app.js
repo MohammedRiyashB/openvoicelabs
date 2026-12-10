@@ -377,12 +377,12 @@
     input.addEventListener("input", () => {
       const query = input.value.trim().toLowerCase();
       let visible = 0;
-      $(".app-tile").forEach(tile => {
+      $$(".app-tile").forEach(tile => {
         const show = !query || tile.textContent.toLowerCase().includes(query);
         tile.hidden = !show;
         if (show) visible++;
       });
-      $(".apps-group").forEach(group => { group.hidden = !group.querySelector(".app-tile:not([hidden])"); });
+      $$(".apps-group").forEach(group => { group.hidden = !group.querySelector(".app-tile:not([hidden])"); });
       const empty = $("#appsEmpty"); if (empty) empty.hidden = visible > 0;
     });
   }
@@ -575,7 +575,7 @@
     $("#pageContent").innerHTML=appPage?'<div class="app-page-shell">'+appHeader+'<div class="app-page-main">'+content+'</div></div>':content;
     if(state.page==="home"){initAgentOrbShader();updatePricing("yearly");updateHeroProductPreview("agents")}else{destroyAgentOrbShader();stopCreativeWave()}
     if($("#pageCrumb"))$("#pageCrumb").textContent=pageNames[state.page]||"Home";
-    $(".nav-item[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===state.page));
+    $$(".nav-item[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===state.page));
     $("#pageContent").focus({preventScroll:true});
     if(state.page==="signin"||state.page==="signup") bindAuthPage();
     if(state.page==="apps") bindAppsPage();
