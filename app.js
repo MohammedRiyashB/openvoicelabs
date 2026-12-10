@@ -57,7 +57,7 @@
     const signup=state.page==="signup";
     return `
       <main class="auth-shell ${signup?"auth-signup-shell":""}">
-        <a class="auth-brand" href="#" data-page="home" aria-label="OpenVoice Labs home"><span class="auth-brand-mark">OV</span><span>OpenVoice<span>Labs</span></span></a>
+        <a class="auth-brand" href="#" data-page="home" aria-label="OpenVoice Labs home"><img class="auth-brand-logo" src="/openvoicelabs-logo.png?v=20261211-auth-brand-08" width="500" height="96" alt="OpenVoice Labs" draggable="false"></a>
         <section class="auth-card" aria-labelledby="authTitle">
           <h1 id="authTitle">${signup?"Create an account":"Welcome back"}</h1>
           <p class="auth-subtitle">${signup?"Create an account to get started with OpenVoice Labs.":"Sign in to continue to your OpenVoice workspace."}</p>
