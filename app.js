@@ -27,7 +27,6 @@
     ttsOpenRouterLoading: false,
     ttsOpenRouterError: "",
     ttsOpenRouterModelSearch: "",
-    ttsOpenRouterModelFilter: "free",
     ttsOpenRouterVoiceSearch: "",
     ttsOpenRouterVoice: "",
     ttsOpenRouterFormat: "mp3",
@@ -1338,7 +1337,7 @@
     const voiceSearch=(state.ttsOpenRouterVoiceSearch||"").trim().toLowerCase();
     const shownVoices=voices.filter(voice=>!voiceSearch||voice.toLowerCase().includes(voiceSearch));
     const voiceOptions=shownVoices.map(voice=>'<option value="'+escapeHtml(voice)+'" '+(voice===state.ttsOpenRouterVoice?"selected":"")+'>'+escapeHtml(voice)+'</option>').join("");
-    const pricingLabel=model.isFree?"FREE listing · confirm limits with provider":"PAID · provider usage rates apply";
+    const pricingLabel="FREE · $0 model pricing";
     const voiceNote=model.voiceMode==="prompt"
       ?"Prompt-driven voice: this model does not use a fixed preset list. Describe the speaker and delivery at the start of your script."
       :voices.length
