@@ -519,71 +519,31 @@
   }
 
 
-  let agentOrbRaf=0,agentOrbResizeObserver=null;
-  let agentOrbTargetVolume=0,agentOrbSmoothVolume=0,agentOrbState=0,agentOrbPalette=0;
+  let agentOrbTargetVolume=0,agentOrbState=0,agentOrbPalette=0;
   function destroyAgentOrbShader(){
-    if(agentOrbRaf)cancelAnimationFrame(agentOrbRaf);agentOrbRaf=0;
-    if(agentOrbResizeObserver){agentOrbResizeObserver.disconnect();agentOrbResizeObserver=null}
-  }
-  function hexRgba(hex,alpha){
-    const raw=hex.replace("#",""),n=parseInt(raw,16);
-    return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+alpha+")";
+    const orb=$("#agentsDemoOrb");
+    if(orb)orb.classList.remove("has-fluid-canvas");
   }
   function initAgentOrbShader(){
-    const canvas=$("#agentsOrbCanvas"),orb=$("#agentsDemoOrb");if(!canvas||!orb)return;
-    if(orb.classList.contains("has-fluid-canvas")&&agentOrbRaf)return;
-    destroyAgentOrbShader();const ctx=canvas.getContext("2d",{alpha:true,desynchronized:true});if(!ctx)return;
-    const palettes=[
-      {base:"#042f2e",a:"#34d399",b:"#38bdf8",c:"#0284c7",core:"#ecfdf5"},
-      {base:"#123b36",a:"#6ee7b7",b:"#2dd4bf",c:"#0ea5e9",core:"#f0fdfa"},
-      {base:"#092f3b",a:"#2dd4bf",b:"#38bdf8",c:"#1d4ed8",core:"#e0f2fe"}
-    ];
-    const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
-    let pixelRatio=1,width=0,height=0,lastFrame=0;
-    function resize(){
-      const rect=canvas.getBoundingClientRect();pixelRatio=Math.min(window.devicePixelRatio||1,1.5);
-      const nextW=Math.max(1,Math.round(rect.width*pixelRatio)),nextH=Math.max(1,Math.round(rect.height*pixelRatio));
-      if(nextW!==width||nextH!==height){width=nextW;height=nextH;canvas.width=width;canvas.height=height;canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0)}
-    }
-    function blob(x,y,r,color,size){
-      const g=ctx.createRadialGradient(x,y,0,x,y,r);
-      g.addColorStop(0,hexRgba(color,.98));g.addColorStop(.36,hexRgba(color,.68));g.addColorStop(.72,hexRgba(color,.22));g.addColorStop(1,hexRgba(color,0));
-      ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
-    }
-    function draw(timestamp){
-      if(!canvas.isConnected||state.page!=="home"){destroyAgentOrbShader();return}
-      if(document.hidden){agentOrbRaf=requestAnimationFrame(draw);return}
-      if(timestamp-lastFrame<20){agentOrbRaf=requestAnimationFrame(draw);return}
-      lastFrame=timestamp;resize();agentOrbSmoothVolume+=(agentOrbTargetVolume-agentOrbSmoothVolume)*.115;
-      const energy=Math.max(0,Math.min(1,agentOrbSmoothVolume)),palette=palettes[agentOrbPalette]||palettes[0];
-      const size=Math.min(canvas.clientWidth||width/pixelRatio,canvas.clientHeight||height/pixelRatio),cx=size/2,cy=size/2,r=size*.49;
-      const phase=reducedMotion?0:timestamp*(agentOrbState>.5?.00034:.00019);
-      ctx.clearRect(0,0,canvas.clientWidth||size,canvas.clientHeight||size);ctx.save();
-      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
-      const base=ctx.createRadialGradient(cx-r*.25,cy-r*.33,r*.04,cx,cy,r*1.24);
-      base.addColorStop(0,"#0d665e");base.addColorStop(.48,palette.base);base.addColorStop(1,"#031c2e");ctx.fillStyle=base;ctx.fillRect(0,0,size,size);
-      ctx.globalCompositeOperation="screen";const drift=.27+energy*.14;
-      blob(cx+Math.cos(phase*1.12)*r*drift,cy+Math.sin(phase*.91)*r*drift,r*(.82+Math.sin(phase*1.4)*.045+energy*.16),palette.a,size);
-      blob(cx+Math.sin(phase*.83+2.1)*r*(.3+energy*.12),cy+Math.cos(phase*1.21+1.4)*r*(.31+energy*.12),r*(.79+Math.cos(phase*1.08)*.055+energy*.14),palette.b,size);
-      blob(cx+Math.cos(phase*.71+4.2)*r*.24,cy+Math.sin(phase*.97+3.5)*r*.24,r*(.88+energy*.12),palette.c,size);
-      blob(cx+Math.cos(phase*1.36-.8)*r*.19,cy+Math.sin(phase*1.28-.8)*r*.19,r*(.43+energy*.2),palette.core,size);
-      ctx.globalCompositeOperation="source-over";
-      const shade=ctx.createRadialGradient(cx-r*.31,cy-r*.33,r*.02,cx,cy,r*1.08);
-      shade.addColorStop(0,"rgba(255,255,255,.27)");shade.addColorStop(.35,"rgba(255,255,255,.065)");shade.addColorStop(.76,"rgba(0,0,0,.12)");shade.addColorStop(1,"rgba(0,0,0,.43)");
-      ctx.fillStyle=shade;ctx.fillRect(0,0,size,size);
-      const sheen=ctx.createRadialGradient(cx-r*.35,cy-r*.39,0,cx-r*.25,cy-r*.24,r*.62);
-      sheen.addColorStop(0,"rgba(255,255,255,.38)");sheen.addColorStop(.22,"rgba(255,255,255,.11)");sheen.addColorStop(1,"rgba(255,255,255,0)");
-      ctx.fillStyle=sheen;ctx.fillRect(0,0,size,size);
-      const rim=ctx.createRadialGradient(cx,cy,r*.83,cx,cy,r);
-      rim.addColorStop(0,"rgba(0,0,0,0)");rim.addColorStop(.62,"rgba(103,232,249,.025)");rim.addColorStop(1,"rgba(103,232,249,.24)");
-      ctx.fillStyle=rim;ctx.fillRect(0,0,size,size);ctx.restore();
-      orb.style.setProperty("--agent-level",(0.02+energy*.16).toFixed(3));agentOrbRaf=requestAnimationFrame(draw);
-    }
-    orb.classList.add("has-fluid-canvas");orb.classList.remove("has-webgl");
-    if(typeof ResizeObserver!=="undefined"){agentOrbResizeObserver=new ResizeObserver(resize);agentOrbResizeObserver.observe(canvas)}
-    resize();agentOrbRaf=requestAnimationFrame(draw);
+    const orb=$("#agentsDemoOrb");if(!orb)return;
+    orb.classList.add("has-css-orb");
+    orb.classList.remove("has-fluid-canvas","has-webgl");
+    orb.style.setProperty("--agent-level",".02");
+    setAgentOrbPalette(["OpenVoice agent","Maya Chen","Arjun Mehta"][agentOrbPalette]||"OpenVoice agent");
   }
-  function setAgentOrbPalette(name){agentOrbPalette=name==="Maya Chen"?1:name==="Arjun Mehta"?2:0}
+  function setAgentOrbPalette(name){
+    agentOrbPalette=name==="Maya Chen"?1:name==="Arjun Mehta"?2:0;
+    const orb=$("#agentsDemoOrb");if(!orb)return;
+    const palettes=[
+      ["#b7c9a0","#62b9b0","#347f9d"],
+      ["#c4d9b7","#69c9b3","#328b9e"],
+      ["#b4d6dc","#62b9c5","#405fa8"]
+    ];
+    const colors=palettes[agentOrbPalette];
+    orb.style.setProperty("--orb-color-a",colors[0]);
+    orb.style.setProperty("--orb-color-b",colors[1]);
+    orb.style.setProperty("--orb-color-c",colors[2]);
+  }
   let agentDemoStream=null,agentDemoContext=null,agentDemoFrame=null,agentDemoActive=false;
   function stopAgentDemo(){
     if(agentDemoFrame)cancelAnimationFrame(agentDemoFrame);agentDemoFrame=null;
