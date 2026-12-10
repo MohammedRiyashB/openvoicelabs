@@ -2055,3 +2055,10 @@ body.auth-screen{background:#fff;color:#111827}
 .apps-empty{padding:34px 0;text-align:center;color:#858880;font:400 13px Inter,sans-serif}
 @media(max-width:820px){.apps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.apps-heading{align-items:flex-start;flex-direction:column}.apps-search{width:100%;max-width:380px}}
 @media(max-width:560px){.app-pagebar{height:60px;padding:0 14px}.app-pagebar-brand img{width:124px}.app-pagebar nav{gap:2px}.app-pagebar nav button{padding:0 8px;font-size:11px}.app-pagebar-user{display:none}.app-page-main{padding:30px 16px 54px}.apps-heading h1{font-size:29px}.apps-group{margin-top:28px}.apps-group-heading{display:block}.apps-group-heading p{margin-top:5px}.apps-grid{grid-template-columns:1fr;gap:9px}.app-tile{min-height:86px;padding:14px}}
+
+
+/* Browser hotfix: the workspace sidebar was removed, so every route must use the full viewport. */
+html,body{width:100%;min-width:0;overflow-x:hidden}
+body>.app-shell{display:block;width:100%;min-height:100dvh}
+body>.app-shell>.main-area{display:flex;flex-direction:column;margin:0!important;width:100%!important;max-width:none!important;min-width:0;min-height:100dvh}
+body>.app-shell>.main-area>.page-wrap{width:100%;min-width:0}
