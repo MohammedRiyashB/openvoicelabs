@@ -1158,7 +1158,7 @@ print(response.status_code)`
     document.querySelectorAll("[data-api-kind]").forEach(button=>{const active=button.dataset.apiKind===kind;button.classList.toggle("active",active);button.setAttribute("aria-pressed",active?"true":"false")});
     document.querySelectorAll("[data-api-language]").forEach(button=>{const active=button.dataset.apiLanguage===language;button.classList.toggle("active",active);button.setAttribute("aria-pressed",active?"true":"false")});
   }
-  const OPENVOICE_API_BASE = (window.OPENVOICELABS_API_URL || "").replace(/\\/$/, "");
+  const OPENVOICE_API_BASE = (window.OPENVOICELABS_API_URL || "").replace(/\/$/, "");
   let activeAgentSession = null;
   async function openVoiceApi(path, body){
     const user=firebaseAuth?.currentUser;
