@@ -123,7 +123,7 @@ jobs:
             --convert-links \
             --span-hosts \
             --domains="$ALLOWED_DOMAINS" \
-            --reject-regex='(/_next/image([?]|$)|\.(jpg|jpeg|png|gif|webp|avif|svg|ico|bmp|tif|tiff)([?]|$))' \
+            --reject-regex='(/_next/image([?]|$)|\.(jpg|jpeg|png|gif|webp|avif|svg|ico|bmp|tif|tiff)([?&]|$))' \
             --ignore-case \
             --execute robots=on \
             --no-parent \
