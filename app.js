@@ -173,12 +173,17 @@
       const updates=$("#authUpdates")?.checked||false;
       authBusy(true);
       try{
+        let credential;
         if(signup){
-          const credential=await firebaseAuth.createUserWithEmailAndPassword(emailValue,passwordValue);
+          credential=await firebaseAuth.createUserWithEmailAndPassword(emailValue,passwordValue);
           try{localStorage.setItem("ovl-marketing-updates:"+credential.user.uid,updates?"yes":"no");}catch(_){}
         }else{
-          await firebaseAuth.signInWithEmailAndPassword(emailValue,passwordValue);
+          credential=await firebaseAuth.signInWithEmailAndPassword(emailValue,passwordValue);
         }
+        const signedInUser=credential?.user||firebaseAuth.currentUser;
+        if(!signedInUser)throw new Error("Your account was accepted, but the session could not be confirmed. Please try signing in again.");
+        completeAuthNavigation(signedInUser);
+        return;
       }catch(error){
         const message=authErrorText(error);
         if(error?.code==="auth/invalid-email")setAuthFieldError("authEmail","authEmailError",message);
@@ -188,6 +193,13 @@
     });
     update();
     if(authRedirectError){authMessage(authRedirectError);authRedirectError="";}
+  }
+  function completeAuthNavigation(user){
+    authUser=user||firebaseAuth?.currentUser||null;
+    authReady=true;
+    try{sessionStorage.removeItem("ovl-pending-auth-route");}catch(_){}
+    updateAuthChrome();
+    navigate("apps",{replace:true,skipAuth:true});
   }
   async function startGoogleAuth(){
     if(!firebaseAuth){authMessage("Firebase Authentication could not initialize. Check the Firebase Hosting setup for this site.");return;}
@@ -229,13 +241,7 @@
       authUser = user || null;
       updateAuthChrome();
       if (user && (state.page === "signin" || state.page === "signup")) {
-        let destination = "apps";
-        try {
-          destination = sessionStorage.getItem("ovl-pending-auth-route") || "apps";
-          sessionStorage.removeItem("ovl-pending-auth-route");
-        } catch (_) {}
-        if (!isProtectedPage(destination)) destination = "apps";
-        navigate(destination, {replace:true,skipAuth:true});
+        completeAuthNavigation(user);
         return;
       }
       if (!user && isProtectedPage(state.page)) {
