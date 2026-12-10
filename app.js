@@ -241,7 +241,7 @@
     var hash = window.location.hash || "#home";
     var publicMatch = hash.match(/^#\/public\/([a-z0-9-]+)/i);
     if (publicMatch && window.OVPublic && window.OVPublic.isRoute(publicMatch[1])) return "public:" + publicMatch[1];
-    if (hash === "#home" || hash === "#/" || hash === "#") return "landing";
+    if (hash === "#home" || hash === "#/" || hash === "#") return "public:home";
     var match = hash.match(/^#\/app\/([a-z0-9-]+)/i);
     return match && pages[match[1]] ? match[1] : "landing";
   }
@@ -250,6 +250,7 @@
     if (window.OVPublic && window.OVPublic.isRoute(id)) { window.location.hash = "/public/" + id; if (window.location.hash === "#/public/" + id) window.OVPublic.render(id); return; }
     if (id === "landing") {
       if (window.location.hash !== "#home") window.location.hash = "home";
+      else if (window.OVPublic) window.OVPublic.render("home");
       else renderLanding();
       return;
     }
