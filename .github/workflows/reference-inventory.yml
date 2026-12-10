@@ -1,5 +1,10 @@
 name: Update public URL inventory
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/crawl_sitemaps.py"
+      - ".github/workflows/reference-inventory.yml"
   workflow_dispatch:
   schedule:
     - cron: "23 2 * * *"
