@@ -44,6 +44,35 @@ jobs:
             fail("Auth and Apps content must not nest main landmarks inside #pageContent.");
           }
 
+          const authMarkup = app.slice(app.indexOf("function authPage()"), app.indexOf("function authMessage("));
+          for (const id of ["authForm", "authEmail", "authPassword", "authStatus", "authSubmit"]) {
+            if (!authMarkup.includes('id="' + id + '"')) fail("Auth form is missing #" + id + ".");
+          }
+
+          const authInitStart = app.indexOf("function initFirebaseAuth()");
+          const authInitEnd = app.indexOf("function homePage()", authInitStart);
+          const authInit = app.slice(authInitStart, authInitEnd);
+          const persistenceSetup = authInit.indexOf("authPersistenceReady = firebaseAuth.setPersistence");
+          const redirectResult = authInit.indexOf("authPersistenceReady.then(() => firebaseAuth.getRedirectResult())");
+          if (persistenceSetup < 0 || redirectResult < persistenceSetup || !authInit.includes("firebaseAuth.onAuthStateChanged")) {
+            fail("Firebase persistence, redirect-result handling and auth-state listener must initialize in order.");
+          }
+          if (!app.includes("await authPersistenceReady;\\n        let credential;")) {
+            fail("Email sign-in/sign-up must wait for Firebase persistence.");
+          }
+          if (!app.includes("await authPersistenceReady;await firebaseAuth.signInWithRedirect(provider)") ||
+              !app.includes("await authPersistenceReady; await firebaseAuth.signInWithRedirect(provider)")) {
+            fail("Google and Apple sign-in must wait for Firebase persistence.");
+          }
+          if (!app.includes("if(!signedInUser||authNavigationStarted)return;") ||
+              !app.includes('window.location.replace(routePaths.apphome || "/home/apps/")')) {
+            fail("Authenticated navigation must be guarded and target the Home app route.");
+          }
+          if (!html.includes("/__/firebase/8.10.1/firebase-auth.js") ||
+              html.indexOf("/__/firebase/init.js") > html.indexOf("/app.js?")) {
+            fail("Firebase Auth and Firebase initialization must load before app.js.");
+          }
+
           const pageNames = app.match(/const pageNames = \{([^}]+)\}/)?.[1] || "";
           const appSlugs = app.match(/const appRouteSlugs = \{([^}]+)\}/)?.[1] || "";
           const knownPages = new Set([...pageNames.matchAll(/(\w+):"[^"]+"/g)].map((m) => m[1]));
