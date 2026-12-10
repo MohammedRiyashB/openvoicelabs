@@ -10,12 +10,59 @@ permissions:
   contents: read
   checks: write
 
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate JavaScript syntax
+        run: node --check app.js
+
+      - name: Validate browser route and DOM invariants
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const app = fs.readFileSync("app.js", "utf8");
+          const css = fs.readFileSync("styles.css", "utf8");
+          const html = fs.readFileSync("index.html", "utf8");
+          const hosting = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
+          const fail = (message) => { console.error("UI preflight failed:", message); process.exit(1); };
+
+          if (/(?<!\$)\$\([^)]*\)\.forEach\s*\(/.test(app)) {
+            fail("A single-element querySelector result is being iterated with forEach.");
+          }
+
+          const authPage = app.slice(app.indexOf("function authPage()"), app.indexOf("function authMessage("));
+          const appsPage = app.slice(app.indexOf("function appsPage()"), app.indexOf("function workspacePage("));
+          if (authPage.includes("<main") || appsPage.includes("<main")) {
+            fail("Auth and Apps content must not nest main landmarks inside #pageContent.");
+          }
+
+          const pageNames = app.match(/const pageNames = \{([^}]+)\}/)?.[1] || "";
+          const appSlugs = app.match(/const appRouteSlugs = \{([^}]+)\}/)?.[1] || "";
+          const knownPages = new Set([...pageNames.matchAll(/(\w+):"[^"]+"/g)].map((m) => m[1]));
+          const appPages = [...appSlugs.matchAll(/(\w+):"[^"]+"/g)].map((m) => m[1]);
+          const unknownPages = appPages.filter((page) => !knownPages.has(page));
+          if (unknownPages.length) fail("App routes missing page renderers: " + unknownPages.join(", "));
+
+          if (!css.includes("body>.app-shell>.main-area{") || !css.includes("margin:0!important;width:100%!important")) {
+            fail("Full-width main layout override is missing.");
+          }
+          if (!html.includes('href="/styles.css?') || !html.includes('src="/app.js?')) {
+            fail("Nested routes must load root-relative CSS and JavaScript assets.");
+          }
+          if (!hosting.hosting?.rewrites?.some((rule) => rule.source === "**" && rule.destination === "/index.html")) {
+            fail("Firebase Hosting SPA deep-link rewrite is missing.");
+          }
+
+          console.log("UI preflight passed: JavaScript, selectors, landmarks, routes, assets and deep links.");
+          NODE
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
