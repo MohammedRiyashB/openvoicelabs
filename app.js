@@ -56,7 +56,7 @@
     ["pl","Polish","chatterbox"],["pt","Portuguese","chatterbox"],["ru","Russian","chatterbox"],["sv","Swedish","chatterbox"],
     ["sw","Swahili","chatterbox"],["tr","Turkish","chatterbox"],["zh","Chinese","chatterbox"],
     ["as","Assamese","svara"],["bn","Bengali","svara"],["gu","Gujarati","svara"],["kn","Kannada","svara"],
-    ["ml","Malayalam","svara"],["mr","Marathi","svara"],["or","Odia","svara"],["pa","Punjabi","svara"],
+    ["ml","Malayalam","svara"],["mr","Marathi","svara"],["or","Odia","indicf5"],["pa","Punjabi","svara"],
     ["ta","Tamil","svara"],["te","Telugu","svara"],["bho","Bhojpuri","svara"],["brx","Bodo","svara"],
     ["hne","Chhattisgarhi","svara"],["doi","Dogri","svara"],["mai","Maithili","svara"],["mag","Magahi","svara"],
     ["ne","Nepali","svara"],["sa","Sanskrit","svara"],["en-IN","English (Indian)","svara"]
