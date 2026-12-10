@@ -1432,3 +1432,84 @@ body.marketing-home .marketing-footer .brand-logo-img,
   width:154px!important;max-width:154px!important;max-height:30px!important;
  }
 }
+
+
+/* Hero product switcher and first-screen preview */
+.marketing-hero{padding-top:clamp(34px,5vw,70px)!important;padding-bottom:34px!important}
+.hero-product-switcher{width:100%;max-width:860px;margin:30px 0 0}
+.hero-product-switcher .product-tabs{width:max-content!important;max-width:100%!important;margin:0 0 11px!important;justify-content:flex-start!important;overflow:visible!important}
+.hero-product-switcher .product-tab{font-size:11px!important;min-height:43px;padding:9px 15px!important}
+.hero-product-preview{padding:16px 18px 17px;border:1px solid #e7e4dd;border-radius:17px;background:#fff;box-shadow:0 8px 28px rgba(28,25,19,.045);transition:opacity .2s ease,transform .2s ease}
+.hero-product-preview.is-changing{animation:heroPreviewIn .28s ease}
+@keyframes heroPreviewIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.hero-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.hero-preview-heading>span:first-child{color:#77756e;font-size:9px;font-weight:750;letter-spacing:.1em}
+.hero-preview-status{display:inline-flex;align-items:center;gap:6px;color:#85827a;font-size:8px;font-weight:750;letter-spacing:.08em}
+.hero-preview-status i{width:6px;height:6px;border-radius:50%;background:#a2b8a3;display:inline-block}
+.hero-product-preview>strong{display:block;color:#111;font-size:15px;font-weight:650;letter-spacing:-.02em}
+.hero-product-preview>p{margin:4px 0 0;color:#5d5a54;font-size:12px;line-height:1.55}
+.hero-proof-strip{display:flex;flex-wrap:wrap;align-items:center;gap:25px;margin-top:15px;padding-left:2px}
+.hero-proof-strip>div{display:flex;align-items:baseline;gap:6px}
+.hero-proof-strip strong{font:600 17px/1 Manrope,sans-serif;color:#121212;letter-spacing:-.04em}
+.hero-proof-strip span{color:#85827b;font-size:10px}
+.hero-bottom-line{display:none!important}
+body.marketing-home .platform-section{padding-top:65px!important}
+body.marketing-home .agents-orb{width:min(278px,68vw)!important;overflow:hidden!important;background:transparent!important;border:0!important;border-radius:50%!important;box-shadow:0 22px 54px rgba(14,165,233,.18),inset 0 0 24px rgba(103,232,249,.12)!important}
+.agents-orb.has-fluid-canvas{background:transparent!important}
+.agents-orb.has-fluid-canvas:before,.agents-orb.has-fluid-canvas:after{display:none!important;content:none!important}
+.agents-orb-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;border-radius:50%}
+.agents-orb-aura{width:340px!important;height:340px!important;background:radial-gradient(circle,#6ee7b744 0%,#38bdf833 36%,transparent 72%)!important;filter:blur(32px)!important;animation:agentsAura 5.5s ease-in-out infinite alternate!important}
+.agents-voice-view{padding:22px 18px 26px!important;gap:0!important}
+.agents-call-button{position:relative!important;top:auto!important;left:auto!important;transform:none!important;width:auto!important;min-width:178px!important;height:43px!important;margin:14px auto 0!important;padding:0 17px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;border:1px solid rgba(10,10,10,.1)!important;border-radius:999px!important;background:rgba(10,10,10,.94)!important;color:#fff!important;box-shadow:0 5px 18px rgba(0,0,0,.13)!important;backdrop-filter:blur(12px);font:600 11px/1 Inter,sans-serif!important}
+.agents-call-button svg{width:15px!important;height:15px!important;flex:none}
+.agents-call-button span{white-space:nowrap}
+.agents-call-button.is-active{background:#145a50!important}
+.agents-voice-caption{position:relative!important;bottom:auto!important;margin:10px 0 0!important;color:#85827b!important;font-size:10px!important;text-align:center}
+.agents-demo-stage{height:460px!important;min-height:460px!important;background:radial-gradient(ellipse at 50% 42%,#f0faf5 0%,#fff 62%)!important}
+.agents-orb.has-fluid-canvas{animation:agentsOrbFloat 8s ease-in-out infinite!important}
+.agents-orb-gloss,.agents-orb-grain{display:none!important}
+.agents-chat-view[hidden],.agents-voice-view[hidden]{display:none!important}
+.voice-persona-presets{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;margin-bottom:13px}
+.voice-persona-presets button{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;padding:9px 10px!important;border:1px solid #e7e5e0!important;border-radius:11px!important;background:#faf9f6!important;color:#58564f!important;text-align:left!important}
+.voice-persona-presets button b{font-size:10px!important;font-weight:650!important;white-space:nowrap}
+.voice-persona-presets button small{font-size:9px!important;color:#88857e!important}
+.voice-persona-presets button.active{border-color:#b8b5ad!important;background:#fff!important;color:#111!important;box-shadow:0 2px 9px rgba(0,0,0,.045)!important}
+.demo-wave-canvas{display:block;width:100%;height:38px;margin-top:15px;border-radius:8px}
+.demo-play.is-playing{background:#3b554a!important}
+.localize-demo{margin:15px 0 17px;padding:13px;background:#fff;border:1px solid #e7e5df;border-radius:13px}
+.localize-language-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.localize-language-tabs button{padding:7px 9px;border:1px solid #e7e5df;border-radius:999px;background:#fff;color:#6c6962;font-size:9px;font-weight:600}
+.localize-language-tabs button.active{background:#101010;border-color:#101010;color:#fff}
+.localize-demo>p{min-height:42px;margin:12px 0 10px;color:#24231f;font-size:12px;line-height:1.55}
+.localize-demo-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eeece7;padding-top:9px}
+.localize-demo-footer small{color:#89867f;font-size:9px}
+.localize-demo-footer button{border:0;background:transparent;color:#111;font-size:10px;font-weight:700}
+.price-amount del{color:#99968e;font-size:15px;text-decoration:line-through;text-decoration-thickness:1px}
+.price-amount [data-billing-copy]{font-size:9px;color:#77756e}
+body.marketing-home.billing-monthly .price-amount del{display:none}
+body.marketing-home:not(.billing-monthly) .price-amount del{display:inline}
+@media(max-width:760px){
+ .marketing-hero{padding:35px 19px 26px!important}
+ .hero-product-switcher{margin-top:23px}
+ .hero-product-switcher .product-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;max-width:100%!important;gap:3px!important;padding:4px!important;border-radius:15px!important;margin-bottom:10px!important}
+ .hero-product-switcher .product-tab{min-width:0!important;min-height:53px!important;flex-direction:column!important;gap:5px!important;padding:7px 2px!important;font-size:9px!important;line-height:1.12!important;white-space:normal!important}
+ .hero-product-switcher .pillar-orb{width:16px!important;height:16px!important;flex-basis:16px!important}
+ .hero-product-preview{padding:13px 14px;border-radius:15px}
+ .hero-preview-heading>span:first-child{font-size:8px;max-width:72%;line-height:1.3}
+ .hero-product-preview>strong{font-size:13px}
+ .hero-product-preview>p{font-size:11px}
+ .hero-proof-strip{gap:14px;margin-top:12px}
+ .hero-proof-strip strong{font-size:16px}
+ .hero-proof-strip span{font-size:9px}
+ .agents-demo-stage{height:425px!important;min-height:425px!important}
+ .agents-orb{width:min(250px,67vw)!important}
+ .agents-orb-aura{width:300px!important;height:300px!important}
+ .agents-voice-view{padding:18px 12px 20px!important}
+ .agents-call-button{min-width:170px!important;height:41px!important;margin-top:11px!important}
+ .voice-persona-presets{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .voice-persona-presets button{padding:9px!important}
+ .localize-demo{padding:11px}
+ .localize-language-tabs button{font-size:8px;padding:7px 8px}
+ .demo-wave-canvas{height:32px}
+}
+@media(prefers-reduced-motion:reduce){.agents-orb.has-fluid-canvas,.agents-orb-aura{animation:none!important}.hero-product-preview.is-changing{animation:none!important}}
