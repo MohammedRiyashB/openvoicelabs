@@ -552,7 +552,6 @@
       return '<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+models+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(voiceType)+'</span></div><div class="voice-card-bottom"><small>Available speech model</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Use language ↗</button></div></article>';
     }).join("");
   }
-  }
   function voicesPage() {
     const filters=["All languages","Chatterbox","Svara TTS","IndicF5"];
     return `
