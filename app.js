@@ -70,7 +70,7 @@
 
   function authPage() {
     const signup = state.page === "signup";
-    return '<main class="auth-viewport"><section class="auth-card" aria-labelledby="authTitle">' +
+    return '<div class="auth-viewport"><section class="auth-card" aria-labelledby="authTitle">' +
       '<h1 id="authTitle">' + (signup ? "Create an account" : "Welcome back") + '</h1>' +
       '<div class="auth-oauth-stack">' +
         '<button class="auth-oauth-button" type="button" data-action="auth-google"><span class="auth-oauth-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg></span><span>' + (signup ? "Sign up with Google" : "Sign in with Google") + '</span></button>' +
@@ -89,7 +89,7 @@
       '</form>' +
       '<p class="auth-switch">' + (signup ? 'Already registered? <button type="button" data-action="auth-switch" data-mode="signin">Sign in</button>' : 'Don’t have an account? <button type="button" data-action="auth-switch" data-mode="signup">Sign up</button>') + '</p>' +
       (signup ? '<p class="auth-legal">By continuing, you agree to our <a href="/terms" data-action="auth-legal">Terms of Service</a> and <a href="/privacy" data-action="auth-legal">Privacy Policy</a>.</p>' : "") +
-    '</section></main>';
+    '</section></div>'; 
   }
   function authMessage(message,kind="error"){
     const node=$("#authStatus");if(node){node.textContent=message;node.dataset.kind=kind;}else toast(message);
@@ -365,11 +365,11 @@
       {title:"Voice",desc:"Design, transform and manage voice identities.",items:[["changer","Voice changer","Transform a recording with another vocal style.","CHANGE","voice"],["transcribe","Speech to text","Turn spoken audio into readable text.","STT","transcribe"],["isolator","Voice isolator","Separate speech from background sound.","ISOLATE","audio"],["voicedesign","Voice design","Describe and shape a new voice profile.","DESIGN","voice"],["clone","Voice cloning","Create a voice from recordings you have rights to use.","CLONE","voice"],["voices","Voice library","Browse available voice profiles.","LIBRARY","voice"],["myvoices","My voices","Manage your saved voice profiles.","MY VOICES","voice"],["remix","Voice remix","Explore alternate delivery and voice treatments.","REMIX","voice"],["pronunciation","Pronunciation","Manage pronunciation rules and guidance.","SPEAK","voice"]]},
       {title:"Build",desc:"Prototype agents and developer workflows.",items:[["agents","Agents","Design and test conversational voice agents.","AGENTS","agent"],["realtime","Realtime playground","Explore low-latency voice interaction flows.","REALTIME","agent"],["audionative","Audio Native","Prepare audio experiences for content.","AUDIO","audio"],["api","API keys","Explore developer integration settings.","API","code"],["align","Forced alignment","Align words and timestamps to audio.","ALIGN","audio"],["projects","Projects","Review your saved creative work.","PROJECTS","projects"]]}
     ];
-    return '<main class="apps-page"><div class="apps-heading"><div><span class="apps-eyebrow">OPENVOICE LABS · APPS</span><h1>What would you like to create?</h1><p>Choose a tool to start a new voice, audio or agent workflow.</p></div><label class="apps-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="appsSearch" type="search" placeholder="Search apps" aria-label="Search apps"></label></div>' +
+    return '<div class="apps-page"><div class="apps-heading"><div><span class="apps-eyebrow">OPENVOICE LABS · APPS</span><h1>What would you like to create?</h1><p>Choose a tool to start a new voice, audio or agent workflow.</p></div><label class="apps-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="appsSearch" type="search" placeholder="Search apps" aria-label="Search apps"></label></div>' +
       groups.map(group => '<section class="apps-group"><div class="apps-group-heading"><h2>' + group.title + '</h2><p>' + group.desc + '</p></div><div class="apps-grid">' +
         group.items.map(item => '<button class="app-tile" type="button" data-page="' + item[0] + '" data-app-card><span class="app-tile-icon">' + item[3] + '</span><span class="app-tile-copy"><strong>' + item[1] + '</strong><small>' + item[2] + '</small></span><span class="app-tile-arrow">↗</span></button>').join("") +
       '</div></section>').join("") +
-      '<p class="apps-empty" id="appsEmpty" hidden>No apps match that search.</p></main>';
+      '<p class="apps-empty" id="appsEmpty" hidden>No apps match that search.</p></div>'; 
   }
   function bindAppsPage() {
     const input = $("#appsSearch");
