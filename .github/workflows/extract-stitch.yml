@@ -1,0 +1,29 @@
+name: Extract Stitch UI source
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/extract-stitch.yml"
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract uploaded Stitch export
+        run: |
+          mkdir -p stitch-source
+          unzip -q -o stitch_elevenlabs_voice_ai_studio.zip -d stitch-source
+          echo "Extracted files:"
+          find stitch-source -maxdepth 5 -type f -print | sort
+      - name: Commit extracted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stitch-source
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Google Stitch UI source"
+            git push
+          fi
