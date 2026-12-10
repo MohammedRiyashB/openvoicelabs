@@ -38,6 +38,20 @@ jobs:
 
       - name: Commit generated Stitch screens and assets
         run: |
+          output="$RUNNER_TEMP/openvoicelabs-stitch-output"
+          mkdir -p "$output"
+          cp -R .stitch "$output/.stitch"
+          cp -R stitch-source/openvoicelabs-redesign "$output/openvoicelabs-redesign"
+
+          # Rebase the export onto the latest main so parallel frontend/deploy
+          # commits cannot make this workflow's push non-fast-forward.
+          git fetch origin main
+          git reset --hard origin/main
+
+          mkdir -p .stitch stitch-source
+          cp -R "$output/.stitch/." .stitch/
+          cp -R "$output/openvoicelabs-redesign" stitch-source/
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .stitch/openvoicelabs.json stitch-source/openvoicelabs-redesign
@@ -45,5 +59,5 @@ jobs:
             echo "No generated design changes to commit."
           else
             git commit -m "Generate OpenVoiceLabs UI screens with Google Stitch"
-            git push
+            git push origin HEAD:main
           fi
