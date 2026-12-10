@@ -804,26 +804,18 @@
     if(!container||$("#agentVoice")?.value!=="openrouter")return;
     if(!state.ttsOpenRouterLoaded){
       container.hidden=false;
-      container.innerHTML='<small>Loading live OpenRouter voice catalogue…</small>';
+      container.innerHTML='<small>Loading free OpenRouter voice models…</small>';
       loadOpenRouterSpeechModels();
       return;
     }
-    const models=state.ttsOpenRouterModels||[];
+    const models=(state.ttsOpenRouterModels||[]).filter(item=>item.isFree===true);
     if(!models.length){
       container.hidden=false;
-      container.innerHTML='<div class="notice">OpenRouter speech models could not be loaded. Check your connection and try again.</div>';
+      container.innerHTML='<div class="notice">No confirmed zero-priced OpenRouter voice models are available right now. Your other voice options remain available.</div>';
       return;
     }
-    const filter=state.agentOpenRouterModelFilter||"free";
-    const modelQuery=(state.agentOpenRouterModelSearch||"").trim().toLowerCase();
-    let visibleModels=models.filter(item=>{
-      const price=openRouterPricingStatus(item);
-      if(filter!=="all"&&price!==filter)return false;
-      if(!modelQuery)return true;
-      return [item.id,item.name,item.description,(item.providers||[]).join(" ")].join(" ").toLowerCase().includes(modelQuery);
-    });
+    if(!models.some(item=>item.id===state.agentOpenRouterModelId))state.agentOpenRouterModelId="";
     const selectedModel=models.find(item=>item.id===state.agentOpenRouterModelId)||null;
-    if(selectedModel&&!visibleModels.some(item=>item.id===selectedModel.id))visibleModels.unshift(selectedModel);
     const voices=Array.isArray(selectedModel?.voices)?selectedModel.voices:[];
     const formats=Array.isArray(selectedModel?.formats)&&selectedModel.formats.length?selectedModel.formats:["mp3"];
     if(voices.length&&!voices.includes(state.agentOpenRouterVoiceName))state.agentOpenRouterVoiceName=voices[0];
@@ -832,29 +824,15 @@
     const query=(state.agentOpenRouterVoiceSearch||"").trim().toLowerCase();
     const shownVoices=voices.filter(voice=>!query||voice.toLowerCase().includes(query));
     container.hidden=false;
-    container.innerHTML='<div class="editor-title"><h3>Global speech model</h3><small>OpenRouter · free by default · paid optional</small></div>'+
-      '<div class="agent-field"><span>Search models</span><input class="input" id="agentOpenRouterModelSearch" type="search" value="'+escapeHtml(state.agentOpenRouterModelSearch)+'" placeholder="ElevenLabs, Google, Fish Audio…"></div>'+
-      '<div class="agent-field"><span>Price filter</span><select class="select" id="agentOpenRouterModelFilter"><option value="free" '+(filter==="free"?"selected":"")+'>Free only</option><option value="all" '+(filter==="all"?"selected":"")+'>All models</option><option value="paid" '+(filter==="paid"?"selected":"")+'>Paid only</option><option value="unlisted" '+(filter==="unlisted"?"selected":"")+'>Unpriced / unknown</option></select></div>'+
-      '<label class="agent-field"><span>Speech model</span><select class="select" id="agentOpenRouterModel"><option value="">Choose a model</option>'+visibleModels.map(item=>{
-        const price=openRouterPricingStatus(item);
-        const suffix=price==="free"?" · FREE":price==="paid"?" · PAID":" · PRICE UNLISTED";
-        return '<option value="'+escapeHtml(item.id)+'" '+(item.id===state.agentOpenRouterModelId?"selected":"")+'>'+escapeHtml(item.name)+suffix+'</option>';
-      }).join("")+'</select></label>'+
+    container.innerHTML='<div class="editor-title"><h3>Free global speech models</h3><small>OpenRouter · verified $0 model pricing</small></div>'+
+      '<label class="agent-field"><span>Free speech model</span><select class="select" id="agentOpenRouterModel"><option value="">Choose a free model</option>'+models.map(item=>'<option value="'+escapeHtml(item.id)+'" '+(item.id===state.agentOpenRouterModelId?"selected":"")+'>'+escapeHtml(item.name)+' · FREE</option>').join("")+'</select></label>'+
       (selectedModel
         ?'<p class="tts-openrouter-model-description">'+escapeHtml(selectedModel.description||"")+'</p>'+
           '<div class="agent-field"><span>Search voices ('+voices.length+')</span><input class="input" id="agentOpenRouterVoiceSearch" type="search" value="'+escapeHtml(state.agentOpenRouterVoiceSearch)+'" placeholder="Search voice names or IDs">'+
           (voices.length?'<select class="select" id="agentOpenRouterVoice">'+shownVoices.map(voice=>'<option value="'+escapeHtml(voice)+'" '+(voice===state.agentOpenRouterVoiceName?"selected":"")+'>'+escapeHtml(voice)+'</option>').join("")+'</select>':'<small>'+(selectedModel.voiceMode==="prompt"?"Prompt-driven model: describe the speaker at the beginning of your script.":"No preset voice IDs are published for this model.")+'</small>')+
           '</div><label class="agent-field"><span>Audio format</span><select class="select" id="agentOpenRouterFormat">'+formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.agentOpenRouterFormat?"selected":"")+'>'+escapeHtml(format.toUpperCase())+'</option>').join("")+'</select></label>'+
-          '<small>'+(selectedModel.isFree?"Free listing; provider limits may apply.":"Paid model; usage is billed by OpenRouter.")+'</small>'
-        :'<small>Select a model to see its published voices and formats.</small>');
-    $("#agentOpenRouterModelSearch")?.addEventListener("input",event=>{
-      state.agentOpenRouterModelSearch=event.target.value;
-      renderAgentOpenRouterControls();
-    });
-    $("#agentOpenRouterModelFilter")?.addEventListener("change",event=>{
-      state.agentOpenRouterModelFilter=event.target.value;
-      renderAgentOpenRouterControls();
-    });
+          '<small>Free model pricing is $0. Provider rate limits and availability may apply.</small>'
+        :'<small>Choose a free model to see its published voices and audio formats.</small>');
     $("#agentOpenRouterModel")?.addEventListener("change",event=>{
       state.agentOpenRouterModelId=event.target.value;
       state.agentOpenRouterVoiceName="";
