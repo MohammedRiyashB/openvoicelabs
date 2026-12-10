@@ -64,9 +64,12 @@ jobs:
           const authInitEnd = app.indexOf("function homePage()", authInitStart);
           const authInit = app.slice(authInitStart, authInitEnd);
           const persistenceSetup = authInit.indexOf("authPersistenceReady = firebaseAuth.setPersistence");
-          const redirectResult = authInit.indexOf("authPersistenceReady.then(() => firebaseAuth.getRedirectResult())");
-          if (persistenceSetup < 0 || redirectResult < persistenceSetup || !authInit.includes("firebaseAuth.onAuthStateChanged")) {
+          const redirectResult = authInit.indexOf("authPersistenceReady.then(async () =>");
+          if (persistenceSetup < 0 || redirectResult < persistenceSetup || !authInit.includes("firebaseAuth.getRedirectResult()") || !authInit.includes("firebaseAuth.onAuthStateChanged")) {
             fail("Firebase persistence, redirect-result handling and auth-state listener must initialize in order.");
+          }
+          if (!authInit.includes("if(result?.user && (state.page===\"signin\" || state.page===\"signup\"))")) {
+            fail("Successful Google redirect results must route to the authenticated Home app.");
           }
           const emailSubmitStart = app.indexOf('form.addEventListener("submit"');
           const emailSubmitEnd = app.indexOf("    update();", emailSubmitStart);
