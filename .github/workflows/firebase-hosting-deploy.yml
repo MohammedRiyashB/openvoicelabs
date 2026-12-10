@@ -21,6 +21,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Generate centred browser and Android icons
+        run: |
+          python -m pip install --quiet Pillow
+          python scripts/generate-brand-icons.py
+
       - name: Validate JavaScript syntax
         run: |
           node --check app.js
@@ -35,6 +40,25 @@ jobs:
           const html = fs.readFileSync("index.html", "utf8");
           const hosting = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
           const fail = (message) => { console.error("UI preflight failed:", message); process.exit(1); };
+
+          const manifest = JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+          if (!fs.existsSync("1796933431359.png") ||
+              !fs.existsSync("openvoicelabs-icon-64.png") ||
+              !fs.existsSync("openvoicelabs-icon-192.png") ||
+              !fs.existsSync("openvoicelabs-icon-512.png")) {
+            fail("The uploaded logo source and generated centred browser/app icons must exist.");
+          }
+          if (!html.includes('rel="icon"') ||
+              !html.includes('openvoicelabs-icon-64.png') ||
+              !html.includes('rel="apple-touch-icon"') ||
+              !html.includes('manifest.webmanifest')) {
+            fail("Browser tab, Android share and app icon metadata must point to the new centred logo.");
+          }
+          const manifestIcons = new Set((manifest.icons || []).map((icon) => icon.src));
+          if (!manifestIcons.has("/openvoicelabs-icon-192.png") ||
+              !manifestIcons.has("/openvoicelabs-icon-512.png")) {
+            fail("The web app manifest must use the generated centred logo sizes.");
+          }
 
           const backend = fs.readFileSync("backend/src/server.js", "utf8");
           if (!backend.includes('/api/v1/tts/openrouter-models') ||
