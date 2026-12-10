@@ -89,7 +89,7 @@ jobs:
           }
           if (!app.includes('value="paid"') ||
               !app.includes('value="unlisted"') ||
-              !app.includes('state.ttsOpenRouterModelFilter: "free"') ||
+              !app.includes('ttsOpenRouterModelFilter: "free"') ||
               !app.includes("openRouterPricingStatus(model)")) {
             fail("OpenRouter models must have searchable all/free/paid/unpriced filters with free as the safe default.");
           }
