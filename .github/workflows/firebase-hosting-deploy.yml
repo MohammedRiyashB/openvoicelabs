@@ -108,8 +108,17 @@ jobs:
               !backend.includes('.filter((model) => model.isFree === true)')) {
             fail("OpenRouter speech catalogue must expose only models with verified $0 prices.");
           }
-          for (const id of ["ttsOpenRouterModelSearch", "ttsOpenRouterVoiceSearch", "agentOpenRouterControls", "voiceSearch"]) {
-            if (!app.includes('id="' + id + '"')) fail("Free voice discovery is missing #" + id + ".");
+          for (const id of ["ttsOpenRouterModelSearch", "ttsOpenRouterVoiceSearch",
+                            "agentChatModel", "agentSpeechModel", "agentSpeechModelOptions",
+                            "agentModelsStatus", "voiceSearch"]) {
+            if (!app.includes('id="' + id + '"')) fail("Agent Models / free voice discovery is missing #" + id + ".");
+          }
+          if (app.includes('id="agentOpenRouterControls"') ||
+              !backend.includes('output_modalities=speech') ||
+              !backend.includes('/api/v1/agents/models') ||
+              !app.includes('history,model:state.agentChatModelId||"openrouter/free"') ||
+              !app.includes('value="openrouter/free"')) {
+            fail("Agent Models must auto-fetch verified-free chat and speech models in one integrated section.");
           }
           if (app.includes('id="ttsOpenRouterModelFilter"') ||
               app.includes('value="paid"') || app.includes('value="unlisted"') ||
