@@ -67,10 +67,18 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
       const speedRange = supported.speed?.type === "range"
         ? { min: Number(supported.speed.min), max: Number(supported.speed.max) }
         : null;
-      const promptRaw = pricingItem.pricing?.prompt ?? null;
-      const completionRaw = pricingItem.pricing?.completion ?? null;
-      const promptPrice = promptRaw === null ? null : Number(promptRaw);
-      const completionPrice = completionRaw === null ? null : Number(completionRaw);
+      const pricing = pricingItem.pricing && typeof pricingItem.pricing === "object" ? pricingItem.pricing : {};
+      const promptRaw = pricing.prompt ?? null;
+      const completionRaw = pricing.completion ?? null;
+      const requiredPricesPresent = promptRaw !== null && completionRaw !== null &&
+        Number.isFinite(Number(promptRaw)) && Number.isFinite(Number(completionRaw));
+      const allPublishedPricesZero = Object.values(pricing).every((value) => {
+        if (value === null || value === undefined || value === "") return true;
+        const amount = Number(value);
+        return !Number.isFinite(amount) || amount === 0;
+      });
+      const isConfirmedFree = requiredPricesPresent &&
+        Number(promptRaw) === 0 && Number(completionRaw) === 0 && allPublishedPricesZero;
       const providers = [...new Set((item.endpoints || []).map((endpoint) => endpoint.provider_name).filter(Boolean))];
       const languages = Array.isArray(speechOutput.languages) ? speechOutput.languages
         : (Array.isArray(item.languages) ? item.languages : []);
@@ -88,9 +96,11 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
         languages: languages.filter((value) => typeof value === "string"),
         languageCount: languages.filter((value) => typeof value === "string").length,
         pricing: { prompt: promptRaw, completion: completionRaw },
-        isFree: promptPrice === 0 && completionPrice === 0
+        isFree: isConfirmedFree
       };
-    });
+    })
+    // Publish only models whose input and output prices are explicitly zero.
+    .filter((model) => model.isFree);
   openRouterSpeechCache = { expiresAt: Date.now() + 15 * 60 * 1000, models, fetchedAt: new Date().toISOString() };
   return openRouterSpeechCache;
 }
@@ -146,7 +156,7 @@ app.get("/api/health", (_req, res) => res.json({
     openRouter: Boolean(process.env.OPENROUTER_API_KEY),
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
-    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5", "Svara TTS"],
+    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5", "Svara TTS", "OpenRouter Free TTS"],
     languageCount: Object.keys(LANGUAGE_NAMES).length
   }
 }));
