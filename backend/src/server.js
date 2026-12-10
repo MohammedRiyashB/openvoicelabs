@@ -40,7 +40,7 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
   if (!forceRefresh && openRouterSpeechCache.expiresAt > Date.now()) return openRouterSpeechCache;
   const [speechResponse, pricingResponse] = await Promise.all([
     fetch("https://openrouter.ai/api/v1/audio/speech/models", { signal: AbortSignal.timeout(20000) }),
-    fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", { signal: AbortSignal.timeout(20000) }).catch(() => null)
+    fetch("https://openrouter.ai/api/v1/models?output_modalities=audio", { signal: AbortSignal.timeout(20000) }).catch(() => null)
   ]);
   if (!speechResponse.ok) throw new Error("OpenRouter speech catalogue returned HTTP " + speechResponse.status + ".");
   const speechPayload = await speechResponse.json();
