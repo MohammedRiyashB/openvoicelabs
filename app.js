@@ -22,6 +22,14 @@
     ttsGenerating: false,
     ttsLanguage: "en",
     ttsProvider: "auto",
+    ttsOpenRouterModels: [],
+    ttsOpenRouterLoaded: false,
+    ttsOpenRouterLoading: false,
+    ttsOpenRouterError: "",
+    ttsOpenRouterVoice: "",
+    ttsOpenRouterFormat: "mp3",
+    ttsOpenRouterSpeed: 1,
+    ttsOpenRouterInstructions: "",
     ttsGender: "Female",
     ttsEmotion: "neutral",
     ttsReferenceAudioBase64: "",
@@ -454,7 +462,7 @@
   function textPage() {
     const languageOptions = ttsLanguageCatalog.map(item => '<option value="' + item.code + '" ' + (state.ttsLanguage===item.code?'selected':'') + '>' + escapeHtml(item.name) + ' (' + item.code.toUpperCase() + ')</option>').join("");
     const selected = ttsLanguageCatalog.find(item=>item.code===state.ttsLanguage)||ttsLanguageCatalog[4];
-    const chosenProvider=state.ttsProvider==="auto"?selected.provider:state.ttsProvider;
+    const chosenProvider=state.ttsProvider==="auto"?selected.provider:state.ttsProvider.startsWith("openrouter:")?"openrouter":state.ttsProvider;
     const indic=chosenProvider==="indicf5";
     const svara=chosenProvider==="svara";
     return `
@@ -467,8 +475,10 @@
           <div class="editor-toolbar"><span>Natural punctuation helps the model create pauses.</span><div class="toolbar-actions"><button class="mini-tool" title="Clear text" data-action="clear-text">⌫</button><button class="mini-tool" title="Insert sample" data-action="sample-text">✦</button></div></div>
           <div class="field-row tts-model-row">
             <div><div class="field-label">Language</div><select class="select" id="ttsLanguage">${languageOptions}</select></div>
-            <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option></select></div>
+            <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option>${state.ttsOpenRouterModels.length?'<optgroup label="OpenRouter · Text to speech">'+state.ttsOpenRouterModels.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'" '+(state.ttsProvider==="openrouter:"+model.id?'selected':'')+'>'+escapeHtml(model.name)+(model.isFree?' · FREE':'')+'</option>').join('')+'</optgroup>':''}</select></div>
           </div>
+          <div class="tts-openrouter-controls" id="ttsOpenRouterControls" hidden></div>
+          <p class="tts-openrouter-catalog-status" id="ttsOpenRouterCatalogStatus" role="status" aria-live="polite"></p>
           <div class="tts-svara-controls" id="ttsSvaraControls" ${svara?"":"hidden"}><div><div class="field-label">Voice type</div><select class="select" id="ttsGender"><option value="Female" ${state.ttsGender==="Female"?"selected":""}>Female voice</option><option value="Male" ${state.ttsGender==="Male"?"selected":""}>Male voice</option></select></div><div><div class="field-label">Speaking style</div><select class="select" id="ttsEmotion"><option value="neutral">Natural · neutral</option><option value="chat">Conversational</option><option value="formal">Formal</option><option value="clear">Clear</option><option value="happy">Happy</option><option value="surprise">Surprised</option><option value="sad">Sad</option><option value="fear">Fearful</option><option value="anger">Angry</option><option value="disgust">Disgust</option></select></div><p class="tts-reference-note">Svara supports expressive generation with two voice styles and emotion tags. Emotion is a generation hint, not a guarantee of a particular performance.</p></div>
           <div class="tts-reference-panel" id="ttsReferencePanel" ${svara?"hidden":""}>
             <div class="editor-title"><h3>Voice identity</h3><small>${indic?"Required for Indian-language generation":"Optional · style speech with a recording you own"}</small></div>
@@ -492,11 +502,11 @@
           <div id="speechExpressionControl"><div class="setting-row"><div><strong>Expression</strong><small>Chatterbox expressiveness control</small></div><span class="slider-value" id="speechExpressionValue">0.50</span></div>
           <input class="range" id="speechExpression" type="range" min="0.25" max="2" step="0.05" value="0.5"></div>
           <div class="divider"></div>
-          <div class="setting-row"><div><strong id="speechGuidanceLabel">Model guidance</strong><small id="speechGuidanceHelp">CFG / pace or top-p sampling, depending on model</small></div><span class="slider-value" id="speechPaceValue">0.50</span></div>
-          <input class="range" id="speechPace" type="range" min="0.2" max="1" step="0.05" value="0.5">
+          <div id="speechGuidanceControl"><div class="setting-row"><div><strong id="speechGuidanceLabel">Model guidance</strong><small id="speechGuidanceHelp">CFG / pace or top-p sampling, depending on model</small></div><span class="slider-value" id="speechPaceValue">0.50</span></div>
+          <input class="range" id="speechPace" type="range" min="0.2" max="1" step="0.05" value="0.5"></div>
           <div class="divider"></div>
-          <div class="setting-row"><div><strong>Generation temperature</strong><small>Variation between generations</small></div><span class="slider-value" id="speechTemperatureValue">0.80</span></div>
-          <input class="range" id="speechTemperature" type="range" min="0.05" max="2" step="0.05" value="0.8">
+          <div id="speechTemperatureControl"><div class="setting-row"><div><strong>Generation temperature</strong><small>Variation between generations</small></div><span class="slider-value" id="speechTemperatureValue">0.80</span></div>
+          <input class="range" id="speechTemperature" type="range" min="0.05" max="2" step="0.05" value="0.8"></div>
           <div class="notice">${svara?"Svara supports 19 Indian/Indian-English language options and Male/Female voice styles.":indic?"IndicF5 supports 11 Indian languages and requires a reference voice plus transcript.":"Chatterbox supports 23 languages with a built-in language-matched voice and optional reference voice."} Hosted Hugging Face capacity can affect queue time and availability.</div>
           <button type="button" class="secondary-btn tts-library-link" data-page="voices">Explore all supported languages →</button>
         </aside>
@@ -1137,10 +1147,88 @@
       reader.readAsDataURL(file);
     });
   }
+  function selectedOpenRouterSpeechModel(){
+    if(!state.ttsProvider.startsWith("openrouter:"))return null;
+    const id=state.ttsProvider.slice("openrouter:".length);
+    return state.ttsOpenRouterModels.find(model=>model.id===id)||null;
+  }
   function selectedSpeechProvider(){
     const lang=state.ttsLanguage||"en";
+    if(state.ttsProvider.startsWith("openrouter:"))return "openrouter";
     if(state.ttsProvider!=="auto")return state.ttsProvider;
     return ttsLanguageCatalog.find(item=>item.code===lang)?.provider||"chatterbox";
+  }
+  function renderOpenRouterSpeechControls(){
+    const container=$("#ttsOpenRouterControls");
+    if(!container)return;
+    const model=selectedOpenRouterSpeechModel();
+    if(!model){container.innerHTML="";return;}
+    const voices=Array.isArray(model.voices)?model.voices:[];
+    const formats=Array.isArray(model.formats)&&model.formats.length?model.formats:["mp3"];
+    if(voices.length&&!voices.includes(state.ttsOpenRouterVoice))state.ttsOpenRouterVoice=voices[0];
+    if(!formats.includes(state.ttsOpenRouterFormat))state.ttsOpenRouterFormat=formats.includes("mp3")?"mp3":formats[0];
+    if(model.speedRange){
+      const min=Number(model.speedRange.min),max=Number(model.speedRange.max);
+      if(!Number.isFinite(state.ttsOpenRouterSpeed)||state.ttsOpenRouterSpeed<min||state.ttsOpenRouterSpeed>max)state.ttsOpenRouterSpeed=Math.min(max,Math.max(min,1));
+    }
+    container.innerHTML='<div class="editor-title"><h3>OpenRouter voice settings</h3><small>'+escapeHtml((model.providers||[]).join(" · ")||"OpenRouter")+(model.isFree?" · Free listing":"")+'</small></div>'+
+      '<div class="field-row">'+
+        (voices.length?'<label><span class="field-label">Voice</span><select class="select" id="ttsOpenRouterVoice">'+voices.map(voice=>'<option value="'+escapeHtml(voice)+'" '+(voice===state.ttsOpenRouterVoice?"selected":"")+'>'+escapeHtml(voice)+'</option>').join("")+'</select></label>':'<div><div class="field-label">Voice</div><div class="notice">This model does not publish a preset voice list. Its model/provider voice behavior will be used.</div></div>')+
+        '<label><span class="field-label">Audio format</span><select class="select" id="ttsOpenRouterFormat">'+formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?"selected":"")+'>'+escapeHtml(format.toUpperCase())+'</option>').join("")+'</select></label>'+
+      '</div>'+
+      (model.speedRange?'<div class="setting-row"><div><strong>Speaking speed</strong><small>Supported range '+model.speedRange.min+'–'+model.speedRange.max+'</small></div><span class="slider-value" id="ttsOpenRouterSpeedValue">'+Number(state.ttsOpenRouterSpeed).toFixed(2)+'</span></div><input class="range" id="ttsOpenRouterSpeed" type="range" min="'+model.speedRange.min+'" max="'+model.speedRange.max+'" step="0.05" value="'+state.ttsOpenRouterSpeed+'">':'')+
+      (model.supportsInstructions?'<label class="tts-openrouter-instructions"><span class="field-label">Delivery instructions</span><textarea class="textarea" id="ttsOpenRouterInstructions" rows="3" maxlength="1200" placeholder="Warm, natural, friendly delivery…">'+escapeHtml(state.ttsOpenRouterInstructions)+'</textarea></label>':'')+
+      '<p class="tts-reference-note">The selected OpenRouter voice determines its supported language and voice identity. Model availability and pricing can vary by provider.</p>';
+    $("#ttsOpenRouterVoice")?.addEventListener("change",event=>state.ttsOpenRouterVoice=event.target.value);
+    $("#ttsOpenRouterFormat")?.addEventListener("change",event=>state.ttsOpenRouterFormat=event.target.value);
+    $("#ttsOpenRouterSpeed")?.addEventListener("input",event=>{
+      state.ttsOpenRouterSpeed=Number(event.target.value);
+      const value=$("#ttsOpenRouterSpeedValue");if(value)value.textContent=state.ttsOpenRouterSpeed.toFixed(2);
+    });
+    $("#ttsOpenRouterInstructions")?.addEventListener("input",event=>state.ttsOpenRouterInstructions=event.target.value);
+  }
+  async function loadOpenRouterSpeechModels(){
+    if(state.ttsOpenRouterLoaded||state.ttsOpenRouterLoading)return;
+    state.ttsOpenRouterLoading=true;
+    const status=$("#ttsOpenRouterCatalogStatus");
+    if(status)status.textContent="Loading live OpenRouter speech models…";
+    try{
+      const user=firebaseAuth?.currentUser;
+      if(!user)throw new Error("Sign in to load the OpenRouter voice catalogue.");
+      if(!OPENVOICE_API_BASE)throw new Error("The Render backend URL is not configured.");
+      const token=await user.getIdToken();
+      const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/openrouter-models",{
+        headers:{Authorization:"Bearer "+token},
+        signal:AbortSignal.timeout(25000)
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.message||"OpenRouter speech models could not be loaded.");
+      state.ttsOpenRouterModels=Array.isArray(data.models)?data.models:[];
+      state.ttsOpenRouterLoaded=true;
+      state.ttsOpenRouterError="";
+      const select=$("#ttsProvider");
+      if(select){
+        select.querySelector(".tts-openrouter-options")?.remove();
+        if(state.ttsOpenRouterModels.length){
+          const group=document.createElement("optgroup");
+          group.className="tts-openrouter-options";
+          group.label="OpenRouter · Text to speech";
+          group.innerHTML=state.ttsOpenRouterModels.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+(model.isFree?" · FREE":"")+'</option>').join("");
+          select.append(group);
+          if(state.ttsProvider.startsWith("openrouter:"))select.value=state.ttsProvider;
+        }
+      }
+      if(status)status.textContent=state.ttsOpenRouterModels.length
+        ?state.ttsOpenRouterModels.length+" live OpenRouter speech models loaded. Free listings are marked FREE."
+        :"OpenRouter returned no public text-to-speech models.";
+      updateTtsModelHints();
+    }catch(error){
+      state.ttsOpenRouterError=error.message||"Could not load OpenRouter models.";
+      state.ttsOpenRouterLoaded=true;
+      if(status)status.textContent=state.ttsOpenRouterError+" Reload the page to retry.";
+    }finally{
+      state.ttsOpenRouterLoading=false;
+    }
   }
   function updateTtsModelHints(){
     const info=ttsLanguageCatalog.find(item=>item.code===(state.ttsLanguage||"en"))||ttsLanguageCatalog[4];
@@ -1157,26 +1245,37 @@
     const provider=selectedSpeechProvider();
     const indic=provider==="indicf5";
     const svara=provider==="svara";
+    const openRouter=provider==="openrouter";
+    const openRouterModel=selectedOpenRouterSpeechModel();
     const svaraControls=$("#ttsSvaraControls");
     if(svaraControls)svaraControls.hidden=!svara;
+    const openRouterControls=$("#ttsOpenRouterControls");
+    if(openRouterControls)openRouterControls.hidden=!openRouter;
     const expressionControl=$("#speechExpressionControl");
-    if(expressionControl)expressionControl.hidden=svara;
+    if(expressionControl)expressionControl.hidden=svara||openRouter;
+    const guidanceControl=$("#speechGuidanceControl");
+    if(guidanceControl)guidanceControl.hidden=openRouter;
+    const temperatureControl=$("#speechTemperatureControl");
+    if(temperatureControl)temperatureControl.hidden=openRouter;
     const guidanceLabel=$("#speechGuidanceLabel");
     if(guidanceLabel)guidanceLabel.textContent=svara?"Top-p sampling":"CFG / pace guidance";
     const guidanceHelp=$("#speechGuidanceHelp");
     if(guidanceHelp)guidanceHelp.textContent=svara?"Sampling focus for Svara speech generation":"Generation guidance for Chatterbox / IndicF5";
     const referencePanel=$("#ttsReferencePanel");
-    if(referencePanel)referencePanel.hidden=svara;
+    if(referencePanel)referencePanel.hidden=svara||openRouter;
     const wrap=$("#ttsReferenceTextWrap");
     if(wrap)wrap.hidden=!indic;
     const model=$("#ttsOutputModel");
-    if(model)model.textContent=indic?"AI4Bharat IndicF5":svara?"Svara TTS":"Chatterbox Multilingual";
+    if(model)model.textContent=openRouter?(openRouterModel?.name||"OpenRouter TTS"):indic?"AI4Bharat IndicF5":svara?"Svara TTS":"Chatterbox Multilingual";
+    if(openRouter)renderOpenRouterSpeechControls();
     const note=document.querySelector(".tts-reference-note");
-    if(note)note.textContent=svara
-      ?"Svara uses built-in Male/Female speaker styles and emotion tags. It does not use uploaded voice samples."
-      :indic
-        ?"IndicF5 needs both the reference recording and its exact transcript. Use a voice you own or have explicit permission to use."
-        :"Chatterbox includes a language-matched default voice. Add your own reference recording to guide the speaker style; no transcript is required.";
+    if(note)note.textContent=openRouter
+      ?"OpenRouter provides hosted speech models from multiple providers. Choose a model and one of its published voices."
+      :svara
+        ?"Svara uses built-in Male/Female speaker styles and emotion tags. It does not use uploaded voice samples."
+        :indic
+          ?"IndicF5 needs both the reference recording and its exact transcript. Use a voice you own or have explicit permission to use."
+          :"Chatterbox includes a language-matched default voice. Add your own reference recording to guide the speaker style; no transcript is required.";
     const subtitle=document.querySelector(".tts-reference-panel .editor-title small");
     if(subtitle)subtitle.textContent=indic?"Required for Indian-language generation":"Optional · style speech with a recording you own";
   }
@@ -1184,7 +1283,14 @@
     const input=$("#ttsText"),count=$("#charCount");
     input?.addEventListener("input",()=>count.textContent=`${input.value.length.toLocaleString()} / 5,000 characters`);
     $("#ttsLanguage")?.addEventListener("change",e=>{state.ttsLanguage=e.target.value;updateTtsModelHints();});
-    $("#ttsProvider")?.addEventListener("change",e=>{state.ttsProvider=e.target.value;updateTtsModelHints();});
+    $("#ttsProvider")?.addEventListener("change",e=>{
+      state.ttsProvider=e.target.value;
+      if(state.ttsProvider.startsWith("openrouter:")){
+        state.ttsOpenRouterVoice="";
+        state.ttsOpenRouterInstructions="";
+      }
+      updateTtsModelHints();
+    });
     $("#ttsVoiceSample")?.addEventListener("change",async e=>{
       const file=e.target.files?.[0];if(!file)return;
       try{
@@ -1201,6 +1307,7 @@
       $("#"+inputId)?.addEventListener("input",e=>{const n=$("#"+valueId);if(n)n.textContent=Number(e.target.value).toFixed(2);});
     });
     updateTtsModelHints();
+    loadOpenRouterSpeechModels();
   }
   function bindDubbingPage(){
     const f=$("#dubFile");f?.addEventListener("change",()=>{state.dubbingFile=f.files?.[0]?.name||"";render()});
@@ -1236,6 +1343,11 @@
     return {
       language:state.ttsLanguage||$("#ttsLanguage")?.value||"en",
       provider:selectedSpeechProvider(),
+      model:selectedOpenRouterSpeechModel()?.id||"",
+      voice:state.ttsOpenRouterVoice||"",
+      responseFormat:state.ttsOpenRouterFormat||"mp3",
+      speed:Number(state.ttsOpenRouterSpeed||1),
+      instructions:state.ttsOpenRouterInstructions||"",
       exaggeration:Number($("#speechExpression")?.value||0.5),
       pace:Number($("#speechPace")?.value||0.5),
       temperature:Number($("#speechTemperature")?.value||0.8),
@@ -1255,7 +1367,8 @@
     const options=settings||currentTtsSettings();
     state.ttsGenerating=true;
     if(button){button.disabled=true;button.textContent="Generating speech…";}
-    if(status)status.textContent="Connecting to "+(options.provider==="indicf5"?"AI4Bharat IndicF5":options.provider==="svara"?"Svara TTS":"Chatterbox Multilingual")+" · "+(ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
+    const activeOpenRouterModel=options.provider==="openrouter"?state.ttsOpenRouterModels.find(model=>model.id===options.model):null;
+    if(status)status.textContent="Connecting to "+(options.provider==="openrouter"?(activeOpenRouterModel?.name||"OpenRouter TTS"):options.provider==="indicf5"?"AI4Bharat IndicF5":options.provider==="svara"?"Svara TTS":"Chatterbox Multilingual")+" · "+(ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
     try{
       const blob=await openVoiceAudio(text,options);
       const nextUrl=URL.createObjectURL(blob);
@@ -1264,8 +1377,9 @@
       const player=$("#ttsGeneratedAudio");
       if(player){player.src=nextUrl;player.hidden=false;player.load();}
       const download=$("#ttsDownload");
-      if(download){download.href=nextUrl;download.hidden=false;}
-      if(status)status.textContent="Speech generated successfully. Play it here or download the WAV file.";
+      const audioExtension=blob.type.includes("mpeg")?"mp3":blob.type.includes("wav")?"wav":blob.type.includes("pcm")?"pcm":"audio";
+      if(download){download.href=nextUrl;download.download="OpenVoiceLabs-Speech."+audioExtension;download.hidden=false;}
+      if(status)status.textContent="Speech generated successfully. Play it here or download the "+audioExtension.toUpperCase()+" audio file.";
       if(autoPlay&&player){try{await player.play();}catch(_){toast("Your audio is ready. Press play to listen.");}}
       toast("Speech generated successfully.");
     }catch(error){
@@ -1469,6 +1583,11 @@ print(response.json()["languages"])
       text,
       language:options.language||"en",
       provider:options.provider||"auto",
+      model:options.model||"",
+      voice:options.voice||"",
+      responseFormat:options.responseFormat||"mp3",
+      speed:Number(options.speed??1),
+      instructions:options.instructions||"",
       exaggeration:Number(options.exaggeration??0.5),
       pace:Number(options.pace??0.5),
       temperature:Number(options.temperature??0.8),
