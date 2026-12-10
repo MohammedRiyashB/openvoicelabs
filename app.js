@@ -22,6 +22,8 @@
     ttsGenerating: false,
     ttsLanguage: "en",
     ttsProvider: "auto",
+    ttsGender: "Female",
+    ttsEmotion: "neutral",
     ttsReferenceAudioBase64: "",
     ttsReferenceAudioName: "",
     ttsReferenceText: "",
@@ -48,14 +50,20 @@
   const ttsLanguageCatalog = [
     ["ar","Arabic","chatterbox"],["da","Danish","chatterbox"],["de","German","chatterbox"],["el","Greek","chatterbox"],
     ["en","English","chatterbox"],["es","Spanish","chatterbox"],["fi","Finnish","chatterbox"],["fr","French","chatterbox"],
-    ["he","Hebrew","chatterbox"],["hi","Hindi","chatterbox"],["it","Italian","chatterbox"],["ja","Japanese","chatterbox"],
+    ["he","Hebrew","chatterbox"],["hi","Hindi","svara"],["it","Italian","chatterbox"],["ja","Japanese","chatterbox"],
     ["ko","Korean","chatterbox"],["ms","Malay","chatterbox"],["nl","Dutch","chatterbox"],["no","Norwegian","chatterbox"],
     ["pl","Polish","chatterbox"],["pt","Portuguese","chatterbox"],["ru","Russian","chatterbox"],["sv","Swedish","chatterbox"],
     ["sw","Swahili","chatterbox"],["tr","Turkish","chatterbox"],["zh","Chinese","chatterbox"],
-    ["as","Assamese","indicf5"],["bn","Bengali","indicf5"],["gu","Gujarati","indicf5"],["kn","Kannada","indicf5"],
-    ["ml","Malayalam","indicf5"],["mr","Marathi","indicf5"],["or","Odia","indicf5"],["pa","Punjabi","indicf5"],
-    ["ta","Tamil","indicf5"],["te","Telugu","indicf5"]
-  ].map(([code,name,provider],index)=>({code,name,provider,providers:code==="hi"?["chatterbox","indicf5"]:[provider],role:provider==="indicf5"?"Indian-language reference voice":"Multilingual built-in voice",desc:provider==="indicf5"?"Requires a voice sample and its transcript":"Built-in natural reference voice; optional voice styling sample",tags:[provider==="indicf5"?"IndicF5":"Chatterbox", "Speech synthesis"],initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]}));
+    ["as","Assamese","svara"],["bn","Bengali","svara"],["gu","Gujarati","svara"],["kn","Kannada","svara"],
+    ["ml","Malayalam","svara"],["mr","Marathi","svara"],["or","Odia","svara"],["pa","Punjabi","svara"],
+    ["ta","Tamil","svara"],["te","Telugu","svara"],["bho","Bhojpuri","svara"],["brx","Bodo","svara"],
+    ["hne","Chhattisgarhi","svara"],["doi","Dogri","svara"],["mai","Maithili","svara"],["mag","Magahi","svara"],
+    ["ne","Nepali","svara"],["sa","Sanskrit","svara"],["en-IN","English (Indian)","svara"]
+  ].map(([code,name,provider],index)=>{
+    const providers=provider==="chatterbox"?["chatterbox"]:(provider==="svara"?["svara","indicf5"]:["indicf5"]);
+    if(code==="hi")providers.push("chatterbox");
+    return {code,name,provider,providers,role:provider==="svara"?"Expressive Indian speech · Male and Female":provider==="indicf5"?"Reference-voice Indian speech":"Multilingual built-in voice",desc:provider==="svara"?"Svara · Male or Female voice with emotion styles":provider==="indicf5"?"Bring a permitted voice sample and its transcript":"Chatterbox built-in voice · optional reference style",tags:[provider==="svara"?"Svara TTS":provider==="indicf5"?"IndicF5":"Chatterbox","Speech synthesis"],initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]};
+  });
   const voices = ttsLanguageCatalog;
   const projects = [
     {name:"Product launch — English",type:"Text to speech",date:"Today · 10:42 AM",status:"Ready",glyph:"◉",color:"ic-purple"},
