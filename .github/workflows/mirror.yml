@@ -1,0 +1,33 @@
+name: Website Mirror
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "URL of a website you are authorized to mirror"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download public, crawlable files
+        env:
+          TARGET_URL: ${{ inputs.target_url }}
+        run: |
+          wget --mirror --page-requisites --convert-links --adjust-extension --no-parent --execute robots=on --wait=1 --random-wait --timeout=30 --tries=3 --directory-prefix=mirror/ "$TARGET_URL"
+
+      - name: Commit downloaded files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mirror/
+          git commit -m "Add website mirror" || echo "No changes to commit"
+          git push
