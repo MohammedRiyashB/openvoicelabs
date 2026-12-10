@@ -2494,3 +2494,22 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
 @media(max-width:650px){
   .tts-openrouter-discovery .field-row{grid-template-columns:1fr}
 }
+
+/* Compact, searchable, scrollable selection popovers */
+.ovl-compact-select{position:relative;display:block;width:100%;min-width:0}
+.ovl-compact-select-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important;overflow:hidden!important}
+.ovl-compact-select-trigger{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border:1px solid var(--border,#dedee5);border-radius:13px;background:var(--surface,#fff);color:var(--text,#17171c);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:border-color .16s,background .16s}
+.ovl-compact-select-trigger:focus-visible,.ovl-compact-select-trigger[aria-expanded=true]{outline:none;border-color:var(--accent,#7865f5);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#7865f5) 14%,transparent)}
+.ovl-compact-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovl-compact-select-chevron{flex:none;color:var(--muted,#777);font-size:18px;line-height:1}
+.ovl-compact-select-panel{position:absolute;z-index:1200;top:calc(100% + 7px);left:0;right:0;max-height:min(290px,48vh);display:flex;flex-direction:column;overflow:hidden;padding:6px;border:1px solid var(--border,#34343d);border-radius:15px;background:var(--panel,#20212a);color:var(--panel-text,#f7f7fb);box-shadow:0 14px 38px rgba(0,0,0,.28);animation:ovlSelectIn .13s ease-out}
+.ovl-compact-select-search{flex:none;width:100%;min-height:38px;margin-bottom:5px;padding:8px 10px;border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:13px;outline:none}
+.ovl-compact-select-search::placeholder{color:rgba(255,255,255,.48)}
+.ovl-compact-select-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ovl-compact-select-option{display:block;width:100%;min-height:42px;padding:10px 11px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.ovl-compact-select-option:hover,.ovl-compact-select-option:focus-visible{outline:none;background:rgba(255,255,255,.09)}
+.ovl-compact-select-option.is-selected{background:rgba(135,118,255,.18);color:#c8c0ff}
+.ovl-compact-select-option:disabled{opacity:.4;cursor:not-allowed}
+.ovl-compact-select-option[hidden]{display:none}
+@keyframes ovlSelectIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ovl-compact-select-panel{animation:none}}
