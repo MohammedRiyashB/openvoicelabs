@@ -6,11 +6,11 @@ OpenVoiceLabs is a branded AI voice and audio creation workspace. Its product di
 - Home and Studio production workspace
 - Text to Speech and Text to Dialogue
 - AI Dubbing
-- Sound Effects and Music generation workspaces
+- Sound Effects, Music and Image & Video workspaces
 - Voice Changer, Speech to Text and Voice Isolator
-- Voice Design and Voice Cloning setup
+- Voice Design, Voice Cloning, Voice Remix, Forced Alignment and Pronunciation Dictionary workspaces
 - Voice Library and My Voices
-- Conversational Agents workspace
+- Conversational Agents, Realtime Playground and Audio Native workspaces
 - Projects, API connection, Usage & Billing, and Settings
 
 ## Current implementation status
