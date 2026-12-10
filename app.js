@@ -3,6 +3,7 @@
   "use strict";
 
   var ROOT = "stitch-source/stitch_elevenlabs_voice_ai_studio/";
+  var LANDING_SOURCE = "site/landing.html";
   var pages = {
     "overview": ["Overview", "03._overview_empty"],
     "text-to-speech": ["Text to Speech", "06._text_to_speech_studio"],
@@ -210,7 +211,13 @@
   function renderLanding() {
     var token = ++currentPageToken;
     app.innerHTML = '<div class="screen-loading">Loading OpenVoiceLabs</div>';
-    fetch(ROOT + "01._overview/code.html", { cache: "no-cache" })
+    fetch("stitch-source/openvoicelabs-redesign/landing/code.html", { cache: "no-cache" }).then(function (response) {
+      if (response.ok) return response;
+      return fetch(LANDING_SOURCE, { cache: "no-cache" });
+    }).then(function (response) {
+      if (response.ok) return response;
+      return fetch(ROOT + "01._overview/code.html", { cache: "no-cache" });
+    })
       .then(function (response) {
         if (!response.ok) throw new Error("Unable to load the website.");
         return response.text();
@@ -312,6 +319,44 @@
   }
 
   document.addEventListener("click", function (event) {
+    var demoTab = event.target.closest("[data-demo-tab]");
+    if (demoTab) {
+      var modes = {
+        tts: ["Text to Speech", "Write a short script and choose a voice."],
+        music: ["Music", "Describe the mood, style and energy you want to hear."],
+        transcribe: ["Transcription", "Add an audio file in the studio to turn speech into text."],
+        dubbing: ["Dubbing", "Describe the language you want to localize into."],
+        voice: ["Voice Design", "Describe the voice you want to create."]
+      };
+      Array.prototype.forEach.call(document.querySelectorAll("[data-demo-tab]"), function (tab) {
+        var selected = tab === demoTab;
+        tab.setAttribute("aria-pressed", selected ? "true" : "false");
+        tab.classList.toggle("is-active", selected);
+      });
+      var mode = modes[demoTab.getAttribute("data-demo-tab")] || modes.tts;
+      var heading = document.getElementById("demo-panel-title");
+      var editor = document.getElementById("demo-text");
+      if (heading) heading.textContent = mode[0];
+      if (editor) editor.placeholder = mode[1];
+      return;
+    }
+    var demoGenerate = event.target.closest("[data-demo-generate]");
+    if (demoGenerate) {
+      var activeDemo = document.querySelector("[data-demo-tab][aria-pressed='true']");
+      var selectedMode = activeDemo ? activeDemo.getAttribute("data-demo-tab") : "tts";
+      var demoRoutes = { music: "music-stems", transcribe: "batch-synthesis", dubbing: "dubbing", voice: "voice-design", tts: "text-to-speech" };
+      navigate(demoRoutes[selectedMode] || "text-to-speech");
+      return;
+    }
+    var voiceChoice = event.target.closest(".demo-voice");
+    if (voiceChoice) {
+      Array.prototype.forEach.call(document.querySelectorAll(".demo-voice"), function (voice) {
+        var selected = voice === voiceChoice;
+        voice.classList.toggle("is-selected", selected);
+        voice.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+      return;
+    }
     var routeNode = event.target.closest("[data-route]");
     if (routeNode) {
       event.preventDefault();
@@ -389,6 +434,11 @@
 
   document.addEventListener("input", function (event) {
     var target = event.target;
+    if (target && target.id === "demo-text") {
+      var counter = document.getElementById("demo-count");
+      if (counter) counter.textContent = target.value.length.toLocaleString() + " / 1,200";
+      return;
+    }
     if (!target || target.id !== "sidebar-search") return;
     var query = target.value.toLowerCase().trim();
     Array.prototype.forEach.call(document.querySelectorAll("[data-nav-group]"), function (group) {
