@@ -302,9 +302,14 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
       error: "invalid_reference_audio", message: "Use a voice sample smaller than 4 MB."
     });
   }
+  const voiceConsent = req.body?.voiceConsent === true;
+  if (referenceBuffer && !voiceConsent) return res.status(400).json({
+    error: "voice_permission_required",
+    message: "Confirm that you own this voice recording or have explicit permission to use it."
+  });
   if (provider === "indicf5" && (!referenceBuffer || referenceText.length < 5)) return res.status(400).json({
     error: "indic_reference_required",
-    message: "IndicF5 needs a short voice recording and the exact words spoken in that recording. Upload a sample you own or have permission to use, then enter its transcript."
+    message: "IndicF5 needs a short voice recording and the exact words spoken in that recording. Upload a sample you own or have permission to use, confirm permission and enter its transcript."
   });
 
   try {
