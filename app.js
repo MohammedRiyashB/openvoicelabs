@@ -27,7 +27,8 @@
     ttsReferenceText: "",
     agentReferenceAudioBase64: "",
     agentReferenceText: "",
-    agentConversation: []
+    agentConversation: [],
+    agentTestConversation: []
   };
 
   const firebaseAuth = (() => { try { return window.firebase?.apps?.length ? window.firebase.auth() : null; } catch (_) { return null; } })();
@@ -680,13 +681,29 @@
   function escapeHtml(value){return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
   function initAgentsWorkspace(){
     ["agentName","agentVoice","agentLanguage","agentGreeting"].forEach(id=>$("#"+id)?.addEventListener("input",updateAgentPreview));
+    $("#agentLanguage")?.addEventListener("change",updateAgentVoiceRequirements);
+    $("#agentVoiceSample")?.addEventListener("change",async e=>{
+      const file=e.target.files?.[0];if(!file)return;
+      try{
+        state.agentReferenceAudioBase64=await readAudioDataUrl(file);
+        if($("#agentVoiceSampleName"))$("#agentVoiceSampleName").textContent=file.name+" · ready";
+      }catch(error){e.target.value="";toast(error.message);}
+    });
+    $("#agentReferenceText")?.addEventListener("input",e=>state.agentReferenceText=e.target.value);
     $("#agentTestForm")?.addEventListener("submit",e=>{e.preventDefault();sendAgentTestMessage()});
-    updateAgentPreview();
+    updateAgentPreview();updateAgentVoiceRequirements();
   }
+  function updateAgentVoiceRequirements(){
+    const code=$("#agentLanguage")?.value||"en";
+    const provider=ttsLanguageCatalog.find(item=>item.code===code)?.provider||"chatterbox";
+    const wrap=$("#agentReferenceTextWrap");
+    if(wrap)wrap.hidden=provider!=="indicf5";
+  }
+  function languageName(code){return ttsLanguageCatalog.find(item=>item.code===code)?.name||code||"English";}
   function updateAgentPreview(){
-    const name=$("#agentName")?.value.trim()||"My voice assistant",voice=$("#agentVoice")?.value||"Maya Chen",language=$("#agentLanguage")?.value||"English",greeting=$("#agentGreeting")?.value.trim()||"Hello!";
+    const name=$("#agentName")?.value.trim()||"My voice assistant",voice=$("#agentVoice")?.value==="reference"?"Your reference voice":"Natural model voice",language=$("#agentLanguage")?.value||"en",greeting=$("#agentGreeting")?.value.trim()||"Hello!";
     if($("#agentPreviewName"))$("#agentPreviewName").textContent=name;
-    if($("#agentPreviewMeta"))$("#agentPreviewMeta").textContent=voice+" · "+language;
+    if($("#agentPreviewMeta"))$("#agentPreviewMeta").textContent=voice+" · "+languageName(language);
     if($("#agentPreviewGreeting"))$("#agentPreviewGreeting").textContent="“"+greeting+"”";
   }
   function applyAgentTemplate(key){
@@ -708,25 +725,28 @@
   async function sendAgentTestMessage(){
     const input=$("#agentTestInput"),log=$("#agentTestLog"),message=input?.value.trim();if(!message||!log)return;
     const user=document.createElement("div");user.className="agent-test-message agent-test-user";user.textContent=message;log.appendChild(user);input.value="";
-    const reply=document.createElement("div");reply.className="agent-test-message agent-test-bot";reply.textContent="Thinking…";log.appendChild(reply);log.scrollTop=log.scrollHeight;
+    const reply=document.createElement("div");reply.className="agent-test-message agent-test-bot";reply.textContent="Thinking with OpenRouter…";log.appendChild(reply);log.scrollTop=log.scrollHeight;
+    const language=$("#agentLanguage")?.value||"en";
     const agent={name:$("#agentName")?.value.trim()||"My voice assistant",greeting:$("#agentGreeting")?.value.trim()||"Hello!",instructions:$("#agentInstructions")?.value.trim()||""};
     try{
       activeAgentSession=null;await ensureAgentSession(agent);
-      const data=await openVoiceApi("/api/v1/agents/chat",{message,agent,sessionId:activeAgentSession});
+      const history=state.agentTestConversation.slice(-20);
+      const data=await openVoiceApi("/api/v1/agents/chat",{message,agent,sessionId:activeAgentSession,language:languageName(language),history});
+      state.agentTestConversation.push({role:"user",content:message},{role:"assistant",content:data.reply});
       reply.textContent=data.reply;
+      await attachAgentSpeech(reply,data.reply,language,state.agentReferenceAudioBase64,state.agentReferenceText);
     }catch(error){reply.textContent=error.message||"The backend could not answer. Please try again.";}
     log.scrollTop=log.scrollHeight;
   }
-  function speakAgentText(text){
-    if(!("speechSynthesis" in window)){toast("Speech playback is not supported in this browser.");return}
-    window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.96;
-    const lang=($("#agentLanguage")?.value||"English")==="Tamil"?"ta-IN":($("#agentLanguage")?.value||"English")==="Hindi"?"hi-IN":"en-US";
-    u.lang=lang;const list=window.speechSynthesis.getVoices();const chosen=list.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(chosen)u.voice=chosen;window.speechSynthesis.speak(u);
+  async function speakAgentText(text){
+    const target=document.querySelector(".agent-test-actions");
+    if(!target){toast("Open the agent builder to play its greeting.");return}
+    await attachAgentSpeech(target,text,$("#agentLanguage")?.value||"en",state.agentReferenceAudioBase64,state.agentReferenceText);
   }
   function startAgentRecognition(){
     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!Recognition){toast("Speech recognition is not available in this browser. Type a message to test instead.");return}
-    const recognition=new Recognition();recognition.lang=($("#agentLanguage")?.value||"English")==="Tamil"?"ta-IN":"en-IN";recognition.interimResults=false;recognition.maxAlternatives=1;
+    const recognition=new Recognition();const code=$("#agentLanguage")?.value||"en";recognition.lang=({ta:"ta-IN",hi:"hi-IN",te:"te-IN",ml:"ml-IN",kn:"kn-IN",bn:"bn-IN",mr:"mr-IN"}[code]||"en-IN");recognition.interimResults=false;recognition.maxAlternatives=1;
     toast("Listening… speak after the microphone prompt.");
     recognition.onresult=e=>{const input=$("#agentTestInput");if(input)input.value=e.results[0][0].transcript;sendAgentTestMessage()};
     recognition.onerror=()=>toast("Microphone recognition failed. Check browser permission and try again.");
