@@ -410,7 +410,7 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
         const data = await upstream.json().catch(() => ({}));
         const detail = data?.error?.message || data?.message || "unknown provider error";
         console.error("OpenRouter TTS request failed:", upstream.status, String(detail).slice(0, 300));
-        return res.status(upstream.status === 429 ? 429 : upstream.status === 402 ? 402 : 502).json({
+        return res.status(upstream.status === 429 ? 429 : upstream.status === 402 ? 402 : upstream.status === 400 ? 400 : 502).json({
           error: "openrouter_tts_error",
           message: upstream.status === 429
             ? "OpenRouter is rate-limiting speech generation. Try again shortly."
