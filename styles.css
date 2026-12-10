@@ -1934,3 +1934,5 @@ body.auth-screen{background:#fff;color:#111827}
 @keyframes authShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(max-width:480px){.auth-signup-shell{min-height:calc(100vh - 48px)}.auth-signup-shell .auth-brand{margin-bottom:20px}.auth-signup-legal{padding-top:16px}}
 @media(prefers-reduced-motion:reduce){.animate-shake{animation:none}}
+
+.auth-consent-note{display:block;font-size:10px;line-height:1.45;color:#9ca3af;margin-top:4px}
