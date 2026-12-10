@@ -101,7 +101,7 @@ jobs:
             fail("OpenRouter TTS catalog and selected model must be connected to speech generation.");
           }
 
-          if (!backend.includes("output_modalities=audio") ||
+          if (!backend.includes("output_modalities=speech") ||
               !backend.includes("requiredPricesPresent") ||
               !backend.includes("allPublishedPricesZero") ||
               !backend.includes("pricingStatus") ||
