@@ -2647,3 +2647,19 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
   .agent-chat-voice-options .agent-speech-model-inline{grid-template-columns:1fr;gap:8px}
   .agent-chat-voice-options .ovl-compact-select{min-width:0}
 }
+
+/* Compact model controls inside the homepage Agent Chat settings */
+.agent-chat-voice-options .ovl-compact-select{min-width:150px;max-width:100%}
+.agent-chat-voice-options .ovl-compact-select-trigger{min-height:34px;padding:7px 9px;border-radius:8px;font-size:11px}
+.agent-chat-voice-options .agent-speech-model-options{flex:1 1 100%;min-width:0;margin-top:2px;padding:8px 0 0;border-top:1px solid rgba(120,125,145,.15)}
+.agent-chat-voice-options .agent-speech-model-inline{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(105px,.7fr);gap:9px}
+.agent-chat-voice-options .agent-speech-model-inline .agent-field{min-width:0}
+.agent-chat-voice-options .agent-speech-model-inline .agent-field>span{font-size:9px;color:inherit}
+.agent-chat-voice-options .agent-speech-model-inline .agent-field .input,
+.agent-chat-voice-options .agent-speech-model-inline .agent-field .ovl-compact-select{width:100%;min-width:0}
+#agentsChatModelStatus{font-size:9px;opacity:.7;line-height:1.4;max-width:230px}
+.agent-chat-voice-options .agent-speech-model-options[hidden]{display:none}
+@media(max-width:760px){
+  .agent-chat-voice-options .agent-speech-model-inline{grid-template-columns:1fr;gap:8px}
+  .agent-chat-voice-options .ovl-compact-select{min-width:0}
+}
