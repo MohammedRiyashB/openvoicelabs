@@ -58,7 +58,7 @@
         </div>
         <div class="hero-art" aria-hidden="true"><div class="wave-ring"></div><div class="wave-ring two"></div><div class="orb"></div><div class="floating-label one">✦ Studio quality</div><div class="floating-label two">◖  Voice, reimagined</div></div>
       </section>
-      <div class="section-head"><div><h3>Start creating</h3><p>Pick a tool and turn your next idea into something people can hear.</p></div><span class="text-link">Explore tools ↗</span></div>
+      <div class="section-head"><div><h3>Start creating</h3><p>Pick a tool and turn your next idea into something people can hear.</p></div><button class="text-link" data-action="explore-tools">Explore tools ↗</button></div>
       <section class="quick-grid">
         <button class="quick-card" data-page="text"><span class="quick-arrow">↗</span><span class="quick-icon ic-purple">◉</span><strong>Text to speech</strong><small>Turn words into expressive, natural-sounding audio.</small></button>
         <button class="quick-card" data-page="dubbing"><span class="quick-arrow">↗</span><span class="quick-icon ic-peach">◫</span><strong>AI dubbing</strong><small>Make your video speak to a world of audiences.</small></button>
@@ -350,6 +350,7 @@
       case "profile":openModal("profile");break;
       case "help":case "notifications":case "privacy":case "status":toast("This workspace section will be connected in a later release.");break;
       case "filter-projects":toast("Project filters will be available when project data is connected.");break;
+      case "explore-tools":$(".suite-heading")?.scrollIntoView({behavior:"smooth",block:"start"});break;
       case "studio-add-track":toast("Timeline layout is ready. Connect the production engine to add media tracks.");break;
       case "agent-test":toast("Agent testing requires a connected realtime model.");break;
       case "realtime-start":toast("Realtime sessions require a secure server-issued token.");break;
