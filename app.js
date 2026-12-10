@@ -29,6 +29,7 @@
     ttsReferenceText: "",
     ttsVoiceConsent: false,
     agentReferenceAudioBase64: "",
+    agentReferenceAudioName: "",
     agentReferenceText: "",
     agentVoiceConsent: false,
     agentConversation: [],
@@ -685,7 +686,7 @@
           <div class="agents-template-row"><span>START WITH A TEMPLATE</span><div><button type="button" data-agent-template="support">Customer support</button><button type="button" data-agent-template="sales">Sales assistant</button><button type="button" data-agent-template="booking">Appointment booking</button></div></div>
           <div class="agents-form-grid">
             <label class="agent-field agent-field-wide"><span>Agent name</span><input id="agentName" maxlength="60" value="My voice assistant" placeholder="e.g. Support assistant"></label>
-            <label class="agent-field"><span>Voice identity</span><select id="agentVoice"><option value="Female">Female voice style</option><option value="Male">Male voice style</option><option value="reference">Use my permitted recording</option></select></label>
+            <label class="agent-field"><span>Voice identity</span><select id="agentVoice"><option value="default">Natural model default</option><option value="Female">Female voice style · Svara</option><option value="Male">Male voice style · Svara</option><option value="reference">Use my permitted recording</option></select></label>
             <label class="agent-field"><span>Response language</span><select id="agentLanguage">${ttsLanguageCatalog.map(item=>'<option value="'+item.code+'" '+(item.code==="en"?"selected":"")+'>'+escapeHtml(item.name)+'</option>').join("")}</select></label>
             <label class="agent-field agent-field-wide"><span>Reference voice sample · your recording or a voice you have permission to use</span><input id="agentVoiceSample" type="file" accept="audio/*"><small id="agentVoiceSampleName">Optional for Chatterbox; required for IndicF5 languages.</small></label><label class="agent-field agent-field-wide"><span><input id="agentVoiceConsent" type="checkbox"> I own this recording or have explicit permission to use this voice.</span></label>
             <label class="agent-field agent-field-wide" id="agentReferenceTextWrap" hidden><span>Exact transcript of the reference recording</span><textarea id="agentReferenceText" rows="3" placeholder="Write exactly what is spoken in your uploaded voice sample…"></textarea></label>
@@ -711,12 +712,13 @@
   function escapeHtml(value){return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
   function initAgentsWorkspace(){
     ["agentName","agentVoice","agentLanguage","agentGreeting"].forEach(id=>$("#"+id)?.addEventListener("input",updateAgentPreview));
-    $("#agentLanguage")?.addEventListener("change",updateAgentVoiceRequirements);
+    $("#agentLanguage")?.addEventListener("change",()=>{updateAgentVoiceRequirements();updateAgentPreview();});
     $("#agentVoice")?.addEventListener("change",()=>{updateAgentVoiceRequirements();updateAgentPreview();});
     $("#agentVoiceSample")?.addEventListener("change",async e=>{
       const file=e.target.files?.[0];if(!file)return;
       try{
         state.agentReferenceAudioBase64=await readAudioDataUrl(file);
+        state.agentReferenceAudioName=file.name;
         if($("#agentVoiceSampleName"))$("#agentVoiceSampleName").textContent=file.name+" · ready";
       }catch(error){e.target.value="";toast(error.message);}
     });
@@ -728,11 +730,29 @@
   function updateAgentVoiceRequirements(){
     const code=$("#agentLanguage")?.value||"en";
     const info=ttsLanguageCatalog.find(item=>item.code===code)||ttsLanguageCatalog[4];
-    const reference=$("#agentVoice")?.value==="reference";
+    const select=$("#agentVoice");
+    const hasSvara=info.providers.includes("svara");
+    const canReference=info.providers.includes("indicf5")||info.providers.includes("chatterbox");
+    if(select){
+      const options=[...select.options];
+      options.filter(option=>option.value==="Female"||option.value==="Male").forEach(option=>option.disabled=!hasSvara);
+      const referenceOption=options.find(option=>option.value==="reference");
+      if(referenceOption)referenceOption.disabled=!canReference;
+      const defaultOption=options.find(option=>option.value==="default");
+      if(defaultOption)defaultOption.disabled=!info.providers.includes("chatterbox")&&!hasSvara;
+      if(!hasSvara&&canReference&&select.value!=="reference")select.value="default";
+      if(!hasSvara&&!info.providers.includes("chatterbox"))select.value="reference";
+      if(hasSvara&&!["Female","Male","reference"].includes(select.value))select.value="Female";
+      if(select.selectedOptions[0]?.disabled)select.value=hasSvara?"Female":canReference?"reference":"default";
+    }
+    const reference=select?.value==="reference";
     const wrap=$("#agentReferenceTextWrap");
     if(wrap)wrap.hidden=!(reference&&info.providers.includes("indicf5"));
     const help=$("#agentVoiceSampleName");
-    if(help&&!state.agentReferenceAudioName)help.textContent=reference?(info.providers.includes("indicf5")?"Reference recording + transcript required":"Reference recording + permission required"):"Optional. Choose Reference recording to use this sample.";
+    if(help&&!state.agentReferenceAudioName)help.textContent=reference
+      ?(info.providers.includes("indicf5")?"Required: reference recording, permission and exact transcript":"Optional reference recording; confirm permission")
+      :hasSvara?"Svara supports Male/Female styles for this language."
+      :"Built-in speaker. Choose a permitted reference recording to customize it.";
   }
   function languageName(code){return ttsLanguageCatalog.find(item=>item.code===code)?.name||code||"English";}
   function updateAgentPreview(){
@@ -747,7 +767,7 @@
     toast("Template loaded. Customize it and save your agent.");
   }
   function saveAgentDraft(){
-    const agent={name:$("#agentName")?.value.trim()||"Untitled agent",voice:$("#agentVoice")?.value||"Female",language:$("#agentLanguage")?.value||"en",greeting:$("#agentGreeting")?.value.trim()||"Hello!",instructions:$("#agentInstructions")?.value.trim()||"",updatedAt:new Date().toISOString()};
+    const agent={name:$("#agentName")?.value.trim()||"Untitled agent",voice:$("#agentVoice")?.value||"default",language:$("#agentLanguage")?.value||"en",greeting:$("#agentGreeting")?.value.trim()||"Hello!",instructions:$("#agentInstructions")?.value.trim()||"",updatedAt:new Date().toISOString()};
     if(!agent.instructions){toast("Add instructions before saving.");return}
     const drafts=readAgentDrafts();const existing=drafts.findIndex(a=>a.name.toLowerCase()===agent.name.toLowerCase());
     if(existing>=0)drafts[existing]=agent;else drafts.unshift(agent);
@@ -755,7 +775,7 @@
   }
   function loadAgentDraft(index){
     const a=readAgentDrafts()[index];if(!a)return;
-    $("#agentName").value=a.name;$("#agentVoice").value=["Female","Male","reference"].includes(a.voice)?a.voice:"Female";$("#agentLanguage").value=ttsLanguageCatalog.some(item=>item.code===a.language)?a.language:(ttsLanguageCatalog.find(item=>item.name===a.language)?.code||"en");$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentVoiceRequirements();updateAgentPreview();toast("Agent draft loaded.");
+    $("#agentName").value=a.name;$("#agentVoice").value=["default","Female","Male","reference"].includes(a.voice)?a.voice:"default";$("#agentLanguage").value=ttsLanguageCatalog.some(item=>item.code===a.language)?a.language:(ttsLanguageCatalog.find(item=>item.name===a.language)?.code||"en");$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentVoiceRequirements();updateAgentPreview();toast("Agent draft loaded.");
   }
   async function sendAgentTestMessage(){
     const input=$("#agentTestInput"),log=$("#agentTestLog"),message=input?.value.trim();if(!message||!log)return;
@@ -1232,10 +1252,12 @@
     wrap.append(player,status);container.append(wrap);
     try{
       const info=ttsLanguageCatalog.find(v=>v.code===language)||ttsLanguageCatalog[4];
-      const provider=voiceMode==="reference"?(info.providers.includes("indicf5")?"indicf5":"chatterbox"):(info.provider||"chatterbox");
+      const provider=voiceMode==="reference"?(info.providers.includes("indicf5")?"indicf5":info.providers.includes("chatterbox")?"chatterbox":null):(info.provider||"chatterbox");
+      if(!provider)throw new Error("This language has no reference-voice model. Choose a built-in Svara voice style.");
       if(voiceMode==="reference"&&!referenceAudioBase64)throw new Error("Upload a voice sample before choosing Reference recording.");
       if(voiceMode==="reference"&&!voiceConsent)throw new Error("Confirm that you own this recording or have permission to use it.");
-      const blob=await openVoiceAudio(text,{language,provider,exaggeration:0.5,pace:0.5,temperature:0.8,referenceAudioBase64,referenceText,voiceConsent,gender,emotion});
+      const voiceAudio=voiceMode==="reference"?referenceAudioBase64:"";
+      const blob=await openVoiceAudio(text,{language,provider,exaggeration:0.5,pace:0.5,temperature:0.8,referenceAudioBase64:voiceAudio,referenceText:voiceMode==="reference"?referenceText:"",voiceConsent:voiceMode==="reference"&&voiceConsent,gender,emotion});
       player.src=URL.createObjectURL(blob);status.textContent="Voice response ready";
       try{await player.play();}catch(_){status.textContent="Tap play to hear the voice response";}
     }catch(error){status.textContent=error.message||"Voice generation failed. Use text reply above.";}
@@ -1519,7 +1541,7 @@ print(response.status_code)`
       case "studio-add-track":toast("Timeline layout is ready. Connect the production engine to add media tracks.");break;
       case "agent-test":toast("Agent testing requires a connected realtime model.");break;
       case "agent-save":saveAgentDraft();break;
-      case "agent-new":if($("#agentName")){$("#agentName").value="New voice agent";$("#agentVoice").value="Female";$("#agentVoiceConsent").checked=false;$("#agentLanguage").value="en";state.agentReferenceAudioBase64="";state.agentReferenceText="";state.agentVoiceConsent=false;state.agentTestConversation=[];$("#agentGreeting").value="Hello! How can I help you today?";$("#agentInstructions").value="You are a helpful, friendly voice assistant. Answer clearly, ask one question at a time, and never invent information.";$("#agentTestLog").innerHTML="";updateAgentPreview();}break;
+      case "agent-new":if($("#agentName")){$("#agentName").value="New voice agent";$("#agentVoice").value="Female";$("#agentVoiceConsent").checked=false;state.agentReferenceAudioName="";$("#agentLanguage").value="en";state.agentReferenceAudioBase64="";state.agentReferenceText="";state.agentVoiceConsent=false;state.agentTestConversation=[];$("#agentGreeting").value="Hello! How can I help you today?";$("#agentInstructions").value="You are a helpful, friendly voice assistant. Answer clearly, ask one question at a time, and never invent information.";$("#agentTestLog").innerHTML="";updateAgentPreview();}break;
       case "agent-mic":startAgentRecognition();break;
       case "agent-speak-greeting":speakAgentText($("#agentGreeting")?.value.trim()||"Hello!");break;
       case "realtime-start":toast("Realtime sessions require a secure server-issued token.");break;
