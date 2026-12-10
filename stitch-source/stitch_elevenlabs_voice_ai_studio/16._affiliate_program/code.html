@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Affiliate Program — openvoicelabs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#853EFE',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E9E4FF',
+        'on-primary-soft': '#221D35',
+        'secondary': '#F49900',
+        'on-secondary': '#221D35',
+        'tertiary': '#00A3DD',
+        'on-tertiary': '#221D35',
+        'background': '#F6F5FF',
+        'on-background': '#221D35',
+        'surface': '#FEFEFF',
+        'on-surface': '#221D35',
+        'surface-2': '#EEEBFF',
+        'on-surface-2': '#221D35',
+        'ink': '#221D35',
+        'ink-2': '#5F5B6E',
+        'line': '#DDDAEB',
+        'inverse': '#2F2054',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-ink font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-line">
+    <div class="max-w-[1280px] mx-auto px-2xl h-16 flex items-center justify-between gap-lg">
+      <a href="#" class="flex items-center gap-sm shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">graphic_eq</span></span>
+        <span class="font-headline text-title-lg text-ink">openvoicelabs</span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-xl">
+        <a href="#" class="font-label text-label-lg text-primary font-bold">Products</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Voices</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Pricing</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Enterprise</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Text to Speech</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">History</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Sound Effects</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" class="px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm">Get Started</button>
+        <button type="button" aria-label="Account" class="w-10 h-10 rounded-full bg-surface-2 border border-line text-ink flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">person</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1200px] w-full mx-auto px-2xl py-3xl flex flex-col gap-2xl">
+    <!-- 1. Stat Tiles -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-xl">
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col gap-sm shadow-sm">
+        <span class="font-label text-label-md text-ink-2">Total Earnings</span>
+        <div class="font-display text-headline-lg text-ink tabular-nums">$14,850</div>
+        <span class="font-body text-body-sm text-success tabular-nums">+22% vs last month · of $20,000 goal</span>
+      </article>
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col gap-sm shadow-sm">
+        <span class="font-label text-label-md text-ink-2">Active Referrals</span>
+        <div class="font-display text-headline-lg text-ink tabular-nums">1,248</div>
+        <span class="font-body text-body-sm text-success tabular-nums">+14% vs last month · of 1,500 target</span>
+      </article>
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col gap-sm shadow-sm">
+        <span class="font-label text-label-md text-ink-2">Conversion Rate</span>
+        <div class="font-display text-headline-lg text-ink tabular-nums">8.4%</div>
+        <span class="font-body text-body-sm text-success tabular-nums">+1.2% vs last month · of 10% benchmark</span>
+      </article>
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col gap-sm shadow-sm">
+        <span class="font-label text-label-md text-ink-2">Pending Payout</span>
+        <div class="font-display text-headline-lg text-ink tabular-nums">$1,420</div>
+        <span class="font-body text-body-sm text-ink-2 tabular-nums">0% · ready for Dec 15 · next transfer</span>
+      </article>
+    </section>
+
+    <!-- 2. Chart -->
+    <section class="bg-surface border border-line rounded-2xl p-2xl flex flex-col gap-lg shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div>
+          <h2 class="font-headline text-headline-sm text-ink">Referral Earnings by Month</h2>
+          <span class="font-body text-body-sm text-ink-2">Last 6 months</span>
+        </div>
+        <div class="flex items-center gap-lg">
+          <span class="inline-flex items-center gap-xs font-label text-label-md"><span class="w-3 h-3 rounded-full bg-primary"></span>Voice Lab</span>
+          <span class="inline-flex items-center gap-xs font-label text-label-md"><span class="w-3 h-3 rounded-full bg-secondary"></span>Creator Tier</span>
+          <span class="inline-flex items-center gap-xs font-label text-label-md"><span class="w-3 h-3 rounded-full bg-tertiary"></span>Enterprise Tier</span>
+        </div>
+      </div>
+      <div class="h-48 grid grid-cols-6 gap-lg items-end pt-lg border-b border-line">
+        <div class="flex flex-col items-center gap-xs h-full justify-end"><div class="w-full max-w-[44px] h-[45%] rounded-t-xl bg-primary"></div><span class="font-label text-label-sm text-ink-2">Jul</span></div>
+        <div class="flex flex-col items-center gap-xs h-full justify-end"><div class="w-full max-w-[44px] h-[58%] rounded-t-xl bg-primary"></div><span class="font-label text-label-sm text-ink-2">Aug</span></div>
+        <div class="flex flex-col items-center gap-xs h-full justify-end"><div class="w-full max-w-[44px] h-[64%] rounded-t-xl bg-primary"></div><span class="font-label text-label-sm text-ink-2">Sep</span></div>
+        <div class="flex flex-col items-center gap-xs h-full justify-end"><div class="w-full max-w-[44px] h-[72%] rounded-t-xl bg-primary"></div><span class="font-label text-label-sm text-ink-2">Oct</span></div>
+        <div class="flex flex-col items-center gap-xs h-full justify-end"><div class="w-full max-w-[44px] h-[85%] rounded-t-xl bg-primary"></div><span class="font-label text-label-sm text-ink-2">Nov</span></div>
+        <div class="flex flex-col items-center gap-xs h-full justify-end"><div class="w-full max-w-[44px] h-[95%] rounded-t-xl bg-secondary"></div><span class="font-label text-label-sm text-ink-2">Dec</span></div>
+      </div>
+    </section>
+
+    <!-- 3. Data Table -->
+    <section class="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-surface-2 border-b border-line">
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Referral Name</th>
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Status</th>
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Plan Tier</th>
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Sign-up Date</th>
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Earnings</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line tabular-nums">
+          <tr><td class="px-xl py-md font-semibold">AudioCraft Studio</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Creator Tier</span></td><td class="px-xl py-md text-ink-2">Nov 28, 2026</td><td class="px-xl py-md font-semibold">$44.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold">PodcastPro Media</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm">Enterprise Tier</span></td><td class="px-xl py-md text-ink-2">Nov 24, 2026</td><td class="px-xl py-md font-semibold">$220.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold">Narrate AI</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Creator Tier</span></td><td class="px-xl py-md text-ink-2">Nov 19, 2026</td><td class="px-xl py-md font-semibold">$22.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold text-ink-2">Synthetic Voices Co</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-surface-2 text-ink-2 font-label text-label-sm">Inactive</span></td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">Free Tier</span></td><td class="px-xl py-md text-ink-2">Nov 14, 2026</td><td class="px-xl py-md font-semibold text-ink-2">$0.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold">AudioBooks Daily</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Creator Tier</span></td><td class="px-xl py-md text-ink-2">Nov 10, 2026</td><td class="px-xl py-md font-semibold">$44.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold">GameDev Audio</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm">Enterprise Tier</span></td><td class="px-xl py-md text-ink-2">Nov 05, 2026</td><td class="px-xl py-md font-semibold">$150.00</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4 & 5. Active Referral Links + Recent Payout History -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <section class="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-xl py-lg border-b border-line flex items-center justify-between">
+          <div class="flex items-center gap-sm"><h2 class="font-headline text-headline-sm text-ink">Active Referral Links</h2><span class="px-md py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">4</span></div>
+          <a href="#" class="font-label text-label-md text-primary hover:underline">Manage all</a>
+        </div>
+        <ul class="divide-y divide-line">
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">Main YouTube Channel Link</div><div class="font-body text-body-sm text-ink-2 tabular-nums">https://openvoicelabs.io/app?from=yt100 · 842 clicks · $9,420 earned</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">Newsletter Sponsor Link</div><div class="font-body text-body-sm text-ink-2 tabular-nums">https://openvoicelabs.io/app?from=nl24 · 310 clicks · $3,810 earned</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">Podcast Show Notes Link</div><div class="font-body text-body-sm text-ink-2 tabular-nums">https://openvoicelabs.io/app?from=pod · 96 clicks · $1,620 earned</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></li>
+        </ul>
+      </section>
+
+      <section class="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-xl py-lg border-b border-line flex items-center justify-between">
+          <div class="flex items-center gap-sm"><h2 class="font-headline text-headline-sm text-ink">Recent Payout History</h2><span class="px-md py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">12</span></div>
+          <a href="#" class="font-label text-label-md text-primary hover:underline">View all</a>
+        </div>
+        <ul class="divide-y divide-line">
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">November 2026 Payout</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Direct Deposit · ending in 4821 · $3,210.00</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">October 2026 Payout</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Direct Deposit · ending in 4821 · $2,890.00</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">September 2026 Payout</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Direct Deposit · ending in 4821 · $2,450.00</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- 6. Activity Timeline -->
+    <section class="bg-surface border border-line rounded-2xl p-xl flex flex-col gap-md shadow-sm">
+      <h2 class="font-headline text-headline-sm text-ink">Recent Referral Activity</h2>
+      <ul class="flex flex-col gap-md">
+        <li class="flex items-center gap-md"><span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span><span class="font-body text-body-md text-ink"><strong>PodcastPro Media</strong> upgraded subscription to <strong>Enterprise Tier</strong></span><span class="ml-auto font-label text-label-sm text-ink-2 tabular-nums">2h ago</span></li>
+        <li class="flex items-center gap-md"><span class="w-2.5 h-2.5 rounded-full bg-tertiary shrink-0"></span><span class="font-body text-body-md text-ink"><strong>AudioCraft Studio</strong> completed first voice generation using <strong>Multilingual v2</strong></span><span class="ml-auto font-label text-label-sm text-ink-2 tabular-nums">1d ago</span></li>
+        <li class="flex items-center gap-md"><span class="w-2.5 h-2.5 rounded-full bg-secondary shrink-0"></span><span class="font-body text-body-md text-ink"><strong>Synthetic Voices Co</strong> signed up using <strong>Main YouTube Channel Link</strong></span><span class="ml-auto font-label text-label-sm text-ink-2 tabular-nums">3d ago</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="border-t border-line bg-surface mt-auto">
+    <div class="max-w-[1280px] mx-auto px-2xl py-3xl grid grid-cols-2 md:grid-cols-4 gap-2xl">
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Product</span><a href="#" class="font-body text-body-sm text-ink-2">Text to Speech</a><a href="#" class="font-body text-body-sm text-ink-2">Voice Cloning</a><a href="#" class="font-body text-body-sm text-ink-2">Dubbing</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Solutions</span><a href="#" class="font-body text-body-sm text-ink-2">Creators</a><a href="#" class="font-body text-body-sm text-ink-2">Publishers</a><a href="#" class="font-body text-body-sm text-ink-2">Enterprises</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Resources</span><a href="#" class="font-body text-body-sm text-ink-2">API Docs</a><a href="#" class="font-body text-body-sm text-ink-2">Community</a><a href="#" class="font-body text-body-sm text-ink-2">Blog</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Company</span><a href="#" class="font-body text-body-sm text-ink-2">About Us</a><a href="#" class="font-body text-body-sm text-ink-2">Careers</a><a href="#" class="font-body text-body-sm text-ink-2">Press</a></div>
+    </div>
+    <div class="border-t border-line"><div class="max-w-[1280px] mx-auto px-2xl py-lg font-body text-body-sm text-ink-2">© 2026 openvoicelabs, Inc. All rights reserved. Headquartered in New York City and London.</div></div>
+  </footer>
+
+
+
+</body></html>

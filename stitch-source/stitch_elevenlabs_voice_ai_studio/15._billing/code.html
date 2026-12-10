@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Billing — openvoicelabs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#853EFE',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E9E4FF',
+        'on-primary-soft': '#221D35',
+        'secondary': '#F49900',
+        'on-secondary': '#221D35',
+        'tertiary': '#00A3DD',
+        'on-tertiary': '#221D35',
+        'background': '#F6F5FF',
+        'on-background': '#221D35',
+        'surface': '#FEFEFF',
+        'on-surface': '#221D35',
+        'surface-2': '#EEEBFF',
+        'on-surface-2': '#221D35',
+        'ink': '#221D35',
+        'ink-2': '#5F5B6E',
+        'line': '#DDDAEB',
+        'inverse': '#2F2054',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-ink font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-line">
+    <div class="max-w-[1280px] mx-auto px-2xl h-16 flex items-center justify-between gap-lg">
+      <a href="#" class="flex items-center gap-sm shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">graphic_eq</span></span>
+        <span class="font-headline text-title-lg text-ink">openvoicelabs</span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-xl">
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Products</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Voices</a>
+        <a href="#" class="font-label text-label-lg text-primary font-bold">Pricing</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Enterprise</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Text to Speech</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">History</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Sound Effects</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" class="px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm">Get Started</button>
+        <button type="button" aria-label="Account" class="w-10 h-10 rounded-full bg-surface-2 border border-line text-ink flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">person</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1200px] w-full mx-auto px-2xl py-3xl flex flex-col gap-2xl">
+    <!-- 1. Stat Tiles -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col gap-md shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-ink-2">Character Usage</span>
+          <span class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm tabular-nums">+18% vs last billing cycle</span>
+        </div>
+        <div class="font-display text-display-md text-ink tabular-nums">412,500</div>
+        <div class="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden"><div class="w-[83%] h-full bg-primary rounded-full"></div></div>
+        <span class="font-body text-body-sm text-ink-2 tabular-nums">of 500,000 limit · 83%</span>
+      </article>
+
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col gap-md shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-ink-2">Current Balance</span>
+          <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm tabular-nums">Creator Tier</span>
+        </div>
+        <div class="font-display text-display-md text-ink tabular-nums">$22.00</div>
+        <div class="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden"><div class="w-full h-full bg-success rounded-full"></div></div>
+        <span class="font-body text-body-sm text-ink-2 tabular-nums">next auto-charge Dec 18 · +0%</span>
+      </article>
+    </section>
+
+    <!-- 2. Chart / Gauge -->
+    <section class="bg-surface border border-line rounded-2xl p-2xl flex flex-wrap items-center justify-between gap-2xl shadow-sm">
+      <div class="flex flex-col gap-sm">
+        <span class="font-label text-label-md text-ink-2">Billing Cycle Nov 18 - Dec 10</span>
+        <h2 class="font-headline text-headline-sm text-ink">Character Generation by Voice Model</h2>
+        <p class="font-body text-body-md text-ink-2 tabular-nums">83% of monthly Creator allowance</p>
+        <div class="flex flex-wrap items-center gap-lg mt-sm">
+          <span class="inline-flex items-center gap-xs font-label text-label-md text-ink"><span class="w-3 h-3 rounded-full bg-primary"></span>Multilingual v2</span>
+          <span class="inline-flex items-center gap-xs font-label text-label-md text-ink"><span class="w-3 h-3 rounded-full bg-tertiary"></span>Turbo v2.5</span>
+          <span class="inline-flex items-center gap-xs font-label text-label-md text-ink"><span class="w-3 h-3 rounded-full bg-secondary"></span>English v1</span>
+        </div>
+      </div>
+      <div class="relative w-40 h-40 flex items-center justify-center">
+        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#EEEBFF" stroke-width="12"></circle>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#853EFE" stroke-width="12" stroke-dasharray="314" stroke-dashoffset="53" stroke-linecap="round"></circle>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span class="font-headline text-title-lg text-ink tabular-nums">412,500</span>
+          <span class="font-label text-label-sm text-ink-2">chars</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Data Table -->
+    <section class="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-surface-2 border-b border-line">
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Invoice</th>
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Status</th>
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Billing Period</th>
+            <th scope="col" class="px-xl py-md font-label text-label-md text-ink-2">Amount</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line tabular-nums">
+          <tr><td class="px-xl py-md font-semibold text-ink">INV-2026-11</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></td><td class="px-xl py-md text-ink-2">Nov 18, 2026 - Dec 18, 2026</td><td class="px-xl py-md font-semibold text-ink">$22.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold text-ink">INV-2026-10</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></td><td class="px-xl py-md text-ink-2">Oct 18, 2026 - Nov 18, 2026</td><td class="px-xl py-md font-semibold text-ink">$22.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold text-ink">INV-2026-09</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></td><td class="px-xl py-md text-ink-2">Sep 18, 2026 - Oct 18, 2026</td><td class="px-xl py-md font-semibold text-ink">$22.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold text-ink">INV-2026-08</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></td><td class="px-xl py-md text-ink-2">Aug 18, 2026 - Sep 18, 2026</td><td class="px-xl py-md font-semibold text-ink">$22.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold text-ink">INV-2026-07</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></td><td class="px-xl py-md text-ink-2">Jul 18, 2026 - Aug 18, 2026</td><td class="px-xl py-md font-semibold text-ink">$22.00</td></tr>
+          <tr><td class="px-xl py-md font-semibold text-ink">INV-2026-06</td><td class="px-xl py-md"><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Paid</span></td><td class="px-xl py-md text-ink-2">Jun 18, 2026 - Jul 18, 2026</td><td class="px-xl py-md font-semibold text-ink">$22.00</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4 & 5. Active Subscriptions + Saved Payment Methods -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <section class="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-xl py-lg border-b border-line flex items-center justify-between">
+          <div class="flex items-center gap-sm"><h2 class="font-headline text-headline-sm text-ink">Active Subscriptions</h2><span class="px-md py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">3</span></div>
+          <a href="#" class="font-label text-label-md text-primary hover:underline">Manage plans</a>
+        </div>
+        <ul class="divide-y divide-line">
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">Creator Tier Plan</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Renewing Dec 18, 2026 · $22.00/mo · 500k chars</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">Professional Voice Clone: Marcus</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Added Nov 02, 2026 · $5.00/mo · Permanent</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div><div class="font-title text-title-md text-ink">Workspace Add-on Seats</div><div class="font-body text-body-sm text-ink-2 tabular-nums">2 extra members · $10.00/mo · Shared quota</div></div><span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm">Active</span></li>
+        </ul>
+      </section>
+
+      <section class="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-xl py-lg border-b border-line flex items-center justify-between">
+          <div class="flex items-center gap-sm"><h2 class="font-headline text-headline-sm text-ink">Saved Payment Methods</h2><span class="px-md py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md tabular-nums">3</span></div>
+          <button type="button" class="px-lg py-xs rounded-full bg-primary text-on-primary font-label text-label-md">Add card</button>
+        </div>
+        <ul class="divide-y divide-line">
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-ink-2">credit_card</span><div><div class="font-title text-title-md text-ink">Visa ending in 4092</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Expires 08/28 · Default for auto-recharge</div></div></div><span class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Default</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-ink-2">credit_card</span><div><div class="font-title text-title-md text-ink">Mastercard ending in 8811</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Expires 12/29 · Backup billing method</div></div></div><span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">Backup</span></li>
+          <li class="px-xl py-lg flex items-center justify-between gap-md"><div class="flex items-center gap-md"><span class="material-symbols-outlined text-ink-2">redeem</span><div><div class="font-title text-title-md text-ink">openvoicelabs Enterprise Credit</div><div class="font-body text-body-sm text-ink-2 tabular-nums">Complimentary promotional balance · $0.00 rem.</div></div></div><span class="px-md py-xs rounded-full bg-surface-2 text-ink-2 font-label text-label-sm">Depleted</span></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-line bg-surface mt-auto">
+    <div class="max-w-[1280px] mx-auto px-2xl py-3xl grid grid-cols-2 md:grid-cols-4 gap-2xl">
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Product</span><a href="#" class="font-body text-body-sm text-ink-2">Text to Speech</a><a href="#" class="font-body text-body-sm text-ink-2">Voice Cloning</a><a href="#" class="font-body text-body-sm text-ink-2">Dubbing</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Solutions</span><a href="#" class="font-body text-body-sm text-ink-2">Creators</a><a href="#" class="font-body text-body-sm text-ink-2">Publishers</a><a href="#" class="font-body text-body-sm text-ink-2">Enterprises</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Resources</span><a href="#" class="font-body text-body-sm text-ink-2">API Docs</a><a href="#" class="font-body text-body-sm text-ink-2">Community</a><a href="#" class="font-body text-body-sm text-ink-2">Blog</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Company</span><a href="#" class="font-body text-body-sm text-ink-2">About Us</a><a href="#" class="font-body text-body-sm text-ink-2">Careers</a><a href="#" class="font-body text-body-sm text-ink-2">Press</a></div>
+    </div>
+    <div class="border-t border-line"><div class="max-w-[1280px] mx-auto px-2xl py-lg font-body text-body-sm text-ink-2">© 2026 openvoicelabs, Inc. All rights reserved. Headquartered in New York City and London.</div></div>
+  </footer>
+
+
+
+</body></html>

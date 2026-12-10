@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Library — openvoicelabs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#853EFE',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E9E4FF',
+        'on-primary-soft': '#221D35',
+        'secondary': '#F49900',
+        'on-secondary': '#221D35',
+        'tertiary': '#00A3DD',
+        'on-tertiary': '#221D35',
+        'background': '#F6F5FF',
+        'on-background': '#221D35',
+        'surface': '#FEFEFF',
+        'on-surface': '#221D35',
+        'surface-2': '#EEEBFF',
+        'on-surface-2': '#221D35',
+        'ink': '#221D35',
+        'ink-2': '#5F5B6E',
+        'line': '#DDDAEB',
+        'inverse': '#2F2054',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-ink font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-line">
+    <div class="max-w-[1280px] mx-auto px-2xl h-16 flex items-center justify-between gap-lg">
+      <a href="#" class="flex items-center gap-sm shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">graphic_eq</span></span>
+        <span class="font-headline text-title-lg text-ink" data-design-text-token="title-lg">openvoicelabs</span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-xl">
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary transition-colors">Products</a>
+        <a href="#" class="font-label text-label-lg text-primary font-bold">Voices</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary transition-colors">Pricing</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary transition-colors">Enterprise</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary transition-colors">Text to Speech</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary transition-colors">History</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary transition-colors">Sound Effects</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm hover:opacity-95"><span data-design-text-token="label-lg">Get Started</span></button>
+        <button type="button" aria-label="Account" class="w-10 h-10 rounded-full bg-surface-2 border border-line text-ink flex items-center justify-center hover:bg-primary-soft"><span class="material-symbols-outlined text-[20px]">person</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1200px] w-full mx-auto px-2xl py-3xl flex flex-col gap-2xl">
+    <!-- Page Header -->
+    <div class="flex flex-wrap items-center justify-between gap-md">
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-lg text-ink text-balance" data-design-text-token="headline-lg">Voice Library</h1>
+        <p class="font-body text-body-md text-ink-2 text-pretty" data-design-text-token="body-md">Explore 3,400+ verified community and studio voices ready for narration, characters, and localization.</p>
+      </div>
+      <button type="button" class="inline-flex items-center gap-xs px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm hover:opacity-95">
+        <span class="material-symbols-outlined text-[20px]">add</span>
+        <span data-design-text-token="label-lg">Submit Your Voice</span>
+      </button>
+    </div>
+
+    <!-- Search & Filter Chips -->
+    <section class="flex flex-col gap-md">
+      <div class="flex flex-wrap items-center gap-md">
+        <div class="relative flex-1 min-w-[260px]">
+          <span class="material-symbols-outlined text-[20px] text-ink-2 absolute left-lg top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input type="search" placeholder="Search by accent, tone, age, or creator name" class="w-full rounded-full bg-surface border border-line pl-3xl pr-lg py-md font-body text-body-md text-ink placeholder:text-ink-2 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
+        <select class="rounded-full bg-surface border border-line px-xl py-md font-label text-label-md text-ink focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <option>All Languages (29)</option>
+          <option>English (US / UK)</option>
+          <option>Spanish</option>
+          <option>Japanese</option>
+        </select>
+        <select class="rounded-full bg-surface border border-line px-xl py-md font-label text-label-md text-ink focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <option>Trending</option>
+          <option>Most Used</option>
+          <option>Newest</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-sm">
+        <button type="button" aria-pressed="true" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md">All Voices</button>
+        <button type="button" aria-pressed="false" class="px-lg py-sm rounded-full bg-surface border border-line text-ink-2 hover:bg-primary-soft hover:text-ink font-label text-label-md">Narration</button>
+        <button type="button" aria-pressed="false" class="px-lg py-sm rounded-full bg-surface border border-line text-ink-2 hover:bg-primary-soft hover:text-ink font-label text-label-md">Conversational</button>
+        <button type="button" aria-pressed="false" class="px-lg py-sm rounded-full bg-surface border border-line text-ink-2 hover:bg-primary-soft hover:text-ink font-label text-label-md">Characters</button>
+        <button type="button" aria-pressed="false" class="px-lg py-sm rounded-full bg-surface border border-line text-ink-2 hover:bg-primary-soft hover:text-ink font-label text-label-md">Audiobooks</button>
+        <button type="button" aria-pressed="false" class="px-lg py-sm rounded-full bg-surface border border-line text-ink-2 hover:bg-primary-soft hover:text-ink font-label text-label-md">News &amp; Editorial</button>
+      </div>
+    </section>
+
+    <!-- Voice Cards Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg items-stretch">
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm h-full">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBa2zCygtIUKAM35rXMy3qbCExheD7UrSxWQV_FwYefx6bF6mxTcEOl4wACGMRl34cXogSTCQkYgsFGoJhxCkGW6AMJDgPm82D4FfGbB_j1oTafL3vxcC7qj_rB6FAW4bdnJ8GXT6OF9O58dxb7r-K5w55XRZVq1bhrY6yYDaoRO0EzBSQEARRz90tCqlB9Sy1gqv5jA99Bg10TMqc088tagQ3fKNAg37Do8BQ3OeSbZP3yIUo" alt="Sarah Jenkins" class="w-12 h-12 rounded-full object-cover border border-line">
+              <div>
+                <h2 class="font-title text-title-lg text-ink" data-design-text-token="title-lg">Sarah — Warm Storyteller</h2>
+                <p class="font-body text-body-sm text-ink-2">American · Middle-aged · Female</p>
+              </div>
+            </div>
+            <span class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Featured</span>
+          </div>
+          <p class="font-body text-body-md text-ink-2 text-pretty">Calm, expressive audiobook narrator with crisp diction and gentle emotional warmth.</p>
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">Audiobooks</span>
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm tabular-nums">14.2k users</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-between pt-md border-t border-line">
+          <button type="button" aria-label="Preview Sarah voice" class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center hover:bg-surface-2"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button>
+          <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95">Add to VoiceLab</button>
+        </footer>
+      </article>
+
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm h-full">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAxXDDeLtb0JPl6W5cu6YGpVnbgOyARLEHNZM_enUhF5oPojtIxp_mhFj841LOmTZGb11HP_JRaacrq0pbs0obfDzvR6BfyJw9vG5-PeV5Rh_rqu2eCSR9jcS_1666FA1UgNBkOwS-fevp-_5HpgF7qk2HT_-bzp2g6A6mnzVB8aOJDbsALg9dBMprk9LiafVx2ulK5fJzlsjJ0R0K1FPFNEBHLNwav85ErXyoKMyd_FKPdNpkD" alt="Marcus Vance" class="w-12 h-12 rounded-full object-cover border border-line">
+              <div>
+                <h2 class="font-title text-title-lg text-ink" data-design-text-token="title-lg">Marcus — Noir Detective</h2>
+                <p class="font-body text-body-sm text-ink-2">British · Adult · Male</p>
+              </div>
+            </div>
+            <span class="px-md py-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm">Pro</span>
+          </div>
+          <p class="font-body text-body-md text-ink-2 text-pretty">Gravelly baritone built for game characters, trailers, and suspenseful monologues.</p>
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">Characters</span>
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm tabular-nums">9.8k users</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-between pt-md border-t border-line">
+          <button type="button" aria-label="Preview Marcus voice" class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center hover:bg-surface-2"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button>
+          <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95">Add to VoiceLab</button>
+        </footer>
+      </article>
+
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm h-full">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrRJjQyEA0AhYE1u28imfMyiXJaHVl-x2HyoCqTZ4RkLTCFbQgRiTD8Bt7kljMTYehrP7v19Eo3mbiLUxfcQHLSnAcY2oMAjOtW-3izXgfoTJ6TVQfVOnJf1_eFMkjuTrplZwA21DaeqpCdIoxRWi_ytpmXFo3TEAyK3zYIc3N_snLEaHoDiUHA7FK_cMZpOmay6UYjkmj52TncTAtpOrlBV_HZyh-Ervqpl00yWSBh0I9wA" alt="Elena Rostova" class="w-12 h-12 rounded-full object-cover border border-line">
+              <div>
+                <h2 class="font-title text-title-lg text-ink" data-design-text-token="title-lg">Elena — Studio Host</h2>
+                <p class="font-body text-body-sm text-ink-2">Neutral · Young Adult · Female</p>
+              </div>
+            </div>
+            <span class="px-md py-xs rounded-full bg-tertiary text-on-tertiary font-label text-label-sm">Popular</span>
+          </div>
+          <p class="font-body text-body-md text-ink-2 text-pretty">Energetic podcast co-host and explainer narrator with natural conversational pacing.</p>
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">Conversational</span>
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm tabular-nums">18.4k users</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-between pt-md border-t border-line">
+          <button type="button" aria-label="Preview Elena voice" class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center hover:bg-surface-2"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button>
+          <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95">Add to VoiceLab</button>
+        </footer>
+      </article>
+
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm h-full">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFikiVDDK4uIVaS5VMpohj_JQZnRP4IUrVt0HV5Wbfv4qccNLQ5WPXAzgdy5n-Ozd0Flh0w6jgpOGD5QsymIMp6i2Uirq_R-3ukG60HWkCGp0D8_XjJ10-6ZW9mt4oxCqIwyMsyWlQBmn3M7olnF3tvGW77ZP2F8pZTIJ1JResiDzUa2bs_12Y6viJxowI111XYRIlGmmxiSj7VtiAZ8qIeFGEuzS1v348hnhin66uYocvAdk" alt="David Chen" class="w-12 h-12 rounded-full object-cover border border-line">
+              <div>
+                <h2 class="font-title text-title-lg text-ink" data-design-text-token="title-lg">David — Tech Documentary</h2>
+                <p class="font-body text-body-sm text-ink-2">American · Adult · Male</p>
+              </div>
+            </div>
+            <span class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">HQ</span>
+          </div>
+          <p class="font-body text-body-md text-ink-2 text-pretty">Measured, authoritative tone tailored for product demos, documentaries, and tutorials.</p>
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">Narration</span>
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm tabular-nums">7.1k users</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-between pt-md border-t border-line">
+          <button type="button" aria-label="Preview David voice" class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center hover:bg-surface-2"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button>
+          <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95">Add to VoiceLab</button>
+        </footer>
+      </article>
+
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm h-full">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcbmzL5dNL31rsD0PTPsZuXvEfDcm2oZ7aqZoLVkwla4dux5v-3pEWh4cCCcmxFVlP852Aj_sQmwh2aVOgrgtlNkwRWK2JQACBL6SYQHKzCr84Z9ol1QkcNMYNF-VLuTncntpJ9cwBzj2IoMWdunLrPrVaxf_EyeoV-KYQ9FOV2nZZYDrIX94UpCogzCRmFxhb-KjNl225eGUeW-yeocbnEuzbflkIAY-kVFbJwT-_D3S12Q" alt="Maya Lin" class="w-12 h-12 rounded-full object-cover border border-line">
+              <div>
+                <h2 class="font-title text-title-lg text-ink" data-design-text-token="title-lg">Maya — Support Concierge</h2>
+                <p class="font-body text-body-sm text-ink-2">Canadian · Young Adult · Female</p>
+              </div>
+            </div>
+            <span class="px-md py-xs rounded-full bg-tertiary text-on-tertiary font-label text-label-sm">Low Latency</span>
+          </div>
+          <p class="font-body text-body-md text-ink-2 text-pretty">Friendly, reassuring conversational voice tuned for real-time voice agents and IVR.</p>
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">Conversational</span>
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm tabular-nums">11.5k users</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-between pt-md border-t border-line">
+          <button type="button" aria-label="Preview Maya voice" class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center hover:bg-surface-2"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button>
+          <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95">Add to VoiceLab</button>
+        </footer>
+      </article>
+
+      <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm h-full">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex items-center gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCXhDRgf2P9Z6FrTdNV1cBD96dtcumJ12KzyyyCBY633aESBCoa6L5kpNZB8fAnJgeANOfs69Ag2vLt4fzLe96WK9mqqLuvi_zvNmqKmfgIU3AMi9YkehBMeTk69PbfpUqg7cV06Vfi_UV0w4PI1dQ97YGSOeD0yKrPOEXsgGri90jGPaRsVMf9eUNYVff7A323YHWVdxh1wd-EfOBz5VBymlh2cwREk7MfTJ7sMXiLaS1z8KSB" alt="Arthur Pendelton" class="w-12 h-12 rounded-full object-cover border border-line">
+              <div>
+                <h2 class="font-title text-title-lg text-ink" data-design-text-token="title-lg">Arthur — Classic News</h2>
+                <p class="font-body text-body-sm text-ink-2">British · Mature · Male</p>
+              </div>
+            </div>
+            <span class="px-md py-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm">Verified</span>
+          </div>
+          <p class="font-body text-body-md text-ink-2 text-pretty">Polished broadcast cadence ideal for daily briefings, editorial audio, and essays.</p>
+          <div class="flex flex-wrap gap-xs">
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm">News</span>
+            <span class="px-md py-xs rounded-full bg-surface-2 text-ink font-label text-label-sm tabular-nums">6.3k users</span>
+          </div>
+        </div>
+        <footer class="flex items-center justify-between pt-md border-t border-line">
+          <button type="button" aria-label="Preview Arthur voice" class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center hover:bg-surface-2"><span class="material-symbols-outlined text-[20px]">play_arrow</span></button>
+          <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95">Add to VoiceLab</button>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <footer class="border-t border-line bg-surface mt-auto">
+    <div class="max-w-[1280px] mx-auto px-2xl py-3xl grid grid-cols-2 md:grid-cols-4 gap-2xl">
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Product</span><a href="#" class="font-body text-body-sm text-ink-2">Text to Speech</a><a href="#" class="font-body text-body-sm text-ink-2">Voice Cloning</a><a href="#" class="font-body text-body-sm text-ink-2">Dubbing</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Solutions</span><a href="#" class="font-body text-body-sm text-ink-2">Creators</a><a href="#" class="font-body text-body-sm text-ink-2">Publishers</a><a href="#" class="font-body text-body-sm text-ink-2">Enterprises</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Resources</span><a href="#" class="font-body text-body-sm text-ink-2">API Docs</a><a href="#" class="font-body text-body-sm text-ink-2">Community</a><a href="#" class="font-body text-body-sm text-ink-2">Blog</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Company</span><a href="#" class="font-body text-body-sm text-ink-2">About Us</a><a href="#" class="font-body text-body-sm text-ink-2">Careers</a><a href="#" class="font-body text-body-sm text-ink-2">Press</a></div>
+    </div>
+    <div class="border-t border-line"><div class="max-w-[1280px] mx-auto px-2xl py-lg font-body text-body-sm text-ink-2">© 2026 openvoicelabs, Inc. All rights reserved. Headquartered in New York City and London.</div></div>
+  </footer>
+
+
+
+</body></html>

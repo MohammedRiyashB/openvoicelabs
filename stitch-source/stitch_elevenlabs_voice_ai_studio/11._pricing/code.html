@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing — openvoicelabs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#853EFE',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E9E4FF',
+        'on-primary-soft': '#221D35',
+        'secondary': '#F49900',
+        'on-secondary': '#221D35',
+        'tertiary': '#00A3DD',
+        'on-tertiary': '#221D35',
+        'background': '#F6F5FF',
+        'on-background': '#221D35',
+        'surface': '#FEFEFF',
+        'on-surface': '#221D35',
+        'surface-2': '#EEEBFF',
+        'on-surface-2': '#221D35',
+        'ink': '#221D35',
+        'ink-2': '#5F5B6E',
+        'line': '#DDDAEB',
+        'inverse': '#2F2054',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Bricolage Grotesque"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-ink font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <header class="sticky top-0 z-30 bg-surface/95 border-b border-line">
+    <div class="max-w-[1280px] mx-auto px-2xl h-16 flex items-center justify-between gap-lg">
+      <a href="#" class="flex items-center gap-sm shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">graphic_eq</span></span>
+        <span class="font-headline text-title-lg text-ink">openvoicelabs</span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-xl">
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Products</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Voices</a>
+        <a href="#" class="font-label text-label-lg text-primary font-bold">Pricing</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Enterprise</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Text to Speech</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">History</a>
+        <a href="#" class="font-label text-label-lg text-ink-2 hover:text-primary">Sound Effects</a>
+      </nav>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" class="px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm">Get Started</button>
+        <button type="button" aria-label="Account" class="w-10 h-10 rounded-full bg-surface-2 border border-line text-ink flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">person</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- 1. Hero -->
+    <section class="max-w-[960px] mx-auto px-2xl pt-4xl pb-2xl text-center flex flex-col items-center gap-lg">
+      <h1 class="font-display text-display-md text-ink text-balance">Voice generation for creators, publishers, and enterprises</h1>
+      <p class="font-body text-body-lg text-ink-2 max-w-2xl text-pretty">Compare openvoicelabs subscription tiers and choose the character limit and feature set that fits your workflow.</p>
+      <div class="flex flex-wrap items-center justify-center gap-md">
+        <button type="button" class="px-2xl py-md rounded-full bg-primary text-on-primary font-label text-label-lg shadow-sm">View pricing</button>
+        <button type="button" class="px-2xl py-md rounded-full bg-surface border border-line text-ink font-label text-label-lg hover:bg-surface-2">Contact sales</button>
+      </div>
+    </section>
+
+    <!-- 2. Pricing Tiers -->
+    <section class="max-w-[1200px] mx-auto px-2xl py-2xl flex flex-col gap-xl">
+      <div class="flex justify-center">
+        <div class="inline-flex items-center gap-xs p-xs rounded-full bg-surface border border-line">
+          <button type="button" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md">Monthly</button>
+          <button type="button" class="px-lg py-sm rounded-full text-ink-2 font-label text-label-md">Yearly (Save 20%)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-xl items-stretch">
+        <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm">
+          <div class="flex flex-col gap-md">
+            <h2 class="font-headline text-headline-sm text-ink">Free</h2>
+            <div class="flex items-baseline gap-xs tabular-nums">
+              <span class="font-display text-display-md text-ink">$0</span>
+              <span class="font-body text-body-md text-ink-2">/mo</span>
+            </div>
+            <p class="font-body text-body-sm text-ink-2">For hobbyists and testing</p>
+            <ul class="flex flex-col gap-sm pt-md border-t border-line font-body text-body-sm text-ink">
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>10,000 characters per month</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>Standard quality audio</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>Access to Voice Library</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-ink-2">info</span>Commercial use (Attribution required)</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-md rounded-full bg-surface-2 text-ink font-label text-label-lg hover:bg-primary-soft">Get Started</button>
+        </article>
+
+        <article class="bg-surface border-2 border-primary rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-ink">Creator</h2>
+              <span class="px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-sm">Popular</span>
+            </div>
+            <div class="flex items-baseline gap-xs tabular-nums">
+              <span class="font-display text-display-md text-ink">$22</span>
+              <span class="font-body text-body-md text-ink-2">/mo</span>
+            </div>
+            <p class="font-body text-body-sm text-ink-2">billed monthly</p>
+            <ul class="flex flex-col gap-sm pt-md border-t border-line font-body text-body-sm text-ink">
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>100,000 characters per month</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>High quality 44.1kHz output</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>Instant Voice Cloning</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>Commercial license included</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-md rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-95">Subscribe to Creator</button>
+        </article>
+
+        <article class="bg-surface border border-line rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm">
+          <div class="flex flex-col gap-md">
+            <h2 class="font-headline text-headline-sm text-ink">Pro</h2>
+            <div class="flex items-baseline gap-xs tabular-nums">
+              <span class="font-display text-display-md text-ink">$99</span>
+              <span class="font-body text-body-md text-ink-2">/mo</span>
+            </div>
+            <p class="font-body text-body-sm text-ink-2">billed monthly</p>
+            <ul class="flex flex-col gap-sm pt-md border-t border-line font-body text-body-sm text-ink">
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>500,000 characters per month</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>Professional Voice Cloning</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>Lowest latency API access</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span>Priority support</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-md rounded-full bg-primary-soft text-on-primary-soft font-label text-label-lg hover:bg-surface-2">Subscribe to Pro</button>
+        </article>
+
+        <article class="bg-inverse text-on-inverse rounded-2xl p-xl flex flex-col justify-between gap-lg shadow-sm">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-on-inverse">Enterprise</h2>
+              <span class="px-md py-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm">Enterprise</span>
+            </div>
+            <div class="font-display text-display-md text-on-inverse">Custom</div>
+            <p class="font-body text-body-sm text-on-inverse/80">Tailored for organizations</p>
+            <ul class="flex flex-col gap-sm pt-md border-t border-on-inverse/20 font-body text-body-sm text-on-inverse">
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>Custom character quotas</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>Dedicated account manager</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>Custom model training</li>
+              <li class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>SLA guarantees</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-md rounded-full bg-surface text-ink font-label text-label-lg hover:bg-surface-2">Talk to sales</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Accordion -->
+    <section class="max-w-[900px] mx-auto px-2xl py-3xl flex flex-col gap-xl">
+      <h2 class="font-headline text-headline-lg text-ink text-center">Frequently asked questions</h2>
+      <div class="flex flex-col gap-md">
+        <details class="bg-surface border border-line rounded-2xl px-xl py-lg"><summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-ink"><span>What counts as a character?</span><span class="material-symbols-outlined text-ink-2">expand_more</span></summary><p class="mt-md font-body text-body-md text-ink-2">Every letter, number, punctuation mark, and space in your text input counts as one character toward your monthly tier limit.</p></details>
+        <details class="bg-surface border border-line rounded-2xl px-xl py-lg"><summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-ink"><span>Can I use the generated voices commercially?</span><span class="material-symbols-outlined text-ink-2">expand_more</span></summary><p class="mt-md font-body text-body-md text-ink-2">Yes, all paid plans include full commercial rights for audiobooks, YouTube videos, podcasts, and commercial voiceovers.</p></details>
+        <details class="bg-surface border border-line rounded-2xl px-xl py-lg"><summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-ink"><span>What is Professional Voice Cloning?</span><span class="material-symbols-outlined text-ink-2">expand_more</span></summary><p class="mt-md font-body text-body-md text-ink-2">Professional Voice Cloning creates a high-fidelity digital replica of your voice using clean studio recordings for maximum emotional range.</p></details>
+        <details class="bg-surface border border-line rounded-2xl px-xl py-lg"><summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-ink"><span>Do unused characters roll over to the next month?</span><span class="material-symbols-outlined text-ink-2">expand_more</span></summary><p class="mt-md font-body text-body-md text-ink-2">Character limits refresh at the beginning of each billing cycle and do not accumulate month-to-month.</p></details>
+        <details class="bg-surface border border-line rounded-2xl px-xl py-lg"><summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-ink"><span>Can I change my subscription plan later?</span><span class="material-symbols-outlined text-ink-2">expand_more</span></summary><p class="mt-md font-body text-body-md text-ink-2">You can upgrade, downgrade, or cancel your openvoicelabs subscription at any time from your account settings.</p></details>
+        <details class="bg-surface border border-line rounded-2xl px-xl py-lg"><summary class="flex items-center justify-between cursor-pointer list-none font-title text-title-md text-ink"><span>Is there a free tier available?</span><span class="material-symbols-outlined text-ink-2">expand_more</span></summary><p class="mt-md font-body text-body-md text-ink-2">Yes, openvoicelabs provides a free tier with a monthly character allowance for testing and personal projects.</p></details>
+      </div>
+    </section>
+
+    <!-- 4. Closing CTA -->
+    <section class="max-w-[1200px] mx-auto px-2xl py-3xl">
+      <div class="bg-surface border border-line rounded-2xl p-3xl flex flex-col items-center text-center gap-lg shadow-sm">
+        <h2 class="font-headline text-headline-lg text-ink">Start generating lifelike voices today</h2>
+        <p class="font-body text-body-lg text-ink-2 max-w-xl">No credit card required for the free tier. Set up your account in seconds.</p>
+        <div class="flex flex-wrap items-center justify-center gap-md w-full max-w-lg">
+          <input type="email" placeholder="name@company.com" class="flex-1 min-w-[220px] rounded-full bg-surface-2 border border-line px-xl py-md font-body text-body-md text-ink placeholder:text-ink-2">
+          <button type="button" class="px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-lg">Get Started Free</button>
+          <button type="button" class="px-xl py-md rounded-full bg-surface border border-line text-ink font-label text-label-lg">Talk to Sales</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line bg-surface mt-auto">
+    <div class="max-w-[1280px] mx-auto px-2xl py-3xl grid grid-cols-2 md:grid-cols-4 gap-2xl">
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Product</span><a href="#" class="font-body text-body-sm text-ink-2">Text to Speech</a><a href="#" class="font-body text-body-sm text-ink-2">Voice Cloning</a><a href="#" class="font-body text-body-sm text-ink-2">Dubbing</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Solutions</span><a href="#" class="font-body text-body-sm text-ink-2">Creators</a><a href="#" class="font-body text-body-sm text-ink-2">Publishers</a><a href="#" class="font-body text-body-sm text-ink-2">Enterprises</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Resources</span><a href="#" class="font-body text-body-sm text-ink-2">API Docs</a><a href="#" class="font-body text-body-sm text-ink-2">Community</a><a href="#" class="font-body text-body-sm text-ink-2">Blog</a></div>
+      <div class="flex flex-col gap-sm"><span class="font-title text-title-md text-ink">Company</span><a href="#" class="font-body text-body-sm text-ink-2">About Us</a><a href="#" class="font-body text-body-sm text-ink-2">Careers</a><a href="#" class="font-body text-body-sm text-ink-2">Press</a></div>
+    </div>
+    <div class="border-t border-line"><div class="max-w-[1280px] mx-auto px-2xl py-lg font-body text-body-sm text-ink-2">© 2026 openvoicelabs, Inc. All rights reserved. Headquartered in New York City and London.</div></div>
+  </footer>
+
+
+
+</body></html>
