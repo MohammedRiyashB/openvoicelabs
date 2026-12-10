@@ -976,6 +976,70 @@
       :hasSvara?"Svara Male/Female voice style":"Built-in model voice; optional reference styling";
   }
 
+  let openCompactSelect = null;
+  function closeCompactSelect(){
+    if(!openCompactSelect)return;
+    openCompactSelect.panel.remove();
+    openCompactSelect.button.setAttribute("aria-expanded","false");
+    openCompactSelect=null;
+  }
+  function enhanceCompactSelects(root=document){
+    root.querySelectorAll("select:not([data-compact-select]):not([multiple]):not([size])").forEach(select=>{
+      if(!select.options.length)return;
+      select.dataset.compactSelect="true";
+      const wrapper=document.createElement("div");
+      wrapper.className="ovl-compact-select";
+      const button=document.createElement("button");
+      button.type="button";button.className="ovl-compact-select-trigger";
+      button.setAttribute("aria-haspopup","listbox");button.setAttribute("aria-expanded","false");
+      const label=document.createElement("span");label.className="ovl-compact-select-value";
+      const chevron=document.createElement("span");chevron.className="ovl-compact-select-chevron";chevron.textContent="⌄";
+      button.append(label,chevron);
+      const originalParent=select.parentNode;
+      originalParent.insertBefore(wrapper,select);
+      wrapper.append(button,select);
+      select.classList.add("ovl-compact-select-source");
+      const syncLabel=()=>{const option=select.options[select.selectedIndex];label.textContent=option?.textContent?.trim()||"Choose an option";button.disabled=select.disabled;button.setAttribute("aria-label",label.textContent);};
+      const open=()=>{
+        if(select.disabled)return;
+        if(openCompactSelect?.select===select){closeCompactSelect();return}
+        closeCompactSelect();
+        const panel=document.createElement("div");panel.className="ovl-compact-select-panel";panel.setAttribute("role","listbox");
+        const options=[...select.options].map(option=>{
+          const item=document.createElement("button");item.type="button";item.className="ovl-compact-select-option";
+          item.textContent=option.textContent.trim();item.disabled=option.disabled||option.parentElement?.disabled||!option.value;
+          item.setAttribute("role","option");item.setAttribute("aria-selected",String(option.value===select.value));
+          if(option.value===select.value)item.classList.add("is-selected");
+          item.addEventListener("click",()=>{
+            if(item.disabled)return;
+            select.value=option.value;
+            select.dispatchEvent(new Event("change",{bubbles:true}));
+            syncLabel();closeCompactSelect();button.focus();
+          });
+          return item;
+        });
+        const needsSearch=options.length>9;
+        if(needsSearch){
+          const search=document.createElement("input");search.type="search";search.className="ovl-compact-select-search";search.placeholder="Search options…";search.setAttribute("aria-label","Search options");
+          search.addEventListener("input",()=>options.forEach((item,index)=>{item.hidden=!item.textContent.toLowerCase().includes(search.value.toLowerCase())}));
+          panel.append(search);
+        }
+        const list=document.createElement("div");list.className="ovl-compact-select-list";
+        options.forEach(item=>list.append(item));panel.append(list);
+        wrapper.append(panel);openCompactSelect={select,panel,button};
+        button.setAttribute("aria-expanded","true");
+        const selected=panel.querySelector(".is-selected");if(selected)selected.scrollIntoView({block:"nearest"});
+        if(needsSearch)panel.querySelector("input")?.focus();
+      };
+      button.addEventListener("click",open);
+      select.addEventListener("change",syncLabel);
+      syncLabel();
+    });
+  }
+  document.addEventListener("pointerdown",event=>{
+    if(openCompactSelect&&!event.target.closest(".ovl-compact-select"))closeCompactSelect();
+  });
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCompactSelect()});
   function render() {
     document.body.classList.toggle("marketing-home",state.page==="home");
     document.body.classList.toggle("auth-screen",state.page==="signin"||state.page==="signup");
@@ -1007,6 +1071,7 @@
     if(state.page==="voices") bindVoiceSearch();
     if(state.page==="agents") initAgentsWorkspace();
     if(state.page==="projects") bindProjectSearch();
+    enhanceCompactSelects($("#pageContent"));
     if(authReady || !appPage) document.body.classList.remove("app-booting");
   }
   let orbAudioContext = null;
