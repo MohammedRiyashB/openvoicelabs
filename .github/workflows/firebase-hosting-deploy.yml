@@ -78,13 +78,20 @@ jobs:
           if (!backend.includes("output_modalities=audio") ||
               !backend.includes("requiredPricesPresent") ||
               !backend.includes("allPublishedPricesZero") ||
-              !backend.includes('.filter((model) => model.isFree)')) {
-            fail("OpenRouter speech catalogue must fail closed and publish only confirmed zero-priced models.");
+              !backend.includes("pricingStatus") ||
+              backend.includes('.filter((model) => model.isFree)')) {
+            fail("OpenRouter speech catalogue must include all current speech models with verified pricing status.");
           }
-          if (app.includes('value="paid"') || app.includes("PAID · provider usage rates apply") ||
-              !app.includes("if(model.isFree!==true)return false") ||
-              !app.includes("Free OpenRouter voice models")) {
-            fail("The OpenRouter picker must show free models only and must not offer paid models.");
+          for (const id of ["ttsOpenRouterModelSearch", "ttsOpenRouterModelFilter",
+                            "ttsOpenRouterVoiceSearch", "agentOpenRouterControls",
+                            "agentOpenRouterModelSearch", "agentOpenRouterModelFilter"]) {
+            if (!app.includes('id="' + id + '"')) fail("Global speech discovery is missing #" + id + ".");
+          }
+          if (!app.includes('value="paid"') ||
+              !app.includes('value="unlisted"') ||
+              !app.includes('state.ttsOpenRouterModelFilter: "free"') ||
+              !app.includes("openRouterPricingStatus(model)")) {
+            fail("OpenRouter models must have searchable all/free/paid/unpriced filters with free as the safe default.");
           }
           for (const provider of ["chatterbox", "indicf5", "svara"]) {
             if (!app.includes('option value="' + provider + '"')) {
