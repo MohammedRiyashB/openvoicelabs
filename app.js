@@ -1014,10 +1014,53 @@
     $("#modalBackdrop").classList.add("open");$("#modalBackdrop").setAttribute("aria-hidden","false");
   }
   function closeModal(){$("#modalBackdrop").classList.remove("open");$("#modalBackdrop").setAttribute("aria-hidden","true")}
+  function readAudioDataUrl(file){
+    return new Promise((resolve,reject)=>{
+      if(!file)return resolve("");
+      if(file.size>4*1024*1024)return reject(new Error("Voice samples must be smaller than 4 MB."));
+      if(file.type&&!file.type.startsWith("audio/"))return reject(new Error("Choose an audio recording for the voice sample."));
+      const reader=new FileReader();
+      reader.onload=()=>resolve(String(reader.result||""));
+      reader.onerror=()=>reject(new Error("Could not read that audio file."));
+      reader.readAsDataURL(file);
+    });
+  }
+  function selectedSpeechProvider(){
+    const lang=state.ttsLanguage||"en";
+    if(state.ttsProvider!=="auto")return state.ttsProvider;
+    return ttsLanguageCatalog.find(item=>item.code===lang)?.provider||"chatterbox";
+  }
+  function updateTtsModelHints(){
+    const indic=selectedSpeechProvider()==="indicf5";
+    const wrap=$("#ttsReferenceTextWrap");
+    if(wrap)wrap.hidden=!indic;
+    const model=$("#ttsOutputModel");
+    if(model)model.textContent=indic?"AI4Bharat IndicF5":"Chatterbox Multilingual";
+    const note=document.querySelector(".tts-reference-note");
+    if(note)note.textContent=indic
+      ?"IndicF5 needs both the reference recording and its exact transcript. Use a voice you own or have explicit permission to use."
+      :"Chatterbox includes a language-matched default voice. Add your own reference recording to guide the speaker style; no transcript is required.";
+    const subtitle=document.querySelector(".tts-reference-panel .editor-title small");
+    if(subtitle)subtitle.textContent=indic?"Required for Indian-language generation":"Optional · style speech with a recording you own";
+  }
   function bindTextPage(){
     const input=$("#ttsText"),count=$("#charCount");
     input?.addEventListener("input",()=>count.textContent=`${input.value.length.toLocaleString()} / 5,000 characters`);
-    $("#speechSpeed")?.addEventListener("input",e=>$("#speechSpeedValue").textContent=Number(e.target.value).toFixed(1)+"×");
+    $("#ttsLanguage")?.addEventListener("change",e=>{state.ttsLanguage=e.target.value;updateTtsModelHints();});
+    $("#ttsProvider")?.addEventListener("change",e=>{state.ttsProvider=e.target.value;updateTtsModelHints();});
+    $("#ttsVoiceSample")?.addEventListener("change",async e=>{
+      const file=e.target.files?.[0];if(!file)return;
+      try{
+        state.ttsReferenceAudioBase64=await readAudioDataUrl(file);
+        state.ttsReferenceAudioName=file.name;
+        if($("#ttsVoiceSampleName"))$("#ttsVoiceSampleName").textContent=file.name;
+      }catch(error){e.target.value="";toast(error.message);}
+    });
+    $("#ttsReferenceText")?.addEventListener("input",e=>state.ttsReferenceText=e.target.value);
+    [["speechExpression","speechExpressionValue"],["speechPace","speechPaceValue"],["speechTemperature","speechTemperatureValue"]].forEach(([inputId,valueId])=>{
+      $("#"+inputId)?.addEventListener("input",e=>{const n=$("#"+valueId);if(n)n.textContent=Number(e.target.value).toFixed(2);});
+    });
+    updateTtsModelHints();
   }
   function bindDubbingPage(){
     const f=$("#dubFile");f?.addEventListener("change",()=>{state.dubbingFile=f.files?.[0]?.name||"";render()});
@@ -1043,21 +1086,35 @@
       try{await audio.play();}catch(_){toast("Tap the audio player's play control to listen.");}
       return;
     }
-    const text=$("#ttsText")?.value.trim()||"Hello! This is a sample of the Kokoro voice from OpenVoiceLabs.";
+    const sampleByLanguage={ta:"வணக்கம்! OpenVoiceLabs மூலம் உங்கள் சொற்களை இயல்பான குரலாக மாற்றலாம்.",hi:"नमस्ते! OpenVoiceLabs में आपका स्वागत है।",en:"Hello! Welcome to OpenVoiceLabs. Let your ideas speak naturally."};
+    const sample=sampleByLanguage[state.ttsLanguage]||"Hello! Welcome to OpenVoiceLabs.";
+    const text=$("#ttsText")?.value.trim()||sample;
     await generateTtsSpeech(text,{autoPlay:true});
   }
 
-  async function generateTtsSpeech(text,{autoPlay=false}={}){
+  function currentTtsSettings(){
+    return {
+      language:state.ttsLanguage||$("#ttsLanguage")?.value||"en",
+      provider:selectedSpeechProvider(),
+      exaggeration:Number($("#speechExpression")?.value||0.5),
+      pace:Number($("#speechPace")?.value||0.5),
+      temperature:Number($("#speechTemperature")?.value||0.8),
+      referenceAudioBase64:state.ttsReferenceAudioBase64||"",
+      referenceText:($("#ttsReferenceText")?.value||state.ttsReferenceText||"").trim()
+    };
+  }
+
+  async function generateTtsSpeech(text,{autoPlay=false,settings=null}={}){
     if(state.ttsGenerating)return;
     const button=$("#ttsGenerateButton");
     const originalButton=button?.innerHTML||"Generate speech";
     const status=$("#ttsOutputStatus");
+    const options=settings||currentTtsSettings();
     state.ttsGenerating=true;
     if(button){button.disabled=true;button.textContent="Generating speech…";}
-    if(status)status.textContent="Connecting to Kokoro-82M and generating your audio…";
+    if(status)status.textContent="Connecting to "+(options.provider==="indicf5"?"AI4Bharat IndicF5":"Chatterbox Multilingual")+" · "+(ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
     try{
-      const speed=Number($("#speechSpeed")?.value||1);
-      const blob=await openVoiceAudio(text,speed);
+      const blob=await openVoiceAudio(text,options);
       const nextUrl=URL.createObjectURL(blob);
       if(state.ttsAudioUrl)URL.revokeObjectURL(state.ttsAudioUrl);
       state.ttsAudioUrl=nextUrl;
@@ -1066,7 +1123,7 @@
       const download=$("#ttsDownload");
       if(download){download.href=nextUrl;download.hidden=false;}
       if(status)status.textContent="Speech generated successfully. Play it here or download the WAV file.";
-      if(autoPlay && player){try{await player.play();}catch(_){toast("Your audio is ready. Press play to listen.");}}
+      if(autoPlay&&player){try{await player.play();}catch(_){toast("Your audio is ready. Press play to listen.");}}
       toast("Speech generated successfully.");
     }catch(error){
       const message=error?.message||"Speech generation failed. Please try again.";
@@ -1076,6 +1133,19 @@
       state.ttsGenerating=false;
       if(button){button.disabled=false;button.innerHTML=originalButton;}
     }
+  }
+
+  async function attachAgentSpeech(container,text,language="en",referenceAudioBase64="",referenceText=""){
+    const wrap=document.createElement("div");wrap.className="agent-reply-audio";
+    const player=document.createElement("audio");player.controls=true;player.preload="none";
+    const status=document.createElement("small");status.textContent="Preparing voice reply…";
+    wrap.append(player,status);container.append(wrap);
+    try{
+      const provider=ttsLanguageCatalog.find(v=>v.code===language)?.provider||"chatterbox";
+      const blob=await openVoiceAudio(text,{language,provider,exaggeration:0.5,pace:0.5,temperature:0.8,referenceAudioBase64,referenceText});
+      player.src=URL.createObjectURL(blob);status.textContent="Voice response ready";
+      try{await player.play();}catch(_){status.textContent="Tap play to hear the voice response";}
+    }catch(error){status.textContent=error.message||"Voice generation failed. Use text reply above.";}
   }
 
 
