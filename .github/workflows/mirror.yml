@@ -2,24 +2,221 @@ name: Frontend Download
 
 on:
   workflow_dispatch:
+    inputs:
+      authorized_to_mirror:
+        description: "Confirm you own this site or have permission to copy and store its frontend."
+        required: true
+        type: boolean
+        default: false
+      site_url:
+        description: "Starting page URL"
+        required: true
+        type: string
+        default: "https://elevenlabs.io/"
+      allowed_domains:
+        description: "Comma-separated permitted hosts, including any authorized CDN hosts"
+        required: true
+        type: string
+        default: "elevenlabs.io,www.elevenlabs.io,cdn.elevenlabs.io,static.elevenlabs.io,eleven-public-cdn.elevenlabs.io"
+      max_depth:
+        description: "Maximum crawl depth"
+        required: true
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+        default: "3"
+      max_download_size:
+        description: "Maximum total download size"
+        required: true
+        type: choice
+        options:
+          - "100m"
+          - "250m"
+          - "500m"
+          - "1g"
+        default: "500m"
+      commit_small_snapshot:
+        description: "Also commit the snapshot only when it is under 90 MiB"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: frontend-download-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   download:
+    name: Crawl and package frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Download frontend
+      - name: Check authorization
+        env:
+          AUTHORIZED: ${{ inputs.authorized_to_mirror }}
         run: |
-          wget --recursive --level=inf --page-requisites --adjust-extension --convert-links --span-hosts --domains=elevenlabs.io,www.elevenlabs.io,cdn.elevenlabs.io,static.elevenlabs.io --reject=*.jpg,*.jpeg,*.png,*.gif,*.webp,*.avif,*.ico,*.svg,*.bmp,*.tif,*.tiff --reject-regex='/_next/image([?]|$)' --execute robots=on --no-parent --wait=1 --random-wait --timeout=30 --tries=3 --directory-prefix=elevenlabs-frontend/ https://elevenlabs.io/
+          if [ "$AUTHORIZED" != "true" ]; then
+            echo "::error::Confirm that you own the target site or have permission to mirror its frontend."
+            exit 1
+          fi
 
-      - name: Commit downloaded files
+      - name: Validate target and limits
+        id: validate
+        env:
+          SITE_URL: ${{ inputs.site_url }}
+          ALLOWED_DOMAINS: ${{ inputs.allowed_domains }}
+          MAX_DEPTH: ${{ inputs.max_depth }}
+          MAX_SIZE: ${{ inputs.max_download_size }}
         run: |
+          python3 - <<'PY'
+          import os, re
+          from urllib.parse import urlparse
+
+          url = os.environ["SITE_URL"].strip()
+          parsed = urlparse(url)
+          if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+              raise SystemExit("SITE_URL must be a valid HTTPS URL without embedded credentials.")
+
+          domains = [x.strip().lower() for x in os.environ["ALLOWED_DOMAINS"].split(",") if x.strip()]
+          if not domains:
+              raise SystemExit("ALLOWED_DOMAINS must contain at least one host.")
+          valid_host = re.compile(r"^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$")
+          for domain in domains:
+              if not valid_host.fullmatch(domain) or ".." in domain:
+                  raise SystemExit(f"Invalid allowed host: {domain}")
+          host = parsed.hostname.lower()
+          if not any(host == d or host.endswith("." + d) for d in domains):
+              raise SystemExit(f"Start URL host '{host}' is not in ALLOWED_DOMAINS.")
+
+          if os.environ["MAX_DEPTH"] not in {"1", "2", "3", "4"}:
+              raise SystemExit("MAX_DEPTH must be between 1 and 4.")
+          if os.environ["MAX_SIZE"] not in {"100m", "250m", "500m", "1g"}:
+              raise SystemExit("Unsupported MAX_SIZE.")
+
+          print(f"Starting URL: {url}")
+          print(f"Allowed hosts: {', '.join(domains)}")
+          print(f"Crawl depth: {os.environ['MAX_DEPTH']}")
+          print(f"Download cap: {os.environ['MAX_SIZE']}")
+          PY
+
+      - name: Download HTML, CSS and JavaScript (skip images)
+        env:
+          SITE_URL: ${{ inputs.site_url }}
+          ALLOWED_DOMAINS: ${{ inputs.allowed_domains }}
+          MAX_DEPTH: ${{ inputs.max_depth }}
+          MAX_SIZE: ${{ inputs.max_download_size }}
+        run: |
+          set -euo pipefail
+          mkdir -p elevenlabs-frontend
+
+          wget \
+            --recursive \
+            --level="$MAX_DEPTH" \
+            --page-requisites \
+            --adjust-extension \
+            --convert-links \
+            --span-hosts \
+            --domains="$ALLOWED_DOMAINS" \
+            --reject-regex='(/_next/image([?]|$)|\.(jpg|jpeg|png|gif|webp|avif|svg|ico|bmp|tif|tiff)([?]|$))' \
+            --ignore-case \
+            --execute robots=on \
+            --no-parent \
+            --max-redirect=5 \
+            --wait=1 \
+            --random-wait \
+            --timeout=20 \
+            --tries=2 \
+            --quota="$MAX_SIZE" \
+            --directory-prefix=elevenlabs-frontend/ \
+            "$SITE_URL"
+
+      - name: Verify snapshot and report size
+        run: |
+          set -euo pipefail
+          if [ ! -d elevenlabs-frontend ] || [ -z "$(find elevenlabs-frontend -type f -print -quit)" ]; then
+            echo "::error::No files were downloaded."
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("elevenlabs-frontend")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          total = sum(p.stat().st_size for p in files)
+          print(f"Downloaded files: {len(files)}")
+          print(f"Snapshot size: {total / (1024 * 1024):.2f} MiB")
+          print("Largest files:")
+          for p in sorted(files, key=lambda x: x.stat().st_size, reverse=True)[:15]:
+              print(f"{p.stat().st_size / (1024 * 1024):8.2f} MiB  {p}")
+          PY
+
+      - name: Upload snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-snapshot
+          path: elevenlabs-frontend/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  commit-small-snapshot:
+    name: Optionally commit a small snapshot
+    needs: download
+    if: ${{ inputs.commit_small_snapshot == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download snapshot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-snapshot
+          path: elevenlabs-frontend/
+
+      - name: Check Git size limits
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("elevenlabs-frontend")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          if not files:
+              raise SystemExit("Snapshot is empty.")
+
+          sizes = [(p, p.stat().st_size) for p in files]
+          total = sum(size for _, size in sizes)
+          limit = 90 * 1024 * 1024
+          too_large = [(p, size) for p, size in sizes if size > limit]
+
+          if total > limit:
+              raise SystemExit(
+                  f"Snapshot is {total / (1024 * 1024):.2f} MiB; "
+                  "Git commit option is limited to 90 MiB. The artifact is still available."
+              )
+          if too_large:
+              raise SystemExit("At least one file exceeds the safe per-file limit.")
+
+          print(f"Snapshot is within the 90 MiB Git commit limit ({total / (1024 * 1024):.2f} MiB).")
+          PY
+
+      - name: Commit snapshot
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add elevenlabs-frontend/
-          git commit -m "Download permitted frontend resources" || echo "No changes"
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Add authorized frontend snapshot"
           git push
