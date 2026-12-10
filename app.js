@@ -473,6 +473,10 @@
   });
 
   window.addEventListener("hashchange", function () {
+    var hash = window.location.hash || "#home";
+    if (hash !== "#home" && hash !== "#/" && hash !== "#" && !/^#\/app\//i.test(hash)) {
+      if (document.querySelector(".landing-view")) return;
+    }
     var id = currentRoute();
     if (id === "landing") renderLanding();
     else renderShell(id);
