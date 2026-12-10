@@ -65,6 +65,13 @@
         <button class="quick-card" data-page="changer"><span class="quick-arrow">↗</span><span class="quick-icon ic-mint">⌁</span><strong>Voice changer</strong><small>Transform a recording while keeping its delivery.</small></button>
         <button class="quick-card" data-page="transcribe"><span class="quick-arrow">↗</span><span class="quick-icon ic-blue">≋</span><strong>Speech to text</strong><small>Turn spoken moments into searchable words.</small></button>
       </section>
+      <div class="section-head suite-heading"><div><h3>Explore the creative suite</h3><p>Every tool for voice, audio and conversational experiences.</p></div><span class="suite-count">25 WORKSPACES</span></div>
+      <section class="suite-directory">
+        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-purple">◉</span><div><strong>Voice & speech</strong><small>Create, transform and understand speech.</small></div></div><div class="suite-links"><button data-page="text">Text to speech <span>↗</span></button><button data-page="dialogue">Text to dialogue <span>↗</span></button><button data-page="transcribe">Speech to text <span>↗</span></button><button data-page="align">Forced alignment <span>↗</span></button><button data-page="audionative">Audio Native <span>↗</span></button></div></div>
+        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-peach">✧</span><div><strong>Voice lab</strong><small>Discover and shape vocal identities.</small></div></div><div class="suite-links"><button data-page="voices">Voice library <span>↗</span></button><button data-page="voicedesign">Voice design <span>↗</span></button><button data-page="clone">Voice cloning <span>↗</span></button><button data-page="remix">Voice remix <span>↗</span></button><button data-page="pronunciation">Pronunciation <span>↗</span></button></div></div>
+        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-mint">◫</span><div><strong>Audio & production</strong><small>Localize, edit and create sound.</small></div></div><div class="suite-links"><button data-page="studio">Studio <span>↗</span></button><button data-page="dubbing">Dubbing <span>↗</span></button><button data-page="changer">Voice changer <span>↗</span></button><button data-page="isolator">Voice isolator <span>↗</span></button><button data-page="soundfx">Sound effects <span>↗</span></button><button data-page="music">Music <span>↗</span></button><button data-page="media">Image & video <span>↗</span></button></div></div>
+        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-blue">◎</span><div><strong>Agents & platform</strong><small>Build, connect and manage experiences.</small></div></div><div class="suite-links"><button data-page="agents">Agents <span>↗</span></button><button data-page="realtime">Realtime playground <span>↗</span></button><button data-page="projects">Projects <span>↗</span></button><button data-page="api">API keys & integrations <span>↗</span></button><button data-page="usage">Usage & billing <span>↗</span></button><button data-page="settings">Settings <span>↗</span></button></div></div>
+      </section>
       <div class="bottom-grid">
         <section class="panel">
           <div class="panel-head"><div><h3>Recent projects</h3><small>Your latest creative work, all in one place.</small></div><button class="text-link" data-page="projects">View all ↗</button></div>
@@ -340,6 +347,7 @@
   document.addEventListener("click",e=>{
     const page=e.target.closest("[data-page]");
     if(page){e.preventDefault();closeModal();navigate(page.dataset.page);return}
+    const preset=e.target.closest("[data-prompt]");if(preset){const field=$("#workspacePrompt");if(field)field.value=preset.dataset.prompt;return}
     const tab=e.target.closest("[data-tab]");
     if(tab){const parent=tab.closest(".workspace-tabs");parent?.querySelectorAll(".workspace-tab").forEach(x=>x.classList.toggle("active",x===tab));toast(tab.dataset.tab==="create"?"Create workspace selected":tab.dataset.tab==="history"?"History will appear when projects are connected":"Workspace settings selected");return}
     const action=e.target.closest("[data-action]");
