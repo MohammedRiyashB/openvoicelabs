@@ -1,52 +1,26 @@
-name: Mirror ElevenLabs and Deploy OpenVoiceLabs
-
+name: Build and deploy OpenVoiceLabs
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: firebase-hosting-production
   cancel-in-progress: true
-
 jobs:
-  mirror-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Download the public ElevenLabs landing page with wget
+      - uses: actions/checkout@v4
+      - name: Build static site
         run: |
-          sudo apt-get update
-          sudo apt-get install -y wget
           rm -rf dist
           mkdir -p dist
-          wget \
-            --mirror \
-            --page-requisites \
-            --convert-links \
-            --adjust-extension \
-            --span-hosts \
-            --domains=join.elevenlabs.io,eleven-public-cdn.elevenlabs.io \
-            --no-host-directories \
-            --directory-prefix=dist \
-            --no-parent \
-            --https-only \
-            --timeout=30 \
-            --tries=3 \
-            --wait=1 \
-            https://join.elevenlabs.io/
+          cp index.html styles.css app.js dist/
           test -s dist/index.html
-          echo "Downloaded files:"
-          find dist -type f | wc -l
-          du -sh dist
-
-      - name: Deploy the downloaded mirror to Firebase Hosting
+          test -s dist/app.js
+      - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

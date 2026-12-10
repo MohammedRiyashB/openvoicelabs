@@ -1,46 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5ff">
-  <meta name="description" content="OpenVoiceLabs — a complete AI voice, speech and audio creation studio.">
-  <title>OpenVoiceLabs — AI Voice Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            primary:'#853EFE','on-primary':'#FFFFFF','primary-soft':'#E9E4FF','on-primary-soft':'#221D35',
-            secondary:'#F49900','on-secondary':'#221D35',tertiary:'#00A3DD','on-tertiary':'#221D35',
-            background:'#F6F5FF','on-background':'#221D35',surface:'#FEFEFF','on-surface':'#221D35',
-            'surface-2':'#EEEBFF','on-surface-2':'#221D35',ink:'#221D35', 'ink-2':'#5F5B6E',
-            line:'#DDDAEB',inverse:'#2F2054','on-inverse':'#FFFFFF',success:'#217B44',
-            warning:'#AB6C00',danger:'#BE423F'
-          },
-          borderRadius:{sm:'8px',DEFAULT:'12px',md:'14px',lg:'16px',xl:'20px','2xl':'24px',full:'9999px'},
-          fontFamily:{display:['Bricolage Grotesque','sans-serif'],headline:['Bricolage Grotesque','sans-serif'],title:['Bricolage Grotesque','sans-serif'],body:['Plus Jakarta Sans','sans-serif'],label:['Plus Jakarta Sans','sans-serif']}
-        }
-      }
-    };
-  </script>
-  <link rel="stylesheet" href="./styles.css?v=20261210-join2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090b"><meta name="description" content="OpenVoiceLabs — voice AI tools for creators and teams.">
+<title>OpenVoiceLabs — Voice AI, built for creation</title><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div id="app" aria-live="polite">
-    <div class="boot-screen">
-      <div class="brand-mark"><span class="material-symbols-outlined">graphic_eq</span></div>
-      <p>Preparing your studio…</p>
-    </div>
-  </div>
-  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
-  <script src="./site/public.js?v=20261210-join2" defer></script>
-  <script src="./app.js?v=20261210-join2" defer></script>
-</body>
-</html>
+<header class="nav"><a class="brand" href="/">openvoice<span>labs</span></a><nav><a href="#/products">Products</a><a href="#/solutions">Solutions</a><a href="#/developers">Developers</a><a href="#/pricing">Pricing</a></nav><div class="nav-actions"><a href="#/sign-in">Log in</a><a class="pill" href="#/sign-up">Get started</a></div></header>
+<main id="app"><div class="loading">Loading OpenVoiceLabs…</div></main>
+<footer><a class="brand" href="/">openvoice<span>labs</span></a><p>Build, create and communicate with voice AI.</p><div class="footlinks"><a href="#/products">Products</a><a href="#/docs">Docs</a><a href="#/safety">Safety</a><a href="#/contact">Contact</a></div><small>© 2026 OpenVoiceLabs</small></footer>
+<script src="/app.js"></script>
+</body></html>
