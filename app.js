@@ -675,10 +675,17 @@
     const a=readAgentDrafts()[index];if(!a)return;
     $("#agentName").value=a.name;$("#agentVoice").value=a.voice;$("#agentLanguage").value=a.language;$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentPreview();toast("Agent draft loaded.");
   }
-  function sendAgentTestMessage(){
+  async function sendAgentTestMessage(){
     const input=$("#agentTestInput"),log=$("#agentTestLog"),message=input?.value.trim();if(!message||!log)return;
     const user=document.createElement("div");user.className="agent-test-message agent-test-user";user.textContent=message;log.appendChild(user);input.value="";
-    const reply=document.createElement("div");reply.className="agent-test-message agent-test-bot";reply.textContent="I heard: “"+message.slice(0,120)+"”. This is a local preview, not an AI-generated answer. Connect a realtime model to let "+($("#agentName")?.value.trim()||"your agent")+" understand and respond to requests.";log.appendChild(reply);log.scrollTop=log.scrollHeight;
+    const reply=document.createElement("div");reply.className="agent-test-message agent-test-bot";reply.textContent="Thinking…";log.appendChild(reply);log.scrollTop=log.scrollHeight;
+    const agent={name:$("#agentName")?.value.trim()||"My voice assistant",greeting:$("#agentGreeting")?.value.trim()||"Hello!",instructions:$("#agentInstructions")?.value.trim()||""};
+    try{
+      activeAgentSession=null;await ensureAgentSession(agent);
+      const data=await openVoiceApi("/api/v1/agents/chat",{message,agent,sessionId:activeAgentSession});
+      reply.textContent=data.reply;
+    }catch(error){reply.textContent=error.message||"The backend could not answer. Please try again.";}
+    log.scrollTop=log.scrollHeight;
   }
   function speakAgentText(text){
     if(!("speechSynthesis" in window)){toast("Speech playback is not supported in this browser.");return}
@@ -1151,11 +1158,40 @@ print(response.status_code)`
     document.querySelectorAll("[data-api-kind]").forEach(button=>{const active=button.dataset.apiKind===kind;button.classList.toggle("active",active);button.setAttribute("aria-pressed",active?"true":"false")});
     document.querySelectorAll("[data-api-language]").forEach(button=>{const active=button.dataset.apiLanguage===language;button.classList.toggle("active",active);button.setAttribute("aria-pressed",active?"true":"false")});
   }
-  function sendAgentChat(event){
+  const OPENVOICE_API_BASE = (window.OPENVOICELABS_API_URL || "").replace(/\\/$/, "");
+  let activeAgentSession = null;
+  async function openVoiceApi(path, body){
+    const user=firebaseAuth?.currentUser;
+    if(!user)throw new Error("Please sign in before using your voice agent.");
+    if(!OPENVOICE_API_BASE)throw new Error("Backend URL is not configured yet. Add your Render service URL to OPENVOICELABS_API_URL.");
+    const token=await user.getIdToken();
+    const response=await fetch(OPENVOICE_API_BASE+path,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify(body||{})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.message||"The OpenVoice backend request failed.");
+    return data;
+  }
+  async function ensureAgentSession(agent){
+    if(activeAgentSession)return activeAgentSession;
+    const data=await openVoiceApi("/api/v1/agents/session",agent);
+    activeAgentSession=data.sessionId;
+    return activeAgentSession;
+  }
+  async function sendAgentChat(event){
     event?.preventDefault();const input=$("#agentsChatInput"),messages=$("#agentsChatMessages"),value=input?.value.trim();if(!value||!messages)return;
     const user=document.createElement("div");user.className="agents-chat-bubble user";user.textContent=value;messages.appendChild(user);input.value="";
-    agentOrbState=2;window.setTimeout(()=>{if(!agentDemoActive)agentOrbState=0},650);
-    const reply=document.createElement("div");reply.className="agents-chat-bubble assistant";reply.textContent="Thanks for sharing that. This is a sample conversation. A live agent connection will be available when the OpenVoice backend is connected.";messages.appendChild(reply);messages.scrollTop=messages.scrollHeight;
+    const pending=document.createElement("div");pending.className="agents-chat-bubble assistant";pending.textContent="Thinking…";messages.appendChild(pending);messages.scrollTop=messages.scrollHeight;
+    agentOrbState=2;
+    try{
+      const agent={name:$("#agentsPersonaName")?.textContent||"OpenVoice agent",instructions:"You are a helpful, friendly, concise OpenVoiceLabs conversational assistant. Respond naturally and clearly."};
+      await ensureAgentSession(agent);
+      const data=await openVoiceApi("/api/v1/agents/chat",{message:value,agent,sessionId:activeAgentSession});
+      pending.textContent=data.reply;
+    }catch(error){pending.textContent=error.message||"The agent could not respond. Please try again.";}
+    finally{messages.scrollTop=messages.scrollHeight;window.setTimeout(()=>{if(!agentDemoActive)agentOrbState=0},650);}
   }
   function toggleAgentPersona(){
     const menu=$("#agentsPersonaMenu"),button=$(".agents-persona");if(!menu||!button)return;
