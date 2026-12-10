@@ -1206,8 +1206,8 @@
       exaggeration:Number($("#speechExpression")?.value||0.5),
       pace:Number($("#speechPace")?.value||0.5),
       temperature:Number($("#speechTemperature")?.value||0.8),
-      referenceAudioBase64:state.ttsReferenceAudioBase64||"",
-      voiceConsent:$("#ttsVoiceConsent")?.checked===true,
+      referenceAudioBase64:selectedSpeechProvider()==="svara"?"":(state.ttsReferenceAudioBase64||""),
+      voiceConsent:selectedSpeechProvider()!=="svara"&&$("#ttsVoiceConsent")?.checked===true,
       gender:$("#ttsGender")?.value||state.ttsGender||"Female",
       emotion:$("#ttsEmotion")?.value||state.ttsEmotion||"neutral",
       referenceText:($("#ttsReferenceText")?.value||state.ttsReferenceText||"").trim()
@@ -1222,7 +1222,7 @@
     const options=settings||currentTtsSettings();
     state.ttsGenerating=true;
     if(button){button.disabled=true;button.textContent="Generating speech…";}
-    if(status)status.textContent="Connecting to "+(options.provider==="indicf5"?"AI4Bharat IndicF5":options.provider==="svara"?"Svara TTS":"Chatterbox Multilingual")+" · (ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
+    if(status)status.textContent="Connecting to "+(options.provider==="indicf5"?"AI4Bharat IndicF5":options.provider==="svara"?"Svara TTS":"Chatterbox Multilingual")+" · "+(ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
     try{
       const blob=await openVoiceAudio(text,options);
       const nextUrl=URL.createObjectURL(blob);
