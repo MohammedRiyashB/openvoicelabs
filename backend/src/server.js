@@ -170,6 +170,92 @@ app.get("/api/health", (_req, res) => res.json({
   }
 }));
 
+app.post("/api/v1/tts/demo", rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 8,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "demo_rate_limit", message: "The public voice preview limit has been reached. Please try again later." }
+}), async (req, res) => {
+  // Public homepage previews only accept fixed samples and preset IDs.
+  // They do not accept caller-supplied text, references, models or API keys.
+  const sampleType = typeof req.body?.sample === "string" ? req.body.sample : "";
+  const profile = typeof req.body?.profile === "string" ? req.body.profile : "maya";
+  const language = typeof req.body?.language === "string" ? req.body.language.toLowerCase() : "en";
+  const creativeProfiles = {
+    maya: { exaggeration: 0.5, temperature: 0.8, pace: 0.5, seed: 21 },
+    james: { exaggeration: 0.34, temperature: 0.72, pace: 0.42, seed: 36 },
+    ananya: { exaggeration: 0.64, temperature: 0.9, pace: 0.57, seed: 51 },
+    leo: { exaggeration: 0.82, temperature: 1.0, pace: 0.63, seed: 72 }
+  };
+  const localizationSamples = {
+    en: { text: "Your story deserves to be heard everywhere.", provider: "chatterbox" },
+    ta: { text: "உங்கள் கதை எல்லா இடங்களிலும் கேட்கப்பட வேண்டும்.", provider: "svara" },
+    es: { text: "Tu historia merece ser escuchada en todas partes.", provider: "chatterbox" }
+  };
+  let text = "";
+  let provider = "";
+  let settings = { exaggeration: 0.5, temperature: 0.8, pace: 0.5, seed: 0 };
+  let outputLanguage = language;
+
+  if (sampleType === "creative") {
+    if (!Object.hasOwn(creativeProfiles, profile)) return res.status(400).json({
+      error: "invalid_demo_profile", message: "Choose a published homepage voice preset."
+    });
+    text = "The best stories don't just reach people. They make people feel something.";
+    provider = "chatterbox";
+    outputLanguage = "en";
+    settings = creativeProfiles[profile];
+  } else if (sampleType === "localization") {
+    const selected = localizationSamples[language];
+    if (!selected) return res.status(400).json({
+      error: "unsupported_demo_language", message: "Choose English, Tamil or Spanish for this homepage preview."
+    });
+    text = selected.text;
+    provider = selected.provider;
+  } else {
+    return res.status(400).json({
+      error: "invalid_demo_sample", message: "Choose a supported homepage preview."
+    });
+  }
+
+  try {
+    const space = provider === "svara" ? SVARA_SPACE : CHATTERBOX_SPACE;
+    const endpointName = provider === "svara" ? "generate_speech" : "generate_tts_audio";
+    const client = await getSpaceClient(space);
+    const endpoint = await getSpaceEndpoint(space, endpointName);
+    let prediction;
+    if (provider === "svara") {
+      prediction = await client.predict(endpoint, [
+        SVARA_LANGUAGES[outputLanguage], "Female", text, 0.8, 0.5, 1.1, 2048
+      ]);
+    } else {
+      prediction = await client.predict(endpoint, [
+        text, outputLanguage, null, settings.exaggeration, settings.temperature, settings.seed, settings.pace
+      ]);
+    }
+    const audioBuffer = await downloadGradioAudio(space, prediction);
+    res.set({
+      "Content-Type": "audio/wav",
+      "Content-Length": String(audioBuffer.length),
+      "Content-Disposition": 'inline; filename="openvoicelabs-home-preview.wav"',
+      "Cache-Control": "no-store",
+      "X-TTS-Provider": provider,
+      "X-TTS-Language": outputLanguage
+    });
+    return res.status(200).send(audioBuffer);
+  } catch (error) {
+    console.error("Homepage hosted voice preview failed:", provider, error?.message || error);
+    const timedOut = error?.name === "TimeoutError" || /timeout/i.test(error?.message || "");
+    return res.status(timedOut ? 504 : 502).json({
+      error: timedOut ? "demo_timeout" : "demo_provider_error",
+      message: timedOut
+        ? "The hosted voice preview timed out. Please try again."
+        : "The hosted speech provider is temporarily unavailable. Please try again shortly."
+    });
+  }
+});
+
 app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
   res.json({
     defaultProvider: "auto",
