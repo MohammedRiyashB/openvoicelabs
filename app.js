@@ -24,6 +24,8 @@
   let authUser = null;
   let authReady = !firebaseAuth;
   let authRedirectError = "";
+  let authPersistenceReady = Promise.resolve();
+  let authNavigationStarted = false;
 
   const voices = [
     {name:"Maya Chen",role:"Warm storyteller",desc:"Calm, expressive and conversational",tags:["Female","American","Warm"],initial:"M",tone:"tone-a"},
@@ -117,7 +119,9 @@
       "auth/popup-blocked":"The Google sign-in window was blocked. Allow pop-ups and try again.",
       "auth/unauthorized-domain":"This website domain is not authorized in Firebase Authentication.",
       "auth/operation-not-allowed":"Enable this sign-in method in Firebase Authentication settings.",
-      "auth/network-request-failed":"Network error. Check your internet connection and try again."
+      "auth/network-request-failed":"Network error. Check your internet connection and try again.",
+      "auth/web-storage-unsupported":"Your browser is blocking site storage. Enable cookies and site storage, then try again.",
+      "auth/unsupported-persistence-type":"This browser cannot keep a sign-in session. Try enabling cookies and site storage."
     };
     return map[code]||error?.message||"Authentication failed. Please try again.";
   }
@@ -178,6 +182,7 @@
       const updates=$("#authUpdates")?.checked||false;
       authBusy(true);
       try{
+        await authPersistenceReady;
         let credential;
         if(signup){
           credential=await firebaseAuth.createUserWithEmailAndPassword(emailValue,passwordValue);
@@ -200,25 +205,27 @@
     if(authRedirectError){authMessage(authRedirectError);authRedirectError="";}
   }
   function completeAuthNavigation(user){
-    authUser=user||firebaseAuth?.currentUser||null;
+    const signedInUser=user||firebaseAuth?.currentUser||null;
+    if(!signedInUser||authNavigationStarted)return;
+    authNavigationStarted=true;
+    authUser=signedInUser;
     authReady=true;
     try{sessionStorage.removeItem("ovl-pending-auth-route");}catch(_){}
     updateAuthChrome();
-    // Force a clean route transition after Firebase confirms the session.
-    // This avoids leaving the browser on the sign-in screen if SPA state is stale.
+    // Reload only after Firebase has confirmed the persisted session.
     window.location.replace(routePaths.apphome || "/home/apps/");
   }
   async function startGoogleAuth(){
     if(!firebaseAuth){authMessage("Firebase Authentication could not initialize. Check the Firebase Hosting setup for this site.");return;}
     authMessage("Opening Google sign-in…","info");
     const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
-    try{await firebaseAuth.signInWithRedirect(provider);}
+    try{await authPersistenceReady;await firebaseAuth.signInWithRedirect(provider);}
     catch(error){authMessage(authErrorText(error));}
   }
   async function startAppleAuth() {
     if (!firebaseAuth) { authMessage("Firebase Authentication is unavailable."); return; }
     const provider = new firebase.auth.OAuthProvider("apple.com");
-    try { await firebaseAuth.signInWithRedirect(provider); }
+    try { await authPersistenceReady; await firebaseAuth.signInWithRedirect(provider); }
     catch (error) { authMessage(authErrorText(error)); }
   }
   async function sendAuthPasswordReset(){
@@ -238,8 +245,11 @@
   }
   function initFirebaseAuth() {
     if (!firebaseAuth) { authReady = true; return; }
-    firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
-    firebaseAuth.getRedirectResult().catch(error => {
+    authPersistenceReady = firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => {
+      console.warn("Firebase LOCAL persistence is unavailable; trying SESSION persistence.", error);
+      return firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+    });
+    authPersistenceReady.then(() => firebaseAuth.getRedirectResult()).catch(error => {
       authRedirectError = authErrorText(error);
       if (state.page === "signin" || state.page === "signup") authMessage(authRedirectError);
     });
