@@ -216,9 +216,40 @@
       </div>`;
   }
 
+
+  function mediaStudioPage() {
+    return `
+      ${pageHeading("HIGGSFIELD CREATIVE WORKSPACE","Image & video studio","Create campaign visuals, product imagery and cinematic video concepts alongside your voice workflow.",'<button class="secondary-btn" data-action="media-connect">Connect generation</button>')}
+      <section class="media-studio-shell">
+        <div class="media-studio-heading"><div><span class="media-kicker">OPENVOICE VISUAL LAB</span><h2>From a thought to a <em>visual story.</em></h2><p>Shape the brief, choose a format and prepare a generation. Your creative controls are ready; live generation activates after secure server setup.</p></div><div class="media-provider-pill"><i></i><span><b>HIGGSFIELD</b><small>Provider connection pending</small></span></div></div>
+        <div class="media-workspace-grid">
+          <section class="media-controls-card">
+            <div class="media-mode-switch" role="tablist" aria-label="Media type"><button class="active" data-media-mode="image" role="tab" aria-selected="true">▧ &nbsp; Image</button><button data-media-mode="video" role="tab" aria-selected="false">▶ &nbsp; Video</button></div>
+            <label class="media-field-label" for="mediaPrompt">Describe your idea <span>Be specific</span></label>
+            <textarea id="mediaPrompt" class="media-prompt" maxlength="1800" placeholder="A premium product campaign with soft studio lighting, elegant composition and a cinematic atmosphere…"></textarea>
+            <div class="media-preset-row"><button type="button" data-media-preset="product">Product campaign</button><button type="button" data-media-preset="editorial">Editorial</button><button type="button" data-media-preset="cinematic">Cinematic</button></div>
+            <div class="media-field-label">Canvas ratio</div>
+            <div class="media-ratio-grid"><button class="active" data-media-ratio="16:9">16:9 <small>Landscape</small></button><button data-media-ratio="1:1">1:1 <small>Square</small></button><button data-media-ratio="9:16">9:16 <small>Portrait</small></button><button data-media-ratio="4:5">4:5 <small>Social</small></button></div>
+            <div class="media-options-row"><label>Visual direction<select id="mediaStyle" class="select"><option>Premium minimal</option><option>Cinematic commercial</option><option>Editorial photography</option><option>Dreamlike 3D</option><option>Product advertising</option></select></label><label id="mediaDurationWrap" hidden>Clip length<select id="mediaDuration" class="select"><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option></select></label></div>
+            <label class="media-upload-zone" for="mediaReference"><span>＋</span><b>Add a reference image or video</b><small>Optional · choose a file from your device</small><input id="mediaReference" type="file" accept="image/*,video/*"></label>
+            <div class="media-generate-row"><div><b>Ready to create?</b><small>No credits are used in preview mode.</small></div><button class="primary-btn" data-action="media-generate">Prepare generation <span>✦</span></button></div>
+            <p class="media-security-note"><span>♢</span> Higgsfield API key stays server-side. Generation is disabled until a secure backend is connected.</p>
+          </section>
+          <section class="media-preview-card">
+            <div class="media-preview-top"><div><span class="media-kicker">CREATIVE CANVAS</span><b id="mediaCanvasTitle">Image concept</b></div><span class="media-preview-badge">VISUAL PREVIEW</span></div>
+            <div class="media-preview-art" id="mediaPreviewArt"><div class="media-art-orbit orbit-one"></div><div class="media-art-orbit orbit-two"></div><div class="media-art-core"></div><div class="media-art-caption"><small>OPENVOICE / VISUAL LAB</small><strong>Make an idea<br><em>impossible to ignore.</em></strong></div></div>
+            <div class="media-preview-meta"><div><small>OUTPUT</small><b id="mediaOutputType">Image · 16:9</b></div><div><small>STYLE</small><b id="mediaOutputStyle">Premium minimal</b></div><div><small>STATUS</small><b><i></i> Preview only</b></div></div>
+            <div class="media-gallery-head"><b>Creative directions</b><span>Explore a starting point</span></div>
+            <div class="media-direction-grid"><button class="media-direction direction-amber" data-media-preset="editorial"><span>01 / EDITORIAL</span><b>Warm, tactile<br>storytelling</b></button><button class="media-direction direction-blue" data-media-preset="cinematic"><span>02 / CINEMATIC</span><b>Light in<br>motion</b></button><button class="media-direction direction-mint" data-media-preset="product"><span>03 / PRODUCT</span><b>Objects with<br>presence</b></button></div>
+          </section>
+        </div>
+      </section>
+      <section class="media-capabilities"><div><span class="media-kicker">ONE CREATIVE WORKSPACE</span><h2>More than a prompt box.</h2></div><div class="media-capability-grid"><article><span>01</span><b>Campaign imagery</b><p>Build polished product shots, brand visuals and social-ready creative directions.</p></article><article><span>02</span><b>Cinematic video</b><p>Prepare text-to-video and image-to-video concepts with clear creative controls.</p></article><article><span>03</span><b>Voice meets visuals</b><p>Bring your visual concepts into the same workspace as voiceovers and localization.</p></article></div></section>`;
+  }
+
   function render() {
     document.body.classList.toggle("marketing-home",state.page==="home");
-    const pages={home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:()=>workspacePage("agents"),projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:()=>workspacePage("media"),align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
+    const pages={home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:()=>workspacePage("agents"),projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
     $("#pageContent").innerHTML=(pages[state.page]||homePage)();
     if(state.page==="home"){initAgentOrbShader();updatePricing("yearly");updateHeroProductPreview("agents")}else{destroyAgentOrbShader();stopCreativeWave()}
     $("#pageCrumb").textContent=pageNames[state.page]||"Home";
@@ -676,6 +707,8 @@ print(response.status_code)`
   function handleAction(action,el){
     switch(action){
       case "create":openModal("create");break;
+      case "media-connect":toast("Add the Higgsfield API key to a secure server secret and deploy the generation backend. Never paste it into this page.");break;
+      case "media-generate":{const prompt=$("#mediaPrompt")?.value.trim();if(!prompt){toast("Describe the image or video you want to create first.");break}toast("Creative brief saved in this preview. Live Higgsfield generation is not enabled until the secure backend is connected.");break;}
       case "orb-start":startOrbCapture();break;
       case "orb-stop":stopOrbCapture();break;
       case "orb-demo":runOrbDemo();break;
@@ -717,6 +750,32 @@ print(response.status_code)`
   document.addEventListener("click",e=>{
     const page=e.target.closest("[data-page]");
     if(page){e.preventDefault();closeModal();navigate(page.dataset.page);return}
+    const mediaMode=e.target.closest("[data-media-mode]");
+    if(mediaMode){
+      document.querySelectorAll("[data-media-mode]").forEach(x=>{const active=x===mediaMode;x.classList.toggle("active",active);x.setAttribute("aria-selected",active?"true":"false")});
+      const video=mediaMode.dataset.mediaMode==="video";
+      const title=$("#mediaCanvasTitle"),type=$("#mediaOutputType"),duration=$("#mediaDurationWrap"),prompt=$("#mediaPrompt"),button=document.querySelector('[data-action="media-generate"]');
+      if(title)title.textContent=video?"Video concept":"Image concept";
+      if(type)type.textContent=(video?"Video":"Image")+" · "+(document.querySelector("[data-media-ratio].active")?.dataset.mediaRatio||"16:9");
+      if(duration)duration.hidden=!video;
+      if(prompt)prompt.placeholder=video?"A slow cinematic camera move around a sculptural product, soft reflections and atmospheric light…":"A premium product campaign with soft studio lighting, elegant composition and a cinematic atmosphere…";
+      if(button)button.innerHTML=video?"Prepare video <span>✦</span>":"Prepare image <span>✦</span>";
+      $("#mediaPreviewArt")?.classList.toggle("is-video",video);
+      return;
+    }
+    const mediaRatio=e.target.closest("[data-media-ratio]");
+    if(mediaRatio){document.querySelectorAll("[data-media-ratio]").forEach(x=>x.classList.toggle("active",x===mediaRatio));const type=document.querySelector("[data-media-mode].active")?.dataset.mediaMode||"image";if($("#mediaOutputType"))$("#mediaOutputType").textContent=(type==="video"?"Video":"Image")+" · "+mediaRatio.dataset.mediaRatio;return;}
+    const mediaPreset=e.target.closest("[data-media-preset]");
+    if(mediaPreset){
+      const presets={
+        product:"A premium product campaign photographed in a refined studio, sculptural composition, tactile materials, soft directional lighting, confident negative space and a polished commercial finish.",
+        editorial:"An editorial creative direction with warm natural light, tactile surfaces, thoughtful composition, subtle imperfections and a premium magazine-art direction.",
+        cinematic:"A cinematic scene with expressive camera movement, atmospheric depth, dramatic yet natural lighting, rich tonal contrast and a beautifully composed focal subject."
+      };
+      if($("#mediaPrompt"))$("#mediaPrompt").value=presets[mediaPreset.dataset.mediaPreset]||"";
+      document.querySelectorAll("[data-media-preset]").forEach(x=>x.classList.toggle("selected",x===mediaPreset));
+      return;
+    }
     const homeTab=e.target.closest("[data-home-tab]");
     if(homeTab){
       const key=homeTab.dataset.homeTab;
