@@ -1351,8 +1351,8 @@
       exaggeration:Number($("#speechExpression")?.value||0.5),
       pace:Number($("#speechPace")?.value||0.5),
       temperature:Number($("#speechTemperature")?.value||0.8),
-      referenceAudioBase64:selectedSpeechProvider()==="svara"?"":(state.ttsReferenceAudioBase64||""),
-      voiceConsent:selectedSpeechProvider()!=="svara"&&$("#ttsVoiceConsent")?.checked===true,
+      referenceAudioBase64:["svara","openrouter"].includes(selectedSpeechProvider())?"":(state.ttsReferenceAudioBase64||""),
+      voiceConsent:!["svara","openrouter"].includes(selectedSpeechProvider())&&$("#ttsVoiceConsent")?.checked===true,
       gender:$("#ttsGender")?.value||state.ttsGender||"Female",
       emotion:$("#ttsEmotion")?.value||state.ttsEmotion||"neutral",
       referenceText:($("#ttsReferenceText")?.value||state.ttsReferenceText||"").trim()
