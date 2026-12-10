@@ -47,44 +47,9 @@
     return list.map(p=>`<div class="project-row"><div class="project-thumb ${p.color}">${p.glyph}</div><div><strong>${p.name}</strong><small>${p.type}</small></div><span class="project-date">${p.date}</span><span class="status-chip ${p.status==="Ready"?"done":""}"><i></i>${p.status}</span><span class="more">···</span></div>`).join("");
   }
   function homePage() {
-    return `
-      <div class="welcome-line"><div class="eyebrow">YOUR CREATIVE VOICE WORKSPACE</div></div>
-      <section class="hero-card">
-        <div class="hero-content">
-          <div class="hero-pill"><i></i> THE SOUND OF WHAT'S NEXT</div>
-          <h2>Give every idea<br> a voice of its own.</h2>
-          <p>Create lifelike speech, transform audio and bring your content to the world in any language — all from one calm workspace.</p>
-          <button class="primary-btn" data-action="create">Create your first project <span class="btn-arrow">↗</span></button>
-        </div>
-        <div class="hero-art" aria-hidden="true"><div class="wave-ring"></div><div class="wave-ring two"></div><div class="orb"></div><div class="floating-label one">✦ Studio quality</div><div class="floating-label two">◖  Voice, reimagined</div></div>
-      </section>
-      <div class="section-head"><div><h3>Start creating</h3><p>Pick a tool and turn your next idea into something people can hear.</p></div><button class="text-link" data-action="explore-tools">Explore tools ↗</button></div>
-      <section class="quick-grid">
-        <button class="quick-card" data-page="text"><span class="quick-arrow">↗</span><span class="quick-icon ic-purple">◉</span><strong>Text to speech</strong><small>Turn words into expressive, natural-sounding audio.</small></button>
-        <button class="quick-card" data-page="dubbing"><span class="quick-arrow">↗</span><span class="quick-icon ic-peach">◫</span><strong>AI dubbing</strong><small>Make your video speak to a world of audiences.</small></button>
-        <button class="quick-card" data-page="changer"><span class="quick-arrow">↗</span><span class="quick-icon ic-mint">⌁</span><strong>Voice changer</strong><small>Transform a recording while keeping its delivery.</small></button>
-        <button class="quick-card" data-page="transcribe"><span class="quick-arrow">↗</span><span class="quick-icon ic-blue">≋</span><strong>Speech to text</strong><small>Turn spoken moments into searchable words.</small></button>
-      </section>
-      <div class="section-head suite-heading"><div><h3>Explore the creative suite</h3><p>Every tool for voice, audio and conversational experiences.</p></div><span class="suite-count">25 WORKSPACES</span></div>
-      <section class="suite-directory">
-        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-purple">◉</span><div><strong>Voice & speech</strong><small>Create, transform and understand speech.</small></div></div><div class="suite-links"><button data-page="text">Text to speech <span>↗</span></button><button data-page="dialogue">Text to dialogue <span>↗</span></button><button data-page="transcribe">Speech to text <span>↗</span></button><button data-page="align">Forced alignment <span>↗</span></button><button data-page="audionative">Audio Native <span>↗</span></button></div></div>
-        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-peach">✧</span><div><strong>Voice lab</strong><small>Discover and shape vocal identities.</small></div></div><div class="suite-links"><button data-page="voices">Voice library <span>↗</span></button><button data-page="voicedesign">Voice design <span>↗</span></button><button data-page="clone">Voice cloning <span>↗</span></button><button data-page="remix">Voice remix <span>↗</span></button><button data-page="pronunciation">Pronunciation <span>↗</span></button></div></div>
-        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-mint">◫</span><div><strong>Audio & production</strong><small>Localize, edit and create sound.</small></div></div><div class="suite-links"><button data-page="studio">Studio <span>↗</span></button><button data-page="dubbing">Dubbing <span>↗</span></button><button data-page="changer">Voice changer <span>↗</span></button><button data-page="isolator">Voice isolator <span>↗</span></button><button data-page="soundfx">Sound effects <span>↗</span></button><button data-page="music">Music <span>↗</span></button><button data-page="media">Image & video <span>↗</span></button></div></div>
-        <div class="suite-category"><div class="suite-category-head"><span class="quick-icon ic-blue">◎</span><div><strong>Agents & platform</strong><small>Build, connect and manage experiences.</small></div></div><div class="suite-links"><button data-page="agents">Agents <span>↗</span></button><button data-page="realtime">Realtime playground <span>↗</span></button><button data-page="projects">Projects <span>↗</span></button><button data-page="api">API keys & integrations <span>↗</span></button><button data-page="usage">Usage & billing <span>↗</span></button><button data-page="settings">Settings <span>↗</span></button></div></div>
-      </section>
-      <div class="bottom-grid">
-        <section class="panel">
-          <div class="panel-head"><div><h3>Recent projects</h3><small>Your latest creative work, all in one place.</small></div><button class="text-link" data-page="projects">View all ↗</button></div>
-          <div class="project-list">${projectRows(projects.slice(0,3))}</div>
-        </section>
-        <section class="activity-card">
-          <div class="panel-head"><div><h3>Your workspace</h3><small>A little progress goes a long way.</small></div><span>✦</span></div>
-          <p>Your voice workspace is ready for its next big idea. Start a project to see your activity here.</p>
-          <div class="activity-chart">${[32,50,40,74,56,88,66,96,55,72,44,84].map((v)=>`<span style="--h:${v}%"></span>`).join("")}</div>
-          <div class="activity-foot"><span>CREATION ACTIVITY</span><span>Last 12 sessions</span></div>
-        </section>
-      </div>`;
+    return "\n<div class=\"marketing-shell\">\n  <div class=\"marketing-top\">\n    <div class=\"promo-strip\"><span class=\"promo-tag\">OPEN BETA</span><span>Meet the new OpenVoice experience — one workspace for voice, agents and audio.</span><a href=\"#platform\">Explore the platform <b>↗</b></a></div>\n    <header class=\"marketing-header\">\n      <a class=\"marketing-brand\" href=\"#\" data-page=\"home\"><span class=\"brand-mark\"><span></span><span></span><span></span></span><span>openvoice<span>labs</span></span></a>\n      <nav class=\"marketing-nav\"><a href=\"#platform\">Platform</a><a href=\"#features\">Explore</a><a href=\"#developers\">Developers</a><a href=\"#pricing\">Pricing</a></nav>\n      <div class=\"marketing-actions\"><button class=\"marketing-login\" data-action=\"profile\">Sign in</button><button class=\"marketing-cta\" data-action=\"create\">Start creating <span>↗</span></button></div>\n    </header>\n  </div>\n  <section class=\"marketing-hero\">\n    <div class=\"hero-glow hero-glow-a\"></div><div class=\"hero-glow hero-glow-b\"></div>\n    <div class=\"marketing-hero-copy\">\n      <div class=\"marketing-eyebrow\"><i></i> VOICE AI, BUILT AROUND YOU</div>\n      <h1>Give your ideas<br><em>a voice.</em></h1>\n      <p>Make speech, shape sound and build natural conversations with one creative voice platform.</p>\n      <div class=\"marketing-hero-actions\"><button class=\"marketing-cta large\" data-action=\"create\">Start creating for free <span>↗</span></button><a href=\"#platform\" class=\"hero-text-link\">Explore the platform <span>↓</span></a></div>\n      <div class=\"hero-trust\"><span class=\"trust-check\">✓</span> No setup needed <i></i> Create in your browser <i></i> Built for every voice</div>\n    </div>\n    <div class=\"orb-stage\" aria-label=\"Live audio reactive visualizer\">\n      <div class=\"orb-stage-label\"><span class=\"orb-live-dot\"></span><span id=\"orbStatus\">VOICE REACTOR · READY</span></div>\n      <div class=\"orb-halo halo-one\"></div><div class=\"orb-halo halo-two\"></div>\n      <div class=\"reactive-orb\" id=\"audioOrb\" style=\"--orb-level:.035\">\n        <span class=\"orb-ring orb-ring-one\"></span><span class=\"orb-ring orb-ring-two\"></span>\n        <span class=\"orb-core\"></span><span class=\"orb-shimmer\"></span>\n        <span class=\"orb-waveform\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>\n      </div>\n      <div class=\"orb-caption\">A little sound makes a big difference.</div>\n      <div class=\"orb-actions\"><button class=\"orb-button primary\" id=\"orbStart\" data-action=\"orb-start\"><span>●</span> Enable microphone</button><button class=\"orb-button\" data-action=\"orb-demo\">Try demo pulse</button><button class=\"orb-button stop\" id=\"orbStop\" data-action=\"orb-stop\" hidden>Stop</button></div>\n      <div class=\"orb-footnote\">Audio is analysed in this browser to drive the visual only. Nothing is recorded or uploaded.</div>\n    </div>\n    <div class=\"hero-bottom-line\"><span>ONE PLATFORM</span><span>VOICE · AUDIO · AGENTS · API</span><span>MADE TO MOVE WITH YOU</span></div>\n  </section>\n  <section class=\"platform-section\" id=\"platform\">\n    <div class=\"section-intro\"><div class=\"marketing-eyebrow light\"><i></i> ONE CONNECTED PLATFORM</div><h2>Everything starts<br>with a <em>voice.</em></h2><p>Move from the first creative spark to production-ready voice experiences without changing your workflow.</p></div>\n    <div class=\"product-tabs\" role=\"tablist\" aria-label=\"OpenVoice products\">\n      <button class=\"product-tab active\" data-home-tab=\"creative\" role=\"tab\" aria-selected=\"true\"><span>✳</span> OpenVoice Creative</button>\n      <button class=\"product-tab\" data-home-tab=\"agents\" role=\"tab\" aria-selected=\"false\"><span>◉</span> OpenVoice Agents</button>\n      <button class=\"product-tab\" data-home-tab=\"api\" role=\"tab\" aria-selected=\"false\"><span>⌘</span> OpenVoice API</button>\n    </div>\n    <div class=\"product-panel active\" data-hub-panel=\"creative\">\n      <div class=\"product-copy\"><div class=\"panel-index\">01 / CREATE</div><h3>Turn a blank page<br>into <em>something heard.</em></h3><p>Generate expressive speech, localize content and shape audio with a focused creative workspace.</p><div class=\"product-link-row\"><button class=\"dark-cta\" data-page=\"text\">Explore voice tools <span>↗</span></button><span class=\"product-note\">Text to speech · Dubbing · Studio</span></div></div>\n      <div class=\"creative-demo\">\n        <div class=\"demo-window-top\"><span class=\"demo-window-title\"><i></i> VOICE STUDIO</span><span class=\"demo-window-status\">PREVIEW</span></div>\n        <div class=\"creative-demo-body\"><div class=\"demo-label\">YOUR SCRIPT</div><p class=\"demo-script\">“The best stories don't just reach people. They make people feel something.”</p><div class=\"demo-voice-row\"><span class=\"demo-avatar\">M</span><span><b>Maya Chen</b><small>Warm storyteller · English</small></span><button class=\"demo-play\" data-action=\"creative-preview\" aria-label=\"Play voice preview\">▶</button></div><div class=\"demo-wave\" aria-label=\"Decorative audio waveform\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"demo-audio-meta\"><span>00:00</span><span>00:08</span></div></div>\n      </div>\n    </div>\n    <div class=\"product-panel\" data-hub-panel=\"agents\" hidden>\n      <div class=\"product-copy\"><div class=\"panel-index\">02 / CONVERSE</div><h3>Build conversations<br>that feel <em>natural.</em></h3><p>Prototype voice agents, test dialogue and design helpful experiences for customers and teams.</p><div class=\"product-link-row\"><button class=\"dark-cta\" data-page=\"agents\">Explore voice agents <span>↗</span></button><span class=\"product-note\">Voice agents · Realtime · Audio Native</span></div></div>\n      <div class=\"agent-demo\">\n        <div class=\"demo-window-top\"><span class=\"demo-window-title\"><i></i> AGENT PLAYGROUND</span><span class=\"demo-window-status\">SIMULATED</span></div>\n        <div class=\"agent-chat-log\" id=\"agentChatLog\"><div class=\"agent-message bot\"><span>OV</span><p>Hi there. Welcome to OpenVoice. What would you like to create today?</p></div><div class=\"agent-message user\"><p>I'd like to make a voiceover for my video.</p></div><div class=\"agent-message bot\"><span>OV</span><p>Absolutely. We can start with your script and find a voice that fits your story.</p></div></div>\n        <div class=\"agent-chat-compose\"><input id=\"agentDemoInput\" type=\"text\" maxlength=\"180\" placeholder=\"Write a message to the demo agent…\"><button data-action=\"agent-demo-send\" aria-label=\"Send message\">↑</button></div><div class=\"agent-demo-foot\">Example conversation · No live agent connected</div>\n      </div>\n    </div>\n    <div class=\"product-panel\" data-hub-panel=\"api\" hidden>\n      <div class=\"product-copy\"><div class=\"panel-index\">03 / BUILD</div><h3>Bring voice into<br>your <em>products.</em></h3><p>Explore a developer-first API surface for speech, music and sound generation. Start with a simple request.</p><div class=\"product-link-row\"><button class=\"dark-cta\" data-page=\"api\">Explore developer tools <span>↗</span></button><span class=\"product-note\">TypeScript · REST · Webhooks</span></div></div>\n      <div class=\"api-demo\" id=\"developers\">\n        <div class=\"demo-window-top\"><span class=\"demo-window-title\"><i></i> API QUICKSTART</span><span class=\"demo-window-status\">CODE PREVIEW</span></div>\n        <div class=\"api-code-tabs\"><button class=\"active\" data-code-tab=\"text\">Text</button><button data-code-tab=\"music\">Music</button><button data-code-tab=\"sound\">Sound effects</button></div>\n        <div class=\"code-card\"><div class=\"code-top\"><span><i></i><i></i><i></i></span><small>TypeScript</small><button data-action=\"api-copy\">Copy</button></div><pre id=\"apiCodeSample\"><code>const response = await fetch(\n  \"https://api.openvoicelabs.com/v1/speech\",\n  {\n    method: \"POST\",\n    headers: {\n      Authorization: \"Bearer YOUR_API_KEY\",\n      \"Content-Type\": \"application/json\"\n    },\n    body: JSON.stringify({\n      text: \"Hello from OpenVoice\",\n      voice: \"maya-chen\"\n    })\n  }\n);</code></pre></div>\n        <div class=\"api-run-row\"><span><i></i> Example request · preview only</span><button data-action=\"api-run\">Run example <b>▶</b></button></div>\n      </div>\n    </div>\n  </section>\n  <section class=\"capability-section\" id=\"features\">\n    <div class=\"capability-heading\"><div><div class=\"marketing-eyebrow light\"><i></i> MADE FOR THE WAY YOU WORK</div><h2>More than a voice.<br><em>A whole creative language.</em></h2></div><p>From a single line of dialogue to a complete audio experience, every tool works together.</p></div>\n    <div class=\"capability-grid\">\n      <article class=\"capability-card capability-large\"><div class=\"capability-kicker\">01 — CREATE</div><div class=\"capability-art voice-art\"><div class=\"mini-orb\"></div><div class=\"mini-wave\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><h3>Voices with character.</h3><p>Build natural speech, design vocal styles and bring every script to life.</p><button data-page=\"text\">Explore voice creation ↗</button></article>\n      <article class=\"capability-card\"><div class=\"capability-kicker\">02 — LOCALIZE</div><div class=\"capability-art language-art\"><span>EN</span><b>↔</b><span>தமிழ்</span><span>ES</span><span>हिंदी</span></div><h3>Speak every language.</h3><p>Adapt your message for audiences around the world.</p><button data-page=\"dubbing\">Explore dubbing ↗</button></article>\n      <article class=\"capability-card\"><div class=\"capability-kicker\">03 — BUILD</div><div class=\"capability-art code-art\"><span>const voice =</span><b> await</b><span> openVoice()</span><i>▍</i></div><h3>Made for makers.</h3><p>Connect voice experiences to your apps with a developer-first workflow.</p><button data-page=\"api\">Explore the API ↗</button></article>\n    </div>\n  </section>\n  <section class=\"pricing-section\" id=\"pricing\">\n    <div class=\"pricing-heading\"><div class=\"marketing-eyebrow light\"><i></i> PLANS THAT GROW WITH YOU</div><h2>Make room for<br><em>what's next.</em></h2><p>Start exploring, then choose the space your ideas need.</p><div class=\"pricing-toggle\" role=\"group\" aria-label=\"Billing period\"><button data-pricing=\"monthly\">Monthly</button><button class=\"active\" data-pricing=\"yearly\">Yearly <span>2 months free</span></button></div><small class=\"pricing-disclaimer\">Illustrative preview pricing · billing is not connected yet</small></div>\n    <div class=\"pricing-grid\">\n      <article class=\"price-card\"><div class=\"price-top\"><span>STARTER</span><small>For trying out voice</small></div><div class=\"price-amount\"><strong data-plan-price data-monthly=\"$0\" data-yearly=\"$0\">$0</strong><span>/ month</span></div><p class=\"price-description\">A place to explore and experiment.</p><button class=\"price-button secondary\" data-action=\"upgrade\">Start free</button><div class=\"price-divider\"></div><b>Included</b><ul><li>Essential voice tools</li><li>Starter usage allowance</li><li>Personal projects</li><li>Community resources</li></ul></article>\n      <article class=\"price-card featured\"><div class=\"popular-label\">MOST POPULAR</div><div class=\"price-top\"><span>CREATOR</span><small>For people who make things</small></div><div class=\"price-amount\"><strong data-plan-price data-monthly=\"$19\" data-yearly=\"$16\">$16</strong><span>/ month</span></div><p class=\"price-description\">More room for regular creative work.</p><button class=\"price-button primary\" data-action=\"upgrade\">Choose Creator</button><div class=\"price-divider\"></div><b>Everything in Starter, plus</b><ul><li>Expanded generation allowance</li><li>More voice choices</li><li>Multilingual workflows</li><li>Commercial-use options</li></ul></article>\n      <article class=\"price-card\"><div class=\"price-top\"><span>PRO</span><small>For teams and builders</small></div><div class=\"price-amount\"><strong data-plan-price data-monthly=\"$99\" data-yearly=\"$82\">$82</strong><span>/ month</span></div><p class=\"price-description\">A bigger toolkit for production work.</p><button class=\"price-button secondary\" data-action=\"upgrade\">Choose Pro</button><div class=\"price-divider\"></div><b>Everything in Creator, plus</b><ul><li>Higher usage allowance</li><li>Developer API access</li><li>Team-ready workflows</li><li>Priority support options</li></ul></article>\n    </div>\n  </section>\n  <section class=\"faq-section\">\n    <div class=\"faq-heading\"><div class=\"marketing-eyebrow light\"><i></i> GOOD QUESTIONS</div><h2>Curious? <em>Good.</em></h2><p>A few quick answers to help you get started.</p></div>\n    <div class=\"faq-list\">\n      <details><summary>What can I create with OpenVoice Labs?<span>+</span></summary><p>Explore text-to-speech, voice design, dubbing, audio tools and conversational agent experiences in one workspace.</p></details>\n      <details><summary>Can I use my own voice recordings?<span>+</span></summary><p>Audio upload interfaces are available in the workspace. Processing and voice cloning require the relevant backend service and appropriate rights or consent.</p></details>\n      <details><summary>Does the live orb send my microphone audio anywhere?<span>+</span></summary><p>No. The orb uses local browser audio analysis to estimate volume and animate the visual. It does not record or upload microphone audio.</p></details>\n      <details><summary>Is the API ready for production?<span>+</span></summary><p>The code samples show the intended integration shape. A production API endpoint, authentication service and secure backend still need to be connected.</p></details>\n    </div>\n  </section>\n  <footer class=\"marketing-footer\"><a class=\"marketing-brand\" href=\"#\" data-page=\"home\"><span class=\"brand-mark\"><span></span><span></span><span></span></span><span>openvoice<span>labs</span></span></a><span>Voice, audio and conversations — all in one place.</span><div><a href=\"#platform\">Platform</a><a href=\"#pricing\">Pricing</a><a href=\"#developers\">Developers</a></div><small>© 2026 OpenVoice Labs · Frontend preview</small></footer>\n</div>";
   }
+
   function textPage() {
     return `
       ${pageHeading("VOICE GENERATION","Text to speech","Create expressive speech with a voice that feels unmistakably human.",button("＋ New project","create","primary-btn"))}
@@ -252,6 +217,7 @@
   }
 
   function render() {
+    document.body.classList.toggle("marketing-home",state.page==="home");
     const pages={home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:()=>workspacePage("agents"),projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:()=>workspacePage("media"),align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
     $("#pageContent").innerHTML=(pages[state.page]||homePage)();
     $("#pageCrumb").textContent=pageNames[state.page]||"Home";
@@ -263,8 +229,138 @@
     if(state.page==="voices") bindVoiceSearch();
     if(state.page==="projects") bindProjectSearch();
   }
+  let orbAudioContext = null;
+  let orbAudioStream = null;
+  let orbAnimationFrame = null;
+
+  function setOrbStatus(message, live=false) {
+    const status=$("#orbStatus"),orb=$("#audioOrb");
+    if(status)status.textContent=message;
+    if(orb)orb.classList.toggle("is-live",live);
+  }
+  function stopOrbCapture(update=true) {
+    if(orbAnimationFrame)cancelAnimationFrame(orbAnimationFrame);
+    orbAnimationFrame=null;
+    if(orbAudioStream){orbAudioStream.getTracks().forEach(track=>track.stop());orbAudioStream=null}
+    if(orbAudioContext){orbAudioContext.close().catch(()=>{});orbAudioContext=null}
+    const orb=$("#audioOrb");
+    if(orb){orb.style.setProperty("--orb-level",".035");orb.classList.remove("is-live","is-demo")}
+    if($("#orbStart"))$("#orbStart").hidden=false;
+    if($("#orbStop"))$("#orbStop").hidden=true;
+    if(update)setOrbStatus("VOICE REACTOR · READY",false);
+  }
+  async function startOrbCapture() {
+    const orb=$("#audioOrb");
+    if(!orb)return;
+    stopOrbCapture(false);
+    if(!navigator.mediaDevices?.getUserMedia){setOrbStatus("MICROPHONE ACCESS NEEDS HTTPS",false);toast("Open this site over HTTPS and allow microphone access.");return}
+    try{
+      orbAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)throw new Error("Audio analyser is not supported in this browser.");
+      orbAudioContext=new AudioContextClass();
+      const source=orbAudioContext.createMediaStreamSource(orbAudioStream);
+      const analyser=orbAudioContext.createAnalyser();
+      analyser.fftSize=256;
+      source.connect(analyser);
+      const samples=new Uint8Array(analyser.fftSize);
+      $("#orbStart").hidden=true;
+      $("#orbStop").hidden=false;
+      setOrbStatus("MICROPHONE LIVE · VOLUME REACTIVE",true);
+      const tick=()=>{
+        if(!orbAudioContext||!orbAudioStream)return;
+        analyser.getByteTimeDomainData(samples);
+        let energy=0;
+        for(let i=0;i<samples.length;i++){const n=(samples[i]-128)/128;energy+=n*n}
+        const rms=Math.sqrt(energy/samples.length);
+        const level=Math.min(1,Math.max(.025,rms*5.5));
+        $("#audioOrb")?.style.setProperty("--orb-level",level.toFixed(3));
+        orbAnimationFrame=requestAnimationFrame(tick);
+      };
+      tick();
+    }catch(error){
+      stopOrbCapture(false);
+      const message=error?.name==="NotAllowedError"?"MICROPHONE PERMISSION BLOCKED":"MICROPHONE UNAVAILABLE";
+      setOrbStatus(message,false);
+      toast(error?.name==="NotAllowedError"?"Allow microphone permission in your browser, then try again.":(error?.message||"Could not start microphone input."));
+    }
+  }
+  function runOrbDemo() {
+    stopOrbCapture(false);
+    const orb=$("#audioOrb");
+    if(!orb)return;
+    orb.classList.add("is-demo");
+    $("#orbStart").hidden=true;
+    $("#orbStop").hidden=false;
+    setOrbStatus("DEMO PULSE · SIMULATED INPUT",true);
+    const tick=(time)=>{
+      if(!$("#audioOrb")?.classList.contains("is-demo"))return;
+      const level=.12+(.22*(.5+.5*Math.sin(time/260)))+(.09*(.5+.5*Math.sin(time/93)));
+      $("#audioOrb")?.style.setProperty("--orb-level",level.toFixed(3));
+      orbAnimationFrame=requestAnimationFrame(tick);
+    };
+    orbAnimationFrame=requestAnimationFrame(tick);
+  }
+  function sendAgentDemo() {
+    const input=$("#agentDemoInput"),log=$("#agentChatLog");
+    const message=input?.value.trim();
+    if(!message||!log)return;
+    const user=document.createElement("div");user.className="agent-message user";
+    const bubble=document.createElement("p");bubble.textContent=message;user.appendChild(bubble);log.appendChild(user);
+    input.value="";
+    const reply=document.createElement("div");reply.className="agent-message bot";
+    const avatar=document.createElement("span");avatar.textContent="OV";
+    const text=document.createElement("p");text.textContent="That sounds like a great place to start. In a connected workspace, I could help you turn that into a voice workflow.";
+    reply.append(avatar,text);log.appendChild(reply);log.scrollTop=log.scrollHeight;
+  }
+  function updatePricing(period) {
+    document.querySelectorAll("[data-pricing]").forEach(button=>button.classList.toggle("active",button.dataset.pricing===period));
+    document.querySelectorAll("[data-plan-price]").forEach(price=>price.textContent=price.dataset[period]);
+  }
+  function selectCodeTab(kind) {
+    const samples={
+      text:[
+        'const response = await fetch(',
+        '  "https://api.openvoicelabs.com/v1/speech",',
+        '  {',
+        '    method: "POST",',
+        '    headers: {',
+        '      Authorization: "Bearer YOUR_API_KEY",',
+        '      "Content-Type": "application/json"',
+        '    },',
+        '    body: JSON.stringify({ text: "Hello from OpenVoice", voice: "maya-chen" })',
+        '  }',
+        ');'
+      ].join("\n"),
+      music:[
+        'const response = await fetch(',
+        '  "https://api.openvoicelabs.com/v1/music",',
+        '  {',
+        '    method: "POST",',
+        '    headers: { Authorization: "Bearer YOUR_API_KEY" },',
+        '    body: JSON.stringify({ prompt: "Warm ambient intro", duration: 15 })',
+        '  }',
+        ');'
+      ].join("\n"),
+      sound:[
+        'const response = await fetch(',
+        '  "https://api.openvoicelabs.com/v1/sound-effects",',
+        '  {',
+        '    method: "POST",',
+        '    headers: { Authorization: "Bearer YOUR_API_KEY" },',
+        '    body: JSON.stringify({ prompt: "Soft cinematic whoosh", duration: 3 })',
+        '  }',
+        ');'
+      ].join("\n")
+    };
+    const sample=$("#apiCodeSample");
+    if(sample)sample.textContent=samples[kind]||samples.text;
+    document.querySelectorAll("[data-code-tab]").forEach(button=>button.classList.toggle("active",button.dataset.codeTab===kind));
+  }
+
   function navigate(page) {
     if(!pageNames[page])return;
+    if(page!=="home")stopOrbCapture();
     state.page=page;
     if(page==="dubbing")state.dubStep=1;
     $("#sidebar").classList.remove("open");
@@ -330,6 +426,13 @@
   function handleAction(action,el){
     switch(action){
       case "create":openModal("create");break;
+      case "orb-start":startOrbCapture();break;
+      case "orb-stop":stopOrbCapture();break;
+      case "orb-demo":runOrbDemo();break;
+      case "agent-demo-send":sendAgentDemo();break;
+      case "api-run":toast("Code preview only. Connect the OpenVoice API to run a live request.");break;
+      case "api-copy":{const code=$("#apiCodeSample")?.textContent||"";if(navigator.clipboard?.writeText)navigator.clipboard.writeText(code).then(()=>toast("Code copied.")).catch(()=>toast("Select and copy the code manually."));else toast("Clipboard access is unavailable in this browser.");break;}
+      case "creative-preview":{const sample="The best stories don't just reach people. They make people feel something.";if("speechSynthesis" in window){window.speechSynthesis.cancel();window.speechSynthesis.speak(new SpeechSynthesisUtterance(sample));toast("Playing a local browser voice preview.");}else toast("Speech preview is not supported in this browser.");break;}
       case "close-modal":closeModal();break;
       case "choose-voice":openModal("voice");break;
       case "preview":browserPreview();break;
@@ -360,6 +463,12 @@
   document.addEventListener("click",e=>{
     const page=e.target.closest("[data-page]");
     if(page){e.preventDefault();closeModal();navigate(page.dataset.page);return}
+    const homeTab=e.target.closest("[data-home-tab]");
+    if(homeTab){document.querySelectorAll("[data-home-tab]").forEach(x=>{x.classList.toggle("active",x===homeTab);x.setAttribute("aria-selected",x===homeTab?"true":"false")});document.querySelectorAll("[data-hub-panel]").forEach(panel=>{panel.hidden=panel.dataset.hubPanel!==homeTab.dataset.homeTab;panel.classList.toggle("active",!panel.hidden)});return}
+    const codeTab=e.target.closest("[data-code-tab]");
+    if(codeTab){selectCodeTab(codeTab.dataset.codeTab);return}
+    const pricing=e.target.closest("[data-pricing]");
+    if(pricing){updatePricing(pricing.dataset.pricing);return}
     const preset=e.target.closest("[data-prompt]");if(preset){const field=$("#workspacePrompt");if(field)field.value=preset.dataset.prompt;return}
     const tab=e.target.closest("[data-tab]");
     if(tab){const parent=tab.closest(".workspace-tabs");parent?.querySelectorAll(".workspace-tab").forEach(x=>x.classList.toggle("active",x===tab));toast(tab.dataset.tab==="create"?"Create workspace selected":tab.dataset.tab==="history"?"History will appear when projects are connected":"Workspace settings selected");return}
@@ -377,6 +486,6 @@
   $("#globalSearch").addEventListener("keydown",e=>{
     if(e.key==="Enter"){const q=e.target.value.toLowerCase();if(q.includes("dub"))navigate("dubbing");else if(q.includes("voice"))navigate("voices");else if(q.includes("project"))navigate("projects");else if(q.includes("speech")||q.includes("text"))navigate("text");else toast("Try searching for voices, dubbing or projects.");}
   });
-  document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#globalSearch").focus()}if(e.key==="Escape")closeModal()});
+  document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="agentDemoInput"){e.preventDefault();sendAgentDemo()}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#globalSearch").focus()}if(e.key==="Escape")closeModal()});
   render();
 })();
