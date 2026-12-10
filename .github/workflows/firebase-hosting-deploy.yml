@@ -84,6 +84,14 @@ jobs:
           for (const id of ["creativeVoiceDescription", "localizePreviewStatus", "creativeDuration"]) {
             if (!app.includes(id)) fail("Hosted homepage audio preview is missing #" + id + ".");
           }
+          if (!app.includes("Microphone active · orb reacts on-device · audio is not uploaded") ||
+              !app.includes('id="agentsChatStatusText"') ||
+              !app.includes("setAgentsChatStatus") ||
+              !app.includes("syncAgentsChatStatus") ||
+              app.includes("microphone preview stays in your browser") ||
+              app.includes("Connected OpenRouter chat · hosted voice replies")) {
+            fail("OpenVoice Agents must clearly separate the local-only mic visualizer from authenticated OpenRouter chat and hosted TTS.");
+          }
           for (const id of ["ttsOpenRouterControls", "ttsOpenRouterCatalogStatus", "ttsProvider"]) {
             if (!app.includes('id="' + id + '"')) fail("OpenRouter TTS UI is missing #" + id + ".");
           }
