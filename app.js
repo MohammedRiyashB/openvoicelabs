@@ -1401,14 +1401,14 @@
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.message||"OpenRouter speech models could not be loaded.");
-      state.ttsOpenRouterModels=Array.isArray(data.models)?data.models:[];
+      state.ttsOpenRouterModels=(Array.isArray(data.models)?data.models:[])
+        .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free");
       state.ttsOpenRouterLoaded=true;
       state.ttsOpenRouterError="";
       syncOpenRouterLanguages(state.ttsOpenRouterModels);
       renderOpenRouterModelOptions();
       const select=$("#ttsProvider");
       if(select&&state.ttsProvider.startsWith("openrouter:"))select.value=state.ttsProvider;
-      state.ttsOpenRouterModels=state.ttsOpenRouterModels.filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free");
       const selectableVoiceCount=state.ttsOpenRouterModels.reduce((total,model)=>total+Number(model.voiceCount||model.voices?.length||0),0);
       if(status)status.textContent=state.ttsOpenRouterModels.length
         ?state.ttsOpenRouterModels.length+" free OpenRouter speech models loaded · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Paid and unpriced models are excluded."
