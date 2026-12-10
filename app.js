@@ -428,37 +428,49 @@
   }
 
   function textPage() {
+    const languageOptions = ttsLanguageCatalog.map(item => '<option value="' + item.code + '" ' + (state.ttsLanguage===item.code?'selected':'') + '>' + escapeHtml(item.name) + ' (' + item.code.toUpperCase() + ')</option>').join("");
+    const selected = ttsLanguageCatalog.find(item=>item.code===state.ttsLanguage)||ttsLanguageCatalog[4];
+    const indic = state.ttsProvider==="indicf5" || (state.ttsProvider==="auto" && selected.provider==="indicf5");
     return `
-      ${pageHeading("VOICE GENERATION","Text to speech","Create expressive speech with a voice that feels unmistakably human.",button("＋ New project","create","primary-btn"))}
-      <div class="tool-layout">
+      ${pageHeading("VOICE GENERATION","Text to speech","Create natural multilingual speech with real hosted voice models.",button("Browse voice library","voices","secondary-btn"))}
+      <div class="tool-layout ovl-tts-layout">
         <section class="editor-panel">
-          <div class="editor-title"><h3>Script</h3><small>Write, paste or start with a sample</small></div>
-          <div class="field-label">Your text <span id="charCount">0 / 5,000 characters</span></div>
-          <textarea class="textarea" id="ttsText" maxlength="5000" placeholder="Type something worth listening to…&#10;&#10;Your words will come to life here."></textarea>
-          <div class="editor-toolbar"><span>Tip: Use punctuation to guide natural pauses.</span><div class="toolbar-actions"><button class="mini-tool" title="Clear text" data-action="clear-text">⌫</button><button class="mini-tool" title="Insert sample" data-action="sample-text">✦</button></div></div>
-          <div class="field-label">Connected voice</div>
-          <button class="voice-select" type="button" data-action="preview" aria-label="Preview Kokoro Heart voice"><span class="voice-avatar">K</span><span class="voice-meta"><strong id="selectedVoice">Kokoro Heart</strong><small id="selectedVoiceInfo">US English · Natural voice</small></span><span class="preview-btn">▶</span><span>↗</span></button>
-          <div class="field-row">
-            <div><div class="field-label">Model</div><select class="select" id="ttsModel" disabled><option>Kokoro-82M</option></select></div>
-            <div><div class="field-label">Language</div><select class="select" id="ttsLanguage" disabled><option>English (US)</option></select></div>
+          <div class="editor-title"><h3>Your script</h3><small>Up to 5,000 characters · generated through your connected model</small></div>
+          <div class="field-label">Text to speak <span id="charCount">0 / 5,000 characters</span></div>
+          <textarea class="textarea" id="ttsText" maxlength="5000" placeholder="Type or paste your script here…&#10;&#10;Choose a language and create your voiceover."></textarea>
+          <div class="editor-toolbar"><span>Natural punctuation helps the model create pauses.</span><div class="toolbar-actions"><button class="mini-tool" title="Clear text" data-action="clear-text">⌫</button><button class="mini-tool" title="Insert sample" data-action="sample-text">✦</button></div></div>
+          <div class="field-row tts-model-row">
+            <div><div class="field-label">Language</div><select class="select" id="ttsLanguage">${languageOptions}</select></div>
+            <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option></select></div>
+          </div>
+          <div class="tts-reference-panel">
+            <div class="editor-title"><h3>Voice identity</h3><small>${indic?"Required for Indian-language generation":"Optional · style speech with a recording you own"}</small></div>
+            <label class="tts-upload" for="ttsVoiceSample"><span>＋</span><span><b id="ttsVoiceSampleName">${escapeHtml(state.ttsReferenceAudioName||"Upload a voice sample")}</b><small>WAV, MP3, M4A or WebM · maximum 4 MB</small></span><input id="ttsVoiceSample" type="file" accept="audio/*"></label>
+            <label class="tts-transcript-label" id="ttsReferenceTextWrap" ${indic?"":"hidden"}>Transcript of the uploaded recording<textarea id="ttsReferenceText" class="textarea" rows="3" placeholder="Type exactly what is spoken in the reference recording…">${escapeHtml(state.ttsReferenceText||"")}</textarea></label>
+            <p class="tts-reference-note">${indic?"IndicF5 needs both the reference recording and its exact transcript. Use a voice you own or have explicit permission to use.":"Chatterbox includes a language-matched default voice. Add your own reference recording to guide the speaker style; no transcript is required."}</p>
           </div>
           <div class="audio-preview">
-            <div class="audio-preview-head"><span>GENERATED AUDIO</span><span>WAV · 24 kHz</span></div>
-            <div class="waveform">${[18,32,48,22,60,84,44,68,35,25,74,92,56,33,64,45,23,76,52,35,68,42,18,54,88,36,59,27,49,70,30,46,18,64,40,22,55,33,72,45,26,59,34,78,41,22,62,39,56,25,71,34,49,18,61].map((v)=>`<i style="--h:${v}%"></i>`).join("")}</div>
+            <div class="audio-preview-head"><span>GENERATED AUDIO</span><span id="ttsOutputModel">${indic?"AI4Bharat IndicF5":"Chatterbox Multilingual"}</span></div>
+            <div class="waveform">${[18,32,48,22,60,84,44,68,35,25,74,92,56,33,64,45,23,76,52,35,68,42,18,54,88,36,59,27,49,70,30,46,18,64,40,22,55,33,72,45,26,59,34,78,41,22,62,39,56,25,71,34,49,18,61].map(v=>'<i style="--h:'+v+'%"></i>').join("")}</div>
             <div class="audio-controls"><button class="play-large" type="button" data-action="preview" aria-label="Generate or play speech">▶</button><span class="audio-time">0:00</span><div class="audio-track"><span></span></div><span class="audio-time">WAV</span></div>
             <audio id="ttsGeneratedAudio" class="tts-generated-audio" controls hidden></audio>
-            <a id="ttsDownload" class="tts-download-link" download="OpenVoiceLabs-Kokoro.wav" hidden>↓ Download WAV</a>
-            <p class="tts-output-status" id="ttsOutputStatus" role="status">Generate speech to create a playable audio file.</p>
+            <a id="ttsDownload" class="tts-download-link" download="OpenVoiceLabs-Speech.wav" hidden>↓ Download audio</a>
+            <p class="tts-output-status" id="ttsOutputStatus" role="status">Choose a language, enter a script and generate speech.</p>
           </div>
-          <div class="generate-bar"><small>Provider: <strong>Free hosted Kokoro-82M</strong></small><button class="primary-btn" id="ttsGenerateButton" type="button" data-action="generate">Generate speech <span>✦</span></button></div>
+          <div class="generate-bar"><small>Secure backend · hosted open-source speech models</small><button class="primary-btn" id="ttsGenerateButton" type="button" data-action="generate">Generate speech <span>✦</span></button></div>
         </section>
         <aside class="settings-panel">
-          <h3>Voice settings</h3>
-          <div class="setting-row"><div><strong>Speech speed</strong><small>Adjust the delivery pace</small></div><span class="slider-value" id="speechSpeedValue">1.0×</span></div>
-          <input class="range" id="speechSpeed" type="range" min="0.5" max="2" step="0.1" value="1">
+          <h3>Voice controls</h3>
+          <div class="setting-row"><div><strong>Expression</strong><small>Neutral to more expressive delivery</small></div><span class="slider-value" id="speechExpressionValue">0.50</span></div>
+          <input class="range" id="speechExpression" type="range" min="0.25" max="2" step="0.05" value="0.5">
           <div class="divider"></div>
-          <div class="setting-row"><div><strong>Voice identity</strong><small>Provider's available voice</small></div><strong class="slider-value">Heart</strong></div>
-          <div class="notice">Connected to Kokoro-82M on Hugging Face. This free provider currently supports English (US), one voice and speech speed. Text is sent to the hosted provider to generate audio.</div>
+          <div class="setting-row"><div><strong>Speech guidance</strong><small>Model pacing and generation guidance</small></div><span class="slider-value" id="speechPaceValue">0.50</span></div>
+          <input class="range" id="speechPace" type="range" min="0.2" max="1" step="0.05" value="0.5">
+          <div class="divider"></div>
+          <div class="setting-row"><div><strong>Generation temperature</strong><small>Variation between generations</small></div><span class="slider-value" id="speechTemperatureValue">0.80</span></div>
+          <input class="range" id="speechTemperature" type="range" min="0.05" max="2" step="0.05" value="0.8">
+          <div class="notice">${indic?"IndicF5 supports 11 Indian languages and requires a reference voice plus transcript.":"Chatterbox supports 23 languages with a built-in language-matched voice and optional reference voice."} Hosted Hugging Face capacity can affect queue time and availability.</div>
+          <button type="button" class="secondary-btn tts-library-link" data-page="voices">Explore all supported languages →</button>
         </aside>
       </div>`;
   }
@@ -508,20 +520,20 @@
   function voiceCards() {
     let list=voices.filter(v=>{
       const query=state.voiceSearch.toLowerCase();
-      const matches= !query || (v.name+" "+v.role+" "+v.tags.join(" ")).toLowerCase().includes(query);
+      const matches=!query||(v.name+" "+v.code+" "+v.provider+" "+v.role).toLowerCase().includes(query);
       const filter=state.voiceFilter;
-      return matches && (filter==="All voices" || v.tags.some(t=>t.toLowerCase()===filter.toLowerCase()));
+      return matches&&(filter==="All languages"||(filter==="Chatterbox"&&v.provider==="chatterbox")||(filter==="IndicF5"&&v.provider==="indicf5"));
     });
-    if(!list.length)return '<div class="empty-state">No voices match your search. Try another filter.</div>';
-    return list.map(v=>`<article class="voice-card"><div class="voice-card-top">${voiceAvatar(v)}<button class="heart ${state.favorites.includes(v.name)?"saved":""}" data-action="favorite" data-voice="${v.name}" aria-label="Save voice">${state.favorites.includes(v.name)?"♥":"♡"}</button></div><h3>${v.name}</h3><p>${v.role} · ${v.desc}</p><div class="voice-tags">${v.tags.map(t=>`<span>${t}</span>`).join("")}</div><div class="voice-card-bottom"><small>OpenVoice voice preview</small><button class="text-link" data-action="use-voice" data-voice="${v.name}">Use voice ↗</button></div></article>`).join("");
+    if(!list.length)return '<div class="empty-state">No supported languages match your search.</div>';
+    return list.map(v=>'<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+(v.provider==="indicf5"?"IndicF5":"Chatterbox")+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(v.provider==="indicf5"?"Reference voice required":"Default voice available")+'</span></div><div class="voice-card-bottom"><small>Model-backed language option</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Use language ↗</button></div></article>').join("");
   }
   function voicesPage() {
-    const filters=["All voices","Female","Male","Indian","American","British"];
+    const filters=["All languages","Chatterbox","IndicF5"];
     return `
-      ${pageHeading("VOICE DISCOVERY","Voice library","Find the right voice for every story, audience and moment.",button("＋ Create a voice","create","primary-btn"))}
-      <div class="filter-row">${filters.map(f=>`<button class="filter-chip ${state.voiceFilter===f?"active":""}" data-filter="${f}">${f}</button>`).join("")}<label class="search-inline"><input id="voiceSearch" placeholder="Search voices…" value="${state.voiceSearch}"></label></div>
+      ${pageHeading("VOICE DISCOVERY","Voice library","Browse real language options from the speech models connected to OpenVoiceLabs.",button("Create speech","text","primary-btn"))}
+      <div class="filter-row">${filters.map(f=>'<button class="filter-chip '+(state.voiceFilter===f?"active":"")+'" data-filter="'+f+'">'+f+'</button>').join("")}<label class="search-inline"><input id="voiceSearch" placeholder="Search languages…" value="${escapeHtml(state.voiceSearch)}"></label></div>
       <div class="voice-grid" id="voiceGrid">${voiceCards()}</div>
-      <div class="notice">Voice profiles shown here are demo content for the frontend. Connect your voice catalog to load real profiles and previews.</div>`;
+      <div class="notice">The catalog contains 23 Chatterbox languages and 11 IndicF5 language options. Hindi is available in both models. These are model voices, not fabricated named people. IndicF5 requires your own permitted reference sample and transcript; Chatterbox provides a built-in default voice and optional reference styling.</div>`;
   }
   function myVoicesPage() {
     return `
