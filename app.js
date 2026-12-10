@@ -569,24 +569,32 @@
   function voiceCards() {
     let list=voices.filter(v=>{
       const query=state.voiceSearch.toLowerCase();
-      const matches=!query||(v.name+" "+v.code+" "+v.provider+" "+v.role).toLowerCase().includes(query);
+      const searchable=(v.name+" "+v.code+" "+v.provider+" "+v.role+" "+(v.providers||[]).join(" ")+" "+(v.tags||[]).join(" ")).toLowerCase();
+      const matches=!query||searchable.includes(query);
       const filter=state.voiceFilter;
-      return matches&&(filter==="All languages"||(filter==="Chatterbox"&&v.providers.includes("chatterbox"))||(filter==="IndicF5"&&v.providers.includes("indicf5"))||(filter==="Svara TTS"&&v.providers.includes("svara")));
+      return matches&&(filter==="All languages"||
+        (filter==="Chatterbox"&&v.providers.includes("chatterbox"))||
+        (filter==="IndicF5"&&v.providers.includes("indicf5"))||
+        (filter==="Svara TTS"&&v.providers.includes("svara"))||
+        (filter==="OpenRouter TTS"&&v.providers.includes("openrouter")));
     });
     if(!list.length)return '<div class="empty-state">No supported languages match your search.</div>';
     return list.map(v=>{
-      const models=v.providers.map(id=>id==="svara"?"Svara":id==="indicf5"?"IndicF5":"Chatterbox").join(" · ");
-      const voiceType=v.providers.includes("svara")?"Male / Female styles":v.providers.includes("indicf5")?"Reference recording required":"Built-in voice · optional reference";
+      const models=v.providers.map(id=>id==="svara"?"Svara":id==="indicf5"?"IndicF5":id==="openrouter"?"OpenRouter TTS":"Chatterbox").join(" · ");
+      const voiceType=v.providers.includes("openrouter")?"Model-specific voice IDs · see Text to speech"
+        :v.providers.includes("svara")?"Male / Female styles"
+          :v.providers.includes("indicf5")?"Reference recording required":"Built-in voice · optional reference";
       return '<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+models+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(voiceType)+'</span></div><div class="voice-card-bottom"><small>Available speech model</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Use language ↗</button></div></article>';
     }).join("");
   }
   function voicesPage() {
-    const filters=["All languages","Chatterbox","Svara TTS","IndicF5"];
+    const filters=["All languages","Chatterbox","Svara TTS","IndicF5","OpenRouter TTS"];
+    const globalLanguageCount=ttsLanguageCatalog.filter(item=>item.providers.includes("openrouter")).length;
     return `
       ${pageHeading("VOICE DISCOVERY","Voice library","Browse real language options from the speech models connected to OpenVoiceLabs.",button("Create speech","text","primary-btn"))}
-      <div class="filter-row">${filters.map(f=>'<button class="filter-chip '+(state.voiceFilter===f?"active":"")+'" data-filter="'+f+'">'+f+'</button>').join("")}<label class="search-inline"><input id="voiceSearch" placeholder="Search languages…" value="${escapeHtml(state.voiceSearch)}"></label></div>
+      <div class="filter-row">${filters.map(f=>'<button class="filter-chip '+(state.voiceFilter===f?"active":"")+'" data-filter="'+f+'">'+f+'</button>').join("")}<label class="search-inline"><input id="voiceSearch" placeholder="Search languages or models…" value="${escapeHtml(state.voiceSearch)}"></label></div>
       <div class="voice-grid" id="voiceGrid">${voiceCards()}</div>
-      <div class="notice">The catalog lists 23 Chatterbox language options, 19 Svara language options, and 11 IndicF5 language options (some languages overlap). Svara offers Male/Female styles and emotion tags. IndicF5 requires a permitted reference recording and its transcript; Chatterbox has a built-in voice and optional reference styling.</div>`;
+      <div class="notice">The library includes Chatterbox, Svara and IndicF5 language options, plus ${globalLanguageCount} languages detected from currently available free OpenRouter speech models. Model coverage can change, and not every model supports every language.</div>`;
   }
   function myVoicesPage() {
     return `
@@ -1408,6 +1416,7 @@
       updateTtsModelHints();
       if($("#agentVoice")?.value==="openrouter")renderAgentOpenRouterControls();
       updateAgentVoiceRequirementsIfVisible();
+      if(state.page==="voices")render();
     }catch(error){
       state.ttsOpenRouterError=error.message||"Could not load OpenRouter models.";
       state.ttsOpenRouterLoaded=true;
@@ -1515,6 +1524,7 @@
   }
   function bindVoiceSearch(){
     $("#voiceSearch")?.addEventListener("input",e=>{state.voiceSearch=e.target.value;const grid=$("#voiceGrid");if(grid)grid.innerHTML=voiceCards()});
+    loadOpenRouterSpeechModels();
   }
   function bindProjectSearch(){
     $("#projectSearch")?.addEventListener("input",e=>{state.projectSearch=e.target.value;const pos=e.target.selectionStart;render();const field=$("#projectSearch");field?.focus();field?.setSelectionRange(pos,pos)});
