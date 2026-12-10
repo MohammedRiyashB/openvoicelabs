@@ -14,7 +14,7 @@ jobs:
 
       - name: Download frontend
         run: |
-          wget --recursive --level=inf --page-requisites --adjust-extension --convert-links --span-hosts --domains=elevenlabs.io,www.elevenlabs.io,cdn.elevenlabs.io,static.elevenlabs.io --reject=*.jpg,*.jpeg,*.png,*.gif,*.webp,*.avif,*.ico,*.svg,*.bmp,*.tif,*.tiff --execute robots=on --no-parent --wait=1 --random-wait --timeout=30 --tries=3 --directory-prefix=elevenlabs-frontend/ https://elevenlabs.io/
+          wget --recursive --level=inf --page-requisites --adjust-extension --convert-links --span-hosts --domains=elevenlabs.io,www.elevenlabs.io,cdn.elevenlabs.io,static.elevenlabs.io --reject=*.jpg,*.jpeg,*.png,*.gif,*.webp,*.avif,*.ico,*.svg,*.bmp,*.tif,*.tiff --reject-regex='/_next/image([?]|$)' --execute robots=on --no-parent --wait=1 --random-wait --timeout=30 --tries=3 --directory-prefix=elevenlabs-frontend/ https://elevenlabs.io/
 
       - name: Commit downloaded files
         run: |
