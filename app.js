@@ -355,7 +355,7 @@
     });
     $("#homeQuickSearch")?.addEventListener("input",event=>{
       const query=event.target.value.trim().toLowerCase();let count=0;
-      $(".ovl-quickstart-card").forEach(card=>{const show=!query||card.textContent.toLowerCase().includes(query);card.hidden=!show;if(show)count++;});
+      $$(".ovl-quickstart-card").forEach(card=>{const show=!query||card.textContent.toLowerCase().includes(query);card.hidden=!show;if(show)count++;});
       const empty=$("#homeQuickEmpty");if(empty)empty.hidden=count>0;
     });
     $("#homePrompt")?.addEventListener("input",event=>{
