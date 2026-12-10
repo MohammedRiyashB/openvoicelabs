@@ -45,9 +45,16 @@ jobs:
           }
 
           const authMarkup = app.slice(app.indexOf("function authPage()"), app.indexOf("function authMessage("));
-          if (/auth-oauth|auth-google|auth-apple|auth-sso|GoogleAuthProvider|OAuthProvider|signInWithRedirect|startGoogleAuth|startAppleAuth/i.test(authMarkup) ||
-              /auth-google|auth-apple|auth-sso|GoogleAuthProvider|OAuthProvider|signInWithRedirect|startGoogleAuth|startAppleAuth/i.test(app)) {
-            fail("Social and SSO authentication must not be present in the website.");
+          if (/auth-apple|auth-sso|OAuthProvider|apple\\.com|startAppleAuth/i.test(authMarkup) ||
+              /auth-apple|auth-sso|OAuthProvider|apple\\.com|startAppleAuth|Sign in with SSO/i.test(app)) {
+            fail("Apple and SSO authentication must remain removed.");
+          }
+          if (!authMarkup.includes('data-action="auth-google"') ||
+              !app.includes("new firebase.auth.GoogleAuthProvider()") ||
+              !app.includes("firebaseAuth.signInWithRedirect(provider)") ||
+              !app.includes("firebaseAuth.getRedirectResult()") ||
+              !app.includes('case "auth-google":startGoogleAuth();break;')) {
+            fail("Google sign-in button, redirect, callback and action handler must all be present.");
           }
           for (const id of ["authForm", "authEmail", "authPassword", "authStatus", "authSubmit"]) {
             if (!authMarkup.includes('id="' + id + '"')) fail("Auth form is missing #" + id + ".");
@@ -69,8 +76,8 @@ jobs:
               emailSubmitBlock.indexOf("await authPersistenceReady;") > emailSubmitBlock.indexOf("let credential;")) {
             fail("Email sign-in/sign-up must wait for Firebase persistence before authenticating.");
           }
-          if (/auth-google|auth-apple|auth-sso|GoogleAuthProvider|OAuthProvider|signInWithRedirect|startGoogleAuth|startAppleAuth/i.test(app)) {
-            fail("Social and SSO authentication code must be removed.");
+          if (/auth-apple|auth-sso|OAuthProvider|apple\\.com|startAppleAuth/i.test(app)) {
+            fail("Apple and SSO authentication handlers must be absent.");
           }
           if (!app.includes("if(!signedInUser||authNavigationStarted)return;") ||
               !app.includes('window.location.replace(routePaths.apphome || "/home/apps/")')) {
