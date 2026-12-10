@@ -5,16 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="OpenVoice Labs — a creative workspace for AI voice, speech and multilingual dubbing.">
+  <script>
+    (function () {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (window.location.hash) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      window.addEventListener("hashchange", function () {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      });
+    })();
+  </script>
   <title>OpenVoice Labs — Voice workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261211-auth-clean-02">
+  <link rel="stylesheet" href="styles.css?v=20261211-no-hash-boot-01">
 </head>
-<body>
+<body class="app-booting">
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-page="home" aria-label="OpenVoice Labs home">
+      <a class="brand" href="/" data-page="home" aria-label="OpenVoice Labs home">
         <img class="brand-logo-img" src="openvoicelabs-logo.png?v=20261210-logo-fixed-12" width="500" height="96" alt="OpenVoiceLabs" draggable="false" data-protected-logo fetchpriority="high">
       </a>
       <div class="workspace-switcher">
@@ -81,7 +92,7 @@
         </div>
       </header>
       <main class="page-wrap" id="pageContent" tabindex="-1"></main>
-      <footer class="app-footer"><span>© 2026 OpenVoice Labs</span><span><a href="#" data-action="privacy">Privacy</a><a href="#" data-action="status">System status <i class="status-dot"></i></a><span class="backend-note">Frontend preview · API not connected</span></span></footer>
+      <footer class="app-footer"><span>© 2026 OpenVoice Labs</span><span><a href="/privacy" data-action="privacy">Privacy</a><a href="/status" data-action="status">System status <i class="status-dot"></i></a><span class="backend-note">Frontend preview · API not connected</span></span></footer>
     </div>
   </div>
 
@@ -95,6 +106,6 @@
   <script src="/__/firebase/8.10.1/firebase-app.js"></script>
   <script src="/__/firebase/8.10.1/firebase-auth.js"></script>
   <script src="/__/firebase/init.js"></script>
-  <script src="app.js?v=20261211-auth-clean-02"></script>
+  <script src="app.js?v=20261211-no-hash-boot-01"></script>
 </body>
 </html>
