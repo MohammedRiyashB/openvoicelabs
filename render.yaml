@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: openvoicelabs-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: ALLOWED_ORIGINS
+        value: https://openvoicelabs.web.app,https://openvoicelabs.firebaseapp.com
+      - key: APP_URL
+        value: https://openvoicelabs.web.app
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
