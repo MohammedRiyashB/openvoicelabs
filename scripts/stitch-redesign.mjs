@@ -77,7 +77,6 @@ for (const item of screensToGenerate) {
 
 console.log("Fetching generated Stitch screens directly...");
 const screens = await project.screens();
-const finalOutput = "stitch-source/openvoicelabs-redesign";
 await fs.rm(finalOutput, { recursive: true, force: true });
 await fs.mkdir(finalOutput, { recursive: true });
 
@@ -126,6 +125,6 @@ if (manifest.screens.length !== generated.length) {
 
 await fs.writeFile(
   path.join(finalOutput, "manifest.json"),
-  JSON.stringify(manifest, null, 2) + "\\n"
+  JSON.stringify(manifest, null, 2) + "\n"
 );
 console.log("Stitch project:", manifest.projectUrl);
