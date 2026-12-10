@@ -1265,7 +1265,7 @@
         (voices.length?'<label><span class="field-label">Search voices ('+voices.length+')</span><input class="input" id="ttsOpenRouterVoiceSearch" type="search" value="'+escapeHtml(state.ttsOpenRouterVoiceSearch)+'" placeholder="Search names or voice IDs"><select class="select" id="ttsOpenRouterVoice">'+voiceOptions+'</select><small class="tts-openrouter-result-count" id="ttsOpenRouterVoiceCount">Showing '+shownVoices.length+' of '+voices.length+' voices</small></label>':'<div><div class="field-label">Voice selection</div><div class="notice">'+escapeHtml(voiceNote)+'</div></div>')+
         '<label><span class="field-label">Audio format</span><select class="select" id="ttsOpenRouterFormat">'+formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?"selected":"")+'>'+escapeHtml(format.toUpperCase())+'</option>').join("")+'</select></label>'+
       '</div>'+
-      (model.voiceMode==="prompt"?'<p class="tts-reference-note">'+escapeHtml(voiceNote)+'</p>':'')+
+      (model.voiceMode==="prompt"&&model.supportsInstructions?'<p class="tts-reference-note">'+escapeHtml(voiceNote)+'</p>':'')+
       (model.speedRange?'<div class="setting-row"><div><strong>Speaking speed</strong><small>Supported range '+model.speedRange.min+'–'+model.speedRange.max+'</small></div><span class="slider-value" id="ttsOpenRouterSpeedValue">'+Number(state.ttsOpenRouterSpeed).toFixed(2)+'</span></div><input class="range" id="ttsOpenRouterSpeed" type="range" min="'+model.speedRange.min+'" max="'+model.speedRange.max+'" step="0.05" value="'+state.ttsOpenRouterSpeed+'">':'')+
       (model.supportsInstructions?'<label class="tts-openrouter-instructions"><span class="field-label">Delivery instructions</span><textarea class="textarea" id="ttsOpenRouterInstructions" rows="3" maxlength="1200" placeholder="Warm, natural, friendly delivery…">'+escapeHtml(state.ttsOpenRouterInstructions)+'</textarea></label>':'')+
       '<p class="tts-reference-note">Choose a model and one of its supported voices. Model availability, language coverage and pricing differ by provider.</p>';
@@ -1383,6 +1383,7 @@
       state.ttsProvider=e.target.value;
       if(state.ttsProvider.startsWith("openrouter:")){
         state.ttsOpenRouterVoice="";
+        state.ttsOpenRouterVoiceSearch="";
         state.ttsOpenRouterInstructions="";
       }
       updateTtsModelHints();
