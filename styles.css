@@ -2419,3 +2419,11 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
   .tts-svara-controls{grid-template-columns:1fr;padding:14px}
   .api-playground-footer{align-items:flex-start}
 }
+
+/* OpenRouter live speech model controls */
+.tts-openrouter-controls{margin:15px 0 5px;padding:15px;border:1px solid var(--line);border-radius:9px;background:#fbfbfa}
+.tts-openrouter-controls .editor-title{margin-bottom:11px}
+.tts-openrouter-controls .notice{margin:0}
+.tts-openrouter-instructions{display:block;margin-top:13px}
+.tts-openrouter-instructions .textarea{min-height:76px}
+.tts-openrouter-catalog-status{margin:7px 0 0;color:#85857e;font-size:10px;line-height:1.5}
