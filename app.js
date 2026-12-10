@@ -30,7 +30,7 @@
     {name:"Podcast episode 08",type:"Voice changer",date:"Dec 08 · 11:06 AM",status:"Draft",glyph:"⌁",color:"ic-mint"},
     {name:"Studio notes",type:"Speech to text",date:"Dec 06 · 8:34 PM",status:"Ready",glyph:"≋",color:"ic-blue"}
   ];
-  const pageNames = {home:"Home",text:"Text to speech",dubbing:"AI dubbing",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voices:"Voice library",myvoices:"My voices",projects:"Projects"};
+  const pageNames = {home:"Home",studio:"Studio",text:"Text to speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",agents:"Agents",projects:"Projects",api:"API keys",usage:"Usage & billing",settings:"Settings"};
   const languages = ["Tamil","English","Hindi","Telugu","Malayalam","Kannada","Bengali","Marathi","Spanish","French","German","Japanese","Korean","Arabic","Portuguese"];
 
   function pageHeading(kicker,title,desc,button="") {
@@ -185,8 +185,52 @@
       <div class="table-panel"><table class="project-table"><thead><tr><th>Project</th><th>Tool</th><th>Last edited</th><th>Status</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td><div class="table-name"><span class="project-thumb ${p.color}">${p.glyph}</span><strong>${p.name}</strong></div></td><td>${p.type}</td><td>${p.date}</td><td><span class="status-chip ${p.status==="Ready"?"done":""}"><i></i>${p.status}</span></td><td>···</td></tr>`).join("")||'<tr><td colspan="5"><div class="empty-state">No projects found.</div></td></tr>'}</tbody></table></div>`;
   }
 
+  function workspacePage(type) {
+    const configs = {
+      studio:{k:"PRODUCTION WORKSPACE",t:"Studio",d:"Create, arrange and polish complete audio productions in one timeline.",mode:"Timeline editor",prompt:"Describe the production you want to create…",primary:"Create production",fields:["Voiceover","Music","Sound effects","Captions"],note:"Studio workspace preview · Timeline editing and exports connect to production services."},
+      dialogue:{k:"MULTI-SPEAKER GENERATION",t:"Text to dialogue",d:"Turn a script into a natural conversation with distinct speakers and delivery.",mode:"Dialogue script",prompt:"Speaker 1: Welcome back.\nSpeaker 2: It's great to be here.",primary:"Generate dialogue",fields:["Speaker 1","Speaker 2","Emotion","Pacing"],note:"Multi-speaker audio generation requires a connected speech model."},
+      soundfx:{k:"GENERATIVE AUDIO",t:"Sound effects",d:"Create cinematic, realistic or designed sound effects from a text prompt.",mode:"Sound effect prompt",prompt:"A distant thunderstorm rolling over a quiet city, cinematic and immersive…",primary:"Generate sound effect",fields:["Duration","Loop","Prompt influence","Output format"],note:"Prompt-based sound generation is shown in preview mode until an audio model is connected."},
+      music:{k:"MUSIC GENERATION",t:"Music",d:"Compose original music, instrumentals and soundtracks from a creative brief.",mode:"Describe your music",prompt:"Warm cinematic ambient soundtrack, gentle piano, evolving strings, no vocals…",primary:"Generate music",fields:["Genre","Mood","Duration","Vocals"],note:"Music generation and commercial-use controls require a connected music provider."},
+      voicedesign:{k:"CUSTOM VOICE CREATION",t:"Voice design",d:"Describe a voice in natural language and explore a new vocal identity.",mode:"Voice description",prompt:"A confident, warm South Indian English narrator in their late 20s, clear articulation…",primary:"Design voice",fields:["Gender presentation","Age","Accent","Vocal style"],note:"Generated voice previews are not available until a voice-design model is connected."},
+      clone:{k:"VOICE REPLICATION",t:"Voice cloning",d:"Create a voice from recordings you have permission to use.",mode:"Voice sample",prompt:"Add a short, clean recording to begin voice setup.",primary:"Create voice clone",fields:["Voice name","Language","Quality","Consent"],note:"Only clone voices with explicit permission. Verification and secure processing must be enabled by the backend."},
+      agents:{k:"CONVERSATIONAL AI",t:"Agents",d:"Design, test and deploy voice agents for websites, apps and phone workflows.",mode:"Agent instructions",prompt:"You are a helpful support assistant. Answer clearly, ask one question at a time, and escalate when needed.",primary:"Create agent",fields:["Agent name","Voice","Language","Model"],note:"Agent deployment requires a realtime speech backend, model provider and server-side credentials."},
+      api:{k:"DEVELOPER PLATFORM",t:"API keys",d:"Manage secure credentials and connect OpenVoiceLabs to your applications.",mode:"API connection",prompt:"API keys are created and stored by your backend. Never paste a production secret into a public frontend.",primary:"Configure API",fields:["Speech generation","Transcription","Realtime agents","Webhooks"],note:"No API secrets are stored in this browser preview."},
+      usage:{k:"WORKSPACE OVERVIEW",t:"Usage & billing",d:"Track generation activity, credits and workspace limits.",mode:"Usage overview",prompt:"Your usage data will appear here after connecting account and billing services.",primary:"View plans",fields:["Characters generated","Audio minutes","Storage","Credits remaining"],note:"Usage values are sample placeholders, not real account balances."},
+      settings:{k:"PREFERENCES",t:"Settings",d:"Manage your workspace, profile, preferences and connected services.",mode:"Workspace settings",prompt:"Configure your OpenVoiceLabs workspace preferences.",primary:"Save settings",fields:["Workspace profile","Default language","Audio quality","Notifications"],note:"Account settings and persistence require authentication and a backend."}
+    };
+    const c=configs[type]; if(!c)return homePage();
+    const clone=type==="clone";
+    const upload=clone||type==="studio";
+    return `
+      ${pageHeading(c.k,c.t,c.d,button("View projects","projects","secondary-btn"))}
+      <div class="workspace-tabs"><button class="workspace-tab active" data-tab="create">Create</button><button class="workspace-tab" data-tab="history">History</button><button class="workspace-tab" data-tab="settings">Settings</button></div>
+      <div class="tool-layout">
+        <section class="editor-panel workspace-editor">
+          <div class="editor-title"><h3>${c.mode}</h3><small>OpenVoiceLabs workspace</small></div>
+          ${upload?`<label class="dropzone" for="workspaceFile"><span class="upload-icon">↑</span><strong id="workspaceFileName">${clone?"Upload a voice recording":"Add audio or video to your production"}</strong><small>Drag and drop or <u>browse files</u><br>MP3, WAV, M4A, MP4 · Local preview</small><input id="workspaceFile" type="file" accept="audio/*,video/*"></label>`:""}
+          <div class="field-label">${c.mode}</div>
+          <textarea class="textarea workspace-prompt" id="workspacePrompt" placeholder="${c.prompt}">${type==="dialogue"?c.prompt:type==="agents"?c.prompt:""}</textarea>
+          <div class="field-row workspace-field-row">
+            ${c.fields.slice(0,2).map((f,i)=>`<div><div class="field-label">${f}</div><select class="select"><option>${i===0?"Default":"Auto"}</option><option>Natural</option><option>Expressive</option><option>High quality</option></select></div>`).join("")}
+          </div>
+          <div class="field-row workspace-field-row">
+            ${c.fields.slice(2,4).map((f,i)=>`<div><div class="field-label">${f}</div><select class="select"><option>Default</option><option>Low</option><option>Medium</option><option>High</option></select></div>`).join("")}
+          </div>
+          <div class="generate-bar"><small>Preview mode · No backend connected</small><button class="primary-btn" data-action="workspace-generate" data-kind="${type}">${c.primary} <span>✦</span></button></div>
+          <div class="notice">${c.note}</div>
+        </section>
+        <aside class="settings-panel">
+          <h3>Workspace controls</h3>
+          <div class="workspace-control-list">${c.fields.map((f,i)=>`<div class="setting-row"><div><strong>${f}</strong><small>${["Choose a preferred option","Adjust output behavior","Configure generation","Review before export"][i%4]}</small></div><span class="control-status">${i===0?"Default":"Auto"}</span></div>`).join("")}</div>
+          <div class="divider"></div>
+          <h3>Recent activity</h3>
+          <div class="empty-state compact-empty">Your recent ${c.t.toLowerCase()} will appear here.</div>
+        </aside>
+      </div>`;
+  }
+
   function render() {
-    const pages={home:homePage,text:textPage,dubbing:dubbingPage,changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voices:voicesPage,myvoices:myVoicesPage,projects:projectsPage};
+    const pages={home:homePage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:()=>workspacePage("agents"),projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings")};
     $("#pageContent").innerHTML=(pages[state.page]||homePage)();
     $("#pageCrumb").textContent=pageNames[state.page]||"Home";
     $$(".nav-item[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===state.page));
@@ -283,7 +327,7 @@
       case "upgrade":openModal("upgrade");break;
       case "profile":openModal("profile");break;
       case "help":case "notifications":case "privacy":case "status":toast("This workspace section will be connected in a later release.");break;
-      case "filter-projects":toast("Project filters will be available when project data is connected.");break;
+      case "filter-projects":toast("Project filters will be available when project data is connected.");break;\n      case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(!prompt && !["clone","studio"].includes(kind)){toast("Add a prompt or instructions first.");break}if(["clone","studio"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a media file first.");break}toast("Your "+(pageNames[kind]||"workspace")+" setup is ready. Connect the backend to run generation.");break;}
     }
   }
   document.addEventListener("click",e=>{
@@ -296,7 +340,7 @@
     const toggle=e.target.closest("[data-toggle]");
     if(toggle){toggle.classList.toggle("on");if(toggle.dataset.toggle==="lipSync")state.lipSync=toggle.classList.contains("on");return}
   });
-  $("#modalClose").addEventListener("click",closeModal);
+  $("#modalClose").addEventListener("click",closeModal);\n  document.addEventListener("change",e=>{if(e.target.id==="workspaceFile"){const n=$("#workspaceFileName");if(n)n.textContent=e.target.files?.[0]?.name||"Choose a file"}});
   $("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
   $("#mobileMenu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
   $("#globalSearch").addEventListener("keydown",e=>{
