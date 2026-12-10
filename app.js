@@ -664,7 +664,7 @@
 
 
   const agentTemplates={
-    support:{name:"Customer support",voice:"default",language:"en",greeting:"Hello! Thanks for contacting us. How can I help today?",instructions:"You are a calm, helpful customer support agent. Understand the issue, ask one question at a time, give concise steps, and never invent policies or account details. If you cannot help, explain that a human teammate should take over."},
+    support:{name:"Customer support",voice:"Female",language:"en",greeting:"Hello! Thanks for contacting us. How can I help today?",instructions:"You are a calm, helpful customer support agent. Understand the issue, ask one question at a time, give concise steps, and never invent policies or account details. If you cannot help, explain that a human teammate should take over."},
     sales:{name:"Sales assistant",voice:"default",language:"en",greeting:"Hi! What are you looking to achieve today?",instructions:"You are a friendly product consultant. Ask about the customer's goals, explain relevant benefits clearly, and never pressure the customer or invent prices, discounts, or product capabilities."},
     booking:{name:"Appointment assistant",voice:"default",language:"en",greeting:"Hello! I can help you prepare an appointment request.",instructions:"You are an efficient appointment assistant. Collect the preferred service, date, time and contact details one at a time. Confirm details before submitting. Do not claim a booking is complete unless a booking system confirms it."}
   };
@@ -680,7 +680,7 @@
           <div class="agents-template-row"><span>START WITH A TEMPLATE</span><div><button type="button" data-agent-template="support">Customer support</button><button type="button" data-agent-template="sales">Sales assistant</button><button type="button" data-agent-template="booking">Appointment booking</button></div></div>
           <div class="agents-form-grid">
             <label class="agent-field agent-field-wide"><span>Agent name</span><input id="agentName" maxlength="60" value="My voice assistant" placeholder="e.g. Support assistant"></label>
-            <label class="agent-field"><span>Voice identity</span><select id="agentVoice"><option value="default">Natural model voice · language matched</option><option value="reference">My reference voice recording</option></select></label>
+            <label class="agent-field"><span>Voice identity</span><select id="agentVoice"><option value="Female">Female voice style</option><option value="Male">Male voice style</option><option value="reference">Use my permitted recording</option></select></label>
             <label class="agent-field"><span>Response language</span><select id="agentLanguage">${ttsLanguageCatalog.map(item=>'<option value="'+item.code+'" '+(item.code==="en"?"selected":"")+'>'+escapeHtml(item.name)+'</option>').join("")}</select></label>
             <label class="agent-field agent-field-wide"><span>Reference voice sample · your recording or a voice you have permission to use</span><input id="agentVoiceSample" type="file" accept="audio/*"><small id="agentVoiceSampleName">Optional for Chatterbox; required for IndicF5 languages.</small></label><label class="agent-field agent-field-wide"><span><input id="agentVoiceConsent" type="checkbox"> I own this recording or have explicit permission to use this voice.</span></label>
             <label class="agent-field agent-field-wide" id="agentReferenceTextWrap" hidden><span>Exact transcript of the reference recording</span><textarea id="agentReferenceText" rows="3" placeholder="Write exactly what is spoken in your uploaded voice sample…"></textarea></label>
@@ -707,6 +707,7 @@
   function initAgentsWorkspace(){
     ["agentName","agentVoice","agentLanguage","agentGreeting"].forEach(id=>$("#"+id)?.addEventListener("input",updateAgentPreview));
     $("#agentLanguage")?.addEventListener("change",updateAgentVoiceRequirements);
+    $("#agentVoice")?.addEventListener("change",()=>{updateAgentVoiceRequirements();updateAgentPreview();});
     $("#agentVoiceSample")?.addEventListener("change",async e=>{
       const file=e.target.files?.[0];if(!file)return;
       try{
@@ -737,7 +738,7 @@
   }
   function applyAgentTemplate(key){
     const t=agentTemplates[key];if(!t)return;
-    $("#agentName").value=t.name;$("#agentVoice").value=t.voice;$("#agentLanguage").value=t.language;$("#agentGreeting").value=t.greeting;$("#agentInstructions").value=t.instructions;updateAgentPreview();
+    $("#agentName").value=t.name;$("#agentVoice").value=t.voice||"Female";$("#agentLanguage").value=t.language;$("#agentGreeting").value=t.greeting;$("#agentInstructions").value=t.instructions;updateAgentVoiceRequirements();updateAgentPreview();
     toast("Template loaded. Customize it and save your agent.");
   }
   function saveAgentDraft(){
@@ -749,7 +750,7 @@
   }
   function loadAgentDraft(index){
     const a=readAgentDrafts()[index];if(!a)return;
-    $("#agentName").value=a.name;$("#agentVoice").value=["Female","Male","reference"].includes(a.voice)?a.voice:"Female";$("#agentLanguage").value=ttsLanguageCatalog.some(item=>item.code===a.language)?a.language:(ttsLanguageCatalog.find(item=>item.name===a.language)?.code||"en");$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentPreview();toast("Agent draft loaded.");
+    $("#agentName").value=a.name;$("#agentVoice").value=["Female","Male","reference"].includes(a.voice)?a.voice:"Female";$("#agentLanguage").value=ttsLanguageCatalog.some(item=>item.code===a.language)?a.language:(ttsLanguageCatalog.find(item=>item.name===a.language)?.code||"en");$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentVoiceRequirements();updateAgentPreview();toast("Agent draft loaded.");
   }
   async function sendAgentTestMessage(){
     const input=$("#agentTestInput"),log=$("#agentTestLog"),message=input?.value.trim();if(!message||!log)return;
