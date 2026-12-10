@@ -1513,3 +1513,18 @@ body.marketing-home:not(.billing-monthly) .price-amount del{display:inline}
  .demo-wave-canvas{height:32px}
 }
 @media(prefers-reduced-motion:reduce){.agents-orb.has-fluid-canvas,.agents-orb-aura{animation:none!important}.hero-product-preview.is-changing{animation:none!important}}
+
+
+/* Override the legacy hidden product-tabs rule for the hero switcher only. */
+body.marketing-home .hero-product-switcher .product-tabs{
+  display:flex!important;
+  align-items:center!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(max-width:760px){
+  body.marketing-home .hero-product-switcher .product-tabs{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
