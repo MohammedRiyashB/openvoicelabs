@@ -542,18 +542,23 @@
       const query=state.voiceSearch.toLowerCase();
       const matches=!query||(v.name+" "+v.code+" "+v.provider+" "+v.role).toLowerCase().includes(query);
       const filter=state.voiceFilter;
-      return matches&&(filter==="All languages"||(filter==="Chatterbox"&&v.provider==="chatterbox")||(filter==="IndicF5"&&v.provider==="indicf5"));
+      return matches&&(filter==="All languages"||(filter==="Chatterbox"&&v.providers.includes("chatterbox"))||(filter==="IndicF5"&&v.providers.includes("indicf5"))||(filter==="Svara TTS"&&v.providers.includes("svara")));
     });
     if(!list.length)return '<div class="empty-state">No supported languages match your search.</div>';
-    return list.map(v=>'<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+(v.provider==="indicf5"?"IndicF5":"Chatterbox")+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(v.provider==="indicf5"?"Reference voice required":"Default voice available")+'</span></div><div class="voice-card-bottom"><small>Model-backed language option</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Use language ↗</button></div></article>').join("");
+    return list.map(v=>{
+      const models=v.providers.map(id=>id==="svara"?"Svara":id==="indicf5"?"IndicF5":"Chatterbox").join(" · ");
+      const voiceType=v.providers.includes("svara")?"Male / Female styles":v.providers.includes("indicf5")?"Reference recording required":"Built-in voice · optional reference";
+      return '<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+models+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(voiceType)+'</span></div><div class="voice-card-bottom"><small>Available speech model</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Use language ↗</button></div></article>';
+    }).join("");
+  }
   }
   function voicesPage() {
-    const filters=["All languages","Chatterbox","IndicF5"];
+    const filters=["All languages","Chatterbox","Svara TTS","IndicF5"];
     return `
       ${pageHeading("VOICE DISCOVERY","Voice library","Browse real language options from the speech models connected to OpenVoiceLabs.",button("Create speech","text","primary-btn"))}
       <div class="filter-row">${filters.map(f=>'<button class="filter-chip '+(state.voiceFilter===f?"active":"")+'" data-filter="'+f+'">'+f+'</button>').join("")}<label class="search-inline"><input id="voiceSearch" placeholder="Search languages…" value="${escapeHtml(state.voiceSearch)}"></label></div>
       <div class="voice-grid" id="voiceGrid">${voiceCards()}</div>
-      <div class="notice">The catalog contains 23 Chatterbox languages and 11 IndicF5 language options. Hindi is available in both models. These are model voices, not fabricated named people. IndicF5 requires your own permitted reference sample and transcript; Chatterbox provides a built-in default voice and optional reference styling.</div>`;
+      <div class="notice">The catalog lists 23 Chatterbox language options, 19 Svara language options, and 11 IndicF5 language options (some languages overlap). Svara offers Male/Female styles and emotion tags. IndicF5 requires a permitted reference recording and its transcript; Chatterbox has a built-in voice and optional reference styling.</div>`;
   }
   function myVoicesPage() {
     return `
@@ -1187,7 +1192,7 @@
     const options=settings||currentTtsSettings();
     state.ttsGenerating=true;
     if(button){button.disabled=true;button.textContent="Generating speech…";}
-    if(status)status.textContent="Connecting to "+(options.provider==="indicf5"?"AI4Bharat IndicF5":"Chatterbox Multilingual")+" · "+(ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
+    if(status)status.textContent="Connecting to "+(options.provider==="indicf5"?"AI4Bharat IndicF5":options.provider==="svara"?"Svara TTS":"Chatterbox Multilingual")+" · (ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
     try{
       const blob=await openVoiceAudio(text,options);
       const nextUrl=URL.createObjectURL(blob);
@@ -1210,14 +1215,14 @@
     }
   }
 
-  async function attachAgentSpeech(container,text,language="en",referenceAudioBase64="",referenceText="",voiceConsent=false){
+  async function attachAgentSpeech(container,text,language="en",referenceAudioBase64="",referenceText="",voiceConsent=false,gender="Female",emotion="neutral"){
     const wrap=document.createElement("div");wrap.className="agent-reply-audio";
     const player=document.createElement("audio");player.controls=true;player.preload="none";
     const status=document.createElement("small");status.textContent="Preparing voice reply…";
     wrap.append(player,status);container.append(wrap);
     try{
       const provider=ttsLanguageCatalog.find(v=>v.code===language)?.provider||"chatterbox";
-      const blob=await openVoiceAudio(text,{language,provider,exaggeration:0.5,pace:0.5,temperature:0.8,referenceAudioBase64,referenceText,voiceConsent});
+      const blob=await openVoiceAudio(text,{language,provider,exaggeration:0.5,pace:0.5,temperature:0.8,referenceAudioBase64,referenceText,voiceConsent,gender,emotion});
       player.src=URL.createObjectURL(blob);status.textContent="Voice response ready";
       try{await player.play();}catch(_){status.textContent="Tap play to hear the voice response";}
     }catch(error){status.textContent=error.message||"Voice generation failed. Use text reply above.";}
