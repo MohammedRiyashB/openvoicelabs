@@ -85,7 +85,8 @@ app.get("/api/health", (_req, res) => res.json({
     openRouter: Boolean(process.env.OPENROUTER_API_KEY),
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
-    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5", "Svara TTS"]
+    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5", "Svara TTS"],
+    languageCount: Object.keys(LANGUAGE_NAMES).length
   }
 }));
 
@@ -281,7 +282,8 @@ function joinWavBuffers(buffers) {
 
 app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
-  const language = typeof req.body?.language === "string" ? req.body.language.toLowerCase() : "en";
+  const languageInput = typeof req.body?.language === "string" ? req.body.language.trim() : "en";
+  const language = languageInput.toLowerCase() === "en-in" ? "en-IN" : languageInput.toLowerCase();
   const requestedProvider = typeof req.body?.provider === "string" ? req.body.provider.toLowerCase() : "auto";
   const gender = req.body?.gender === "Male" ? "Male" : "Female";
   const emotion = typeof req.body?.emotion === "string" ? req.body.emotion.toLowerCase() : "neutral";
@@ -326,6 +328,10 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
     });
   }
   const voiceConsent = req.body?.voiceConsent === true;
+  if (provider === "svara" && referenceBuffer) return res.status(400).json({
+    error: "reference_voice_not_supported",
+    message: "Svara uses its built-in Male/Female voice styles. Choose Chatterbox or IndicF5 for a permitted reference recording."
+  });
   if (referenceBuffer && !voiceConsent) return res.status(400).json({
     error: "voice_permission_required",
     message: "Confirm that you own this voice recording or have explicit permission to use it."
