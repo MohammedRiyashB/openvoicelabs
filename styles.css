@@ -2279,3 +2279,11 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
 @media(prefers-reduced-motion:reduce){
   .ovl-sidebar,.ovl-sidebar-scrim,.ovl-shortcut-icon,.ovl-promo-dots button{transition:none}
 }
+
+
+/* OpenVoiceLabs live TTS output */
+.tts-generated-audio{width:100%;margin-top:12px}
+.tts-generated-audio[hidden]{display:none}
+.tts-download-link{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700;color:var(--accent,#5b50d6);text-decoration:none}
+.tts-download-link[hidden]{display:none}
+.tts-output-status{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted,#73738a)}
