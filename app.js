@@ -80,7 +80,7 @@
               </span>
               ${signup?'<small class="auth-password-hint" id="authPasswordHint" aria-live="polite">Must be at least 8 characters.</small>':""}
             </label>
-            ${signup?'<label class="auth-consent"><input type="checkbox" id="authUpdates" class="auth-checkbox"><span>I want to receive product updates, special offers, and announcements from OpenVoice Labs.</span></label>':""}
+            ${signup?'<label class="auth-consent"><input type="checkbox" id="authUpdates" class="auth-checkbox"><span>I want to receive product updates, special offers, and announcements from OpenVoice Labs.<small class="auth-consent-note">Optional · Your choice is saved on this device for now.</small></span></label>':""}
             <div class="auth-status" id="authStatus" role="status" aria-live="polite">${escapeHtml(authRedirectError)}</div>
             <button class="auth-submit" id="authSubmit" type="submit" disabled><span id="authSubmitText">${signup?"Sign up":"Sign in"}</span><span class="auth-spinner" id="authSpinner" hidden></span></button>
           </form>
@@ -116,7 +116,7 @@
   }
   function authFormValid(){
     const email=$("#authEmail")?.value.trim()||"",password=$("#authPassword")?.value||"";
-    const emailValid=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+    const emailValid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     return emailValid&&password.length>=(state.page==="signup"?8:6);
   }
   function authBusy(busy){
@@ -132,11 +132,11 @@
     const update=()=>{const btn=$("#authSubmit");if(btn)btn.disabled=!authFormValid();};
     email?.addEventListener("blur",()=>{
       const value=email.value.trim();
-      if(value&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value))setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");
+      if(value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");
       else setAuthFieldError("authEmail","authEmailError","");
     });
     email?.addEventListener("input",()=>{
-      if(email.classList.contains("input-error")&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.value.trim()))setAuthFieldError("authEmail","authEmailError","");
+      if(email.classList.contains("input-error")&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))setAuthFieldError("authEmail","authEmailError","");
       update();
     });
     if(signup){
@@ -162,7 +162,7 @@
       e.preventDefault();
       if(!authFormValid()){
         form.classList.remove("animate-shake");void form.offsetWidth;form.classList.add("animate-shake");
-        if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.value.trim()))setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");
+        if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");
         if(signup&&password&&password.value.length<8){password.classList.add("input-error");password.setAttribute("aria-invalid","true");const hint=$("#authPasswordHint");if(hint){hint.textContent="Use at least 8 characters.";hint.dataset.kind="error";hint.hidden=false;}}
         return;
       }
@@ -197,7 +197,7 @@
   async function sendAuthPasswordReset(){
     const email=$("#authEmail")?.value.trim();
     if(!email){authMessage("Enter your email address first.");$("#authEmail")?.focus();return;}
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");return;}
     if(!firebaseAuth){authMessage("Firebase Authentication is unavailable.");return;}
     try{await firebaseAuth.sendPasswordResetEmail(email);authMessage("Password reset email sent. Check your inbox.","success");}
     catch(error){authMessage(authErrorText(error));}
