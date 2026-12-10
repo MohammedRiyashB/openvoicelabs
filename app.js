@@ -787,6 +787,16 @@
     loadOpenRouterAgentModels();
     loadOpenRouterSpeechModels();
   }
+  function updateAgentModelsStatus(){
+    const status=$("#agentModelsStatus");
+    if(!status)return;
+    const chatCount=state.agentChatModels.length;
+    const speechCount=state.ttsOpenRouterModels.length;
+    const chatLabel=state.agentChatModelsLoaded?chatCount+" free AI models":"AI model list loading";
+    const speechLabel=state.ttsOpenRouterLoaded?speechCount+" free speech models":"speech model list loading";
+    const errors=[state.agentModelsError,state.ttsOpenRouterError].filter(Boolean);
+    status.textContent=chatLabel+" · "+speechLabel+" loaded automatically."+(errors.length?" "+errors.join(" "):"");
+  }
   async function loadOpenRouterAgentModels(){
     if(state.agentChatModelsLoaded||state.agentChatModelsLoading)return;
     state.agentChatModelsLoading=true;
@@ -807,9 +817,7 @@
       state.agentChatModelsLoaded=true;
       state.agentModelsError="";
       syncAgentChatModelOptions();
-      if(status)status.textContent=state.agentChatModels.length
-        ?state.agentChatModels.length+" verified-free conversation models loaded automatically."
-        :"No individual free chat models are listed right now. Auto · OpenRouter free routing remains available.";
+      updateAgentModelsStatus();
     }catch(error){
       state.agentModelsError=error.message||"Could not load OpenRouter models.";
       state.agentChatModelsLoaded=true;
@@ -968,10 +976,8 @@
     state.agentOpenRouterModelId=state.agentSpeechModelId.startsWith("openrouter:")?state.agentSpeechModelId.slice(10):"";
     state.agentOpenRouterVoiceName=a.speechVoice||"";
     state.agentOpenRouterFormat=a.speechFormat||"mp3";
-    if($("#agentChatModel"))$("#agentChatModel").value=state.agentChatModelId;
-    if($("#agentSpeechModel"))$("#agentSpeechModel").value=state.agentSpeechModelId;
-    syncAgentChatModelOptions();
-    syncAgentSpeechModelOptions();
+    if($("#agentChatModel")?.querySelector('option[value="'+CSS.escape(state.agentChatModelId)+'"]'))$("#agentChatModel").value=state.agentChatModelId;
+    if($("#agentSpeechModel")?.querySelector('option[value="'+CSS.escape(state.agentSpeechModelId)+'"]'))$("#agentSpeechModel").value=state.agentSpeechModelId;
     $("#agentLanguage").value=ttsLanguageCatalog.some(item=>item.code===a.language)?a.language:(ttsLanguageCatalog.find(item=>item.name===a.language)?.code||"en");$("#agentGreeting").value=a.greeting;$("#agentInstructions").value=a.instructions;updateAgentVoiceRequirements();updateAgentPreview();toast("Agent draft loaded.");
   }
   async function sendAgentTestMessage(){
@@ -1738,12 +1744,7 @@
       updateTtsModelHints();
       syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
-      const agentModelStatus=$("#agentModelsStatus");
-      if(agentModelStatus){
-        const speechCount=state.ttsOpenRouterModels.length;
-        const chatCount=state.agentChatModels.length;
-        agentModelStatus.textContent=chatCount+" free conversation models · "+speechCount+" free speech models loaded automatically.";
-      }
+      updateAgentModelsStatus();
       if(state.page==="voices")render();
     }catch(error){
       state.ttsOpenRouterError=error.message||"Could not load OpenRouter models.";
@@ -1751,8 +1752,7 @@
       if(status)status.textContent=state.ttsOpenRouterError+" Reload the page to retry.";
       syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
-      const agentModelStatus=$("#agentModelsStatus");
-      if(agentModelStatus)agentModelStatus.textContent=(state.agentChatModels.length||0)+" free conversation models loaded. OpenRouter speech catalogue is unavailable; Auto / Chatterbox / Svara / IndicF5 remain available.";
+      updateAgentModelsStatus();
     }finally{
       state.ttsOpenRouterLoading=false;
     }
