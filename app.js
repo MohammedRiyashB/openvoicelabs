@@ -351,7 +351,7 @@
     });
     $("#homeAttachment")?.addEventListener("change",event=>{
       const file=event.target.files?.[0];
-      if(file){$("#homeFileName").textContent=file.name;state.homeAttachment=file;toast("File selected: "+file.name);}
+      if(file){$("#homeFileName").textContent=file.name;state.homeAttachment=file;state.toolFile=file;toast("File selected: "+file.name);}
     });
     $("#homeQuickSearch")?.addEventListener("input",event=>{
       const query=event.target.value.trim().toLowerCase();let count=0;
