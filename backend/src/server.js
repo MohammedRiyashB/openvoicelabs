@@ -34,6 +34,58 @@ const LANGUAGE_NAMES = {
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "https://openvoicelabs.web.app,https://openvoicelabs.firebaseapp.com,http://localhost:5000,http://127.0.0.1:5000")
   .split(",").map((origin) => origin.trim()).filter(Boolean);
 
+let openRouterSpeechCache = { expiresAt: 0, models: [], fetchedAt: null };
+
+async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
+  if (!forceRefresh && openRouterSpeechCache.expiresAt > Date.now()) return openRouterSpeechCache;
+  const [speechResponse, pricingResponse] = await Promise.all([
+    fetch("https://openrouter.ai/api/v1/audio/speech/models", { signal: AbortSignal.timeout(20000) }),
+    fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", { signal: AbortSignal.timeout(20000) }).catch(() => null)
+  ]);
+  if (!speechResponse.ok) throw new Error("OpenRouter speech catalogue returned HTTP " + speechResponse.status + ".");
+  const speechPayload = await speechResponse.json();
+  const pricingPayload = pricingResponse?.ok ? await pricingResponse.json().catch(() => ({ data: [] })) : { data: [] };
+  const pricingById = new Map((pricingPayload?.data || []).map((item) => [item.id, item]));
+  const models = (speechPayload?.data || [])
+    .filter((item) =>
+      Array.isArray(item.input_modalities) &&
+      item.input_modalities.some((modality) => modality.type === "text") &&
+      Array.isArray(item.output_modalities) &&
+      item.output_modalities.some((modality) => modality.type === "speech")
+    )
+    .map((item) => {
+      const speechOutput = item.output_modalities.find((modality) => modality.type === "speech") || {};
+      const supported = speechOutput.supported_parameters || {};
+      const pricingItem = pricingById.get(item.id) || {};
+      const voiceValues = Array.isArray(supported.voice?.values)
+        ? supported.voice.values
+        : (Array.isArray(pricingItem.supported_voices) ? pricingItem.supported_voices : []);
+      const formats = Array.isArray(supported.response_format?.values) && supported.response_format.values.length
+        ? supported.response_format.values
+        : ["mp3"];
+      const speedRange = supported.speed?.type === "range"
+        ? { min: Number(supported.speed.min), max: Number(supported.speed.max) }
+        : null;
+      const promptPrice = Number(pricingItem.pricing?.prompt);
+      const completionPrice = Number(pricingItem.pricing?.completion);
+      const providers = [...new Set((item.endpoints || []).map((endpoint) => endpoint.provider_name).filter(Boolean))];
+      return {
+        id: item.id,
+        name: item.name || item.id,
+        description: item.description || "",
+        providers,
+        voices: voiceValues,
+        formats,
+        speedRange: speedRange && Number.isFinite(speedRange.min) && Number.isFinite(speedRange.max) ? speedRange : null,
+        supportsInstructions: Object.hasOwn(supported, "instructions"),
+        languages: Array.isArray(speechOutput.languages) ? speechOutput.languages : (Array.isArray(item.languages) ? item.languages : []),
+        isFree: Number.isFinite(promptPrice) && Number.isFinite(completionPrice) && promptPrice === 0 && completionPrice === 0
+      };
+    });
+  openRouterSpeechCache = { expiresAt: Date.now() + 15 * 60 * 1000, models, fetchedAt: new Date().toISOString() };
+  return openRouterSpeechCache;
+}
+
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
@@ -107,6 +159,20 @@ app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
       ]
     }))
   });
+});
+
+app.get("/api/v1/tts/openrouter-models", requireFirebaseUser, async (_req, res) => {
+  try {
+    const catalog = await fetchOpenRouterSpeechCatalog();
+    res.set("Cache-Control", "private, max-age=300");
+    res.json({ provider: "OpenRouter", fetchedAt: catalog.fetchedAt, models: catalog.models });
+  } catch (error) {
+    console.error("OpenRouter TTS catalogue failed:", error.message);
+    res.status(502).json({
+      error: "openrouter_catalog_unavailable",
+      message: "OpenRouter speech models could not be loaded right now. Please refresh and try again."
+    });
+  }
 });
 
 app.post("/api/v1/agents/session", requireFirebaseUser, (req, res) => {
@@ -294,6 +360,94 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   if (!text || text.length > 5000) return res.status(400).json({
     error: "invalid_text", message: "Enter text between 1 and 5000 characters."
   });
+  if (requestedProvider === "openrouter") {
+    if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
+      error: "provider_not_configured", message: "Add OPENROUTER_API_KEY in Render environment settings."
+    });
+    try {
+      const catalog = await fetchOpenRouterSpeechCatalog();
+      const modelId = typeof req.body?.model === "string" ? req.body.model.trim() : "";
+      const selectedModel = catalog.models.find((item) => item.id === modelId);
+      if (!selectedModel) return res.status(400).json({
+        error: "unknown_speech_model", message: "Choose a current OpenRouter text-to-speech model from the model list."
+      });
+      const availableVoices = selectedModel.voices || [];
+      const requestedVoice = typeof req.body?.voice === "string" ? req.body.voice.trim() : "";
+      if (availableVoices.length && requestedVoice && !availableVoices.includes(requestedVoice)) {
+        return res.status(400).json({ error: "unsupported_voice", message: "Choose a voice listed for the selected speech model." });
+      }
+      const voice = availableVoices.length ? (requestedVoice || availableVoices[0]) : "";
+      const formats = selectedModel.formats?.length ? selectedModel.formats : ["mp3"];
+      const requestedFormat = typeof req.body?.responseFormat === "string" ? req.body.responseFormat.toLowerCase() : "";
+      const responseFormat = requestedFormat || (formats.includes("mp3") ? "mp3" : formats[0]);
+      if (!formats.includes(responseFormat)) return res.status(400).json({
+        error: "unsupported_audio_format", message: "Choose an audio format supported by the selected model."
+      });
+      const speechPayload = { model: modelId, input: text, response_format: responseFormat };
+      if (voice) speechPayload.voice = voice;
+      if (selectedModel.speedRange && req.body?.speed !== undefined) {
+        const speed = Number(req.body.speed);
+        if (!Number.isFinite(speed) || speed < selectedModel.speedRange.min || speed > selectedModel.speedRange.max) {
+          return res.status(400).json({ error: "invalid_speech_speed", message: "The speed is outside this model's supported range." });
+        }
+        speechPayload.speed = speed;
+      }
+      if (selectedModel.supportsInstructions && typeof req.body?.instructions === "string") {
+        speechPayload.instructions = req.body.instructions.trim().slice(0, 1200);
+      }
+      const upstream = await fetch("https://openrouter.ai/api/v1/audio/speech", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
+          "Content-Type": "application/json",
+          "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
+          "X-Title": "OpenVoiceLabs"
+        },
+        body: JSON.stringify(speechPayload),
+        signal: AbortSignal.timeout(90000)
+      });
+      if (!upstream.ok) {
+        const data = await upstream.json().catch(() => ({}));
+        const detail = data?.error?.message || data?.message || "unknown provider error";
+        console.error("OpenRouter TTS request failed:", upstream.status, String(detail).slice(0, 300));
+        return res.status(upstream.status === 429 ? 429 : upstream.status === 402 ? 402 : 502).json({
+          error: "openrouter_tts_error",
+          message: upstream.status === 429
+            ? "OpenRouter is rate-limiting speech generation. Try again shortly."
+            : upstream.status === 402
+              ? "Your OpenRouter account needs available credits for this model."
+              : upstream.status === 400
+                ? "This model rejected the selected voice or settings. Choose its published options and try again."
+                : "OpenRouter could not generate speech with this model. Check its availability and account limits."
+        });
+      }
+      const contentType = (upstream.headers.get("content-type") || "").split(";")[0].toLowerCase();
+      if (!contentType.startsWith("audio/")) return res.status(502).json({
+        error: "invalid_audio_response", message: "OpenRouter returned a response that was not an audio file."
+      });
+      const audioBuffer = Buffer.from(await upstream.arrayBuffer());
+      if (!audioBuffer.length || audioBuffer.length > 32 * 1024 * 1024) return res.status(502).json({
+        error: "invalid_audio_response", message: "OpenRouter returned an empty or oversized audio file."
+      });
+      const extension = responseFormat === "mp3" ? "mp3" : responseFormat === "wav" ? "wav" : responseFormat;
+      res.set({
+        "Content-Type": contentType,
+        "Content-Length": String(audioBuffer.length),
+        "Content-Disposition": 'inline; filename="openvoicelabs-speech.' + extension + '"',
+        "Cache-Control": "no-store",
+        "X-TTS-Provider": "openrouter",
+        "X-TTS-Model": modelId,
+        "X-TTS-Generation-Id": upstream.headers.get("x-generation-id") || ""
+      });
+      return res.status(200).send(audioBuffer);
+    } catch (error) {
+      console.error("OpenRouter TTS error:", error.message);
+      return res.status(error.name === "TimeoutError" ? 504 : 502).json({
+        error: "openrouter_tts_unavailable",
+        message: error.name === "TimeoutError" ? "OpenRouter speech generation timed out. Try a shorter script." : "Could not reach OpenRouter speech services."
+      });
+    }
+  }
   if (!LANGUAGE_NAMES[language]) return res.status(400).json({
     error: "unsupported_language", message: "Choose a language supported by the connected speech models."
   });
