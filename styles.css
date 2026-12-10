@@ -1732,3 +1732,65 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .agents-orb.has-css-orb.is-listening:after{animation:none}
   .agents-orb-aura{animation:none}
 }
+
+
+/* Shared platform design system — applied to every workspace route, not the marketing home. */
+body:not(.marketing-home){--platform-bg:#fbfaf8;--platform-surface:#fff;--platform-soft:#f5f3f0;--platform-line:#e9e6e1;--platform-ink:#242321;--platform-muted:#77736d;--platform-accent:#6f6250;background:var(--platform-bg);color:var(--platform-ink);font-family:Inter,"DM Sans",sans-serif}
+body:not(.marketing-home) .app-shell{background:var(--platform-bg)}
+body:not(.marketing-home) .sidebar{background:#f7f5f2;color:#292723;border-right:1px solid var(--platform-line);box-shadow:none}
+body:not(.marketing-home) .brand{border-bottom:1px solid var(--platform-line)}
+body:not(.marketing-home) .workspace-switcher{background:#fff;border:1px solid var(--platform-line);border-radius:12px;color:var(--platform-ink)}
+body:not(.marketing-home) .workspace-avatar{background:#e8e4dc;color:#39342d}
+body:not(.marketing-home) .workspace-copy strong,body:not(.marketing-home) .profile-copy strong{color:#292723}
+body:not(.marketing-home) .workspace-copy small,body:not(.marketing-home) .profile-copy small{color:#858078}
+body:not(.marketing-home) .side-label{color:#989188;letter-spacing:1.15px}
+body:not(.marketing-home) .nav-item{color:#68635c;border-radius:9px;min-height:36px}
+body:not(.marketing-home) .nav-item:hover{background:#eeebe6;color:#292723}
+body:not(.marketing-home) .nav-item.active{background:#e9e5de;color:#211f1b;font-weight:700;box-shadow:inset 2px 0 #8c806b}
+body:not(.marketing-home) .nav-icon{color:#81796e}
+body:not(.marketing-home) .credits-card{background:#fff;border:1px solid var(--platform-line);border-radius:13px;color:#292723}
+body:not(.marketing-home) .credits-top,body:not(.marketing-home) .credits-value small{color:#858078}
+body:not(.marketing-home) .credits-link{color:#554b3e}
+body:not(.marketing-home) .profile-row{border-top:1px solid var(--platform-line)}
+body:not(.marketing-home) .profile-avatar,body:not(.marketing-home) .top-avatar{background:#e8e4dc;color:#39342d}
+body:not(.marketing-home) .main-area{background:var(--platform-bg)}
+body:not(.marketing-home) .topbar{background:rgba(251,250,248,.94);border-bottom:1px solid var(--platform-line);box-shadow:none}
+body:not(.marketing-home) .breadcrumbs,body:not(.marketing-home) .breadcrumbs strong{color:#514c45}
+body:not(.marketing-home) .search-box{background:#fff;border-color:var(--platform-line);border-radius:999px}
+body:not(.marketing-home) .icon-button,body:not(.marketing-home) .top-help{color:#625c53}
+body:not(.marketing-home) .page-wrap{max-width:1440px;padding:38px clamp(20px,4vw,64px) 54px}
+body:not(.marketing-home) .page-heading{align-items:flex-end;margin-bottom:30px;padding-bottom:22px;border-bottom:1px solid var(--platform-line)}
+body:not(.marketing-home) .page-heading .eyebrow,body:not(.marketing-home) .eyebrow{color:#8a7c68;letter-spacing:1.15px}
+body:not(.marketing-home) .page-heading h1{font:500 clamp(30px,3vw,42px)/1.12 Inter,"DM Sans",sans-serif;letter-spacing:-1.7px;color:#242321}
+body:not(.marketing-home) .page-heading p,body:not(.marketing-home) .muted-copy{font-size:13px;line-height:1.7;color:var(--platform-muted);max-width:650px}
+body:not(.marketing-home) .primary-btn,body:not(.marketing-home) .secondary-btn,body:not(.marketing-home) .quiet-btn{min-height:42px;border-radius:999px;padding:0 19px;font:600 12px/1 Inter,sans-serif;box-shadow:none;transform:none}
+body:not(.marketing-home) .primary-btn{background:#242321;border-color:#242321;color:#fff}
+body:not(.marketing-home) .primary-btn:hover{background:#45413b;border-color:#45413b}
+body:not(.marketing-home) .secondary-btn{background:#fff;border:1px solid #dedad3;color:#35312b}
+body:not(.marketing-home) .quiet-btn{color:#625c53}
+body:not(.marketing-home) .editor-panel,body:not(.marketing-home) .settings-panel,body:not(.marketing-home) .workspace-card,body:not(.marketing-home) .hero-card,body:not(.marketing-home) .stat-card,body:not(.marketing-home) .metric-card,body:not(.marketing-home) .project-table,body:not(.marketing-home) .media-controls-card,body:not(.marketing-home) .media-preview-card,body:not(.marketing-home) .media-studio-shell,body:not(.marketing-home) .voice-card,body:not(.marketing-home) .agent-card,body:not(.marketing-home) .api-card,body:not(.marketing-home) .panel-card{border:1px solid var(--platform-line);border-radius:18px;box-shadow:0 1px 2px #29231a08;background:#fff}
+body:not(.marketing-home) .editor-panel,body:not(.marketing-home) .settings-panel{padding:clamp(18px,2.3vw,28px)}
+body:not(.marketing-home) .tool-layout{gap:20px;align-items:start}
+body:not(.marketing-home) .editor-title h3,body:not(.marketing-home) .settings-panel h3{font:600 16px/1.3 Inter,sans-serif;color:#292723}
+body:not(.marketing-home) .field-label,body:not(.marketing-home) .media-field-label{font-size:11px;font-weight:650;color:#625c53;letter-spacing:.01em}
+body:not(.marketing-home) .textarea,body:not(.marketing-home) .select,body:not(.marketing-home) input:not([type=range]):not([type=file]),body:not(.marketing-home) .media-prompt{border:1px solid #e4e0d9;border-radius:11px;background:#fff;color:#292723;box-shadow:none}
+body:not(.marketing-home) .textarea:focus,body:not(.marketing-home) .select:focus,body:not(.marketing-home) input:focus,body:not(.marketing-home) .media-prompt:focus{outline:2px solid #d9d1c4;outline-offset:1px;border-color:#b9ad9b}
+body:not(.marketing-home) .dropzone,body:not(.marketing-home) .media-upload-zone{border:1px dashed #cfc8bd;border-radius:15px;background:#faf9f7}
+body:not(.marketing-home) .notice,body:not(.marketing-home) .info-note{background:#f6f4f0;border:1px solid #ebe7df;border-radius:12px;color:#716a60}
+body:not(.marketing-home) .workflow-steps{background:#f3f0eb;border-radius:999px;padding:6px}
+body:not(.marketing-home) .workflow-steps .step.active{background:#fff;border-radius:999px;color:#292723;box-shadow:0 1px 4px #29231a10}
+body:not(.marketing-home) .generate-bar{border-top:1px solid var(--platform-line);padding-top:18px}
+body:not(.marketing-home) .app-footer{background:var(--platform-bg);border-top:1px solid var(--platform-line);color:#8c867e}
+body:not(.marketing-home) .app-footer a{color:#625c53}
+body:not(.marketing-home) .media-studio-shell{padding:clamp(18px,3vw,32px);background:#fff}
+body:not(.marketing-home) .media-studio-heading h2{font-weight:500;letter-spacing:-1.4px;color:#242321}
+body:not(.marketing-home) .media-studio-heading p{color:#77736d}
+body:not(.marketing-home) .media-provider-pill{border:1px solid var(--platform-line);border-radius:999px;background:#faf9f7}
+@media(max-width:760px){
+ body:not(.marketing-home) .page-wrap{padding:22px 16px 38px}
+ body:not(.marketing-home) .page-heading{align-items:flex-start;flex-direction:column;gap:14px;padding-bottom:18px}
+ body:not(.marketing-home) .page-heading h1{font-size:30px}
+ body:not(.marketing-home) .tool-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ body:not(.marketing-home) .editor-panel,body:not(.marketing-home) .settings-panel{padding:17px}
+ body:not(.marketing-home) .topbar{padding:0 14px}
+}
