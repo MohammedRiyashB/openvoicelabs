@@ -69,9 +69,8 @@ jobs:
               emailSubmitBlock.indexOf("await authPersistenceReady;") > emailSubmitBlock.indexOf("let credential;")) {
             fail("Email sign-in/sign-up must wait for Firebase persistence before authenticating.");
           }
-          if (!app.includes("await authPersistenceReady;await firebaseAuth.signInWithRedirect(provider)") ||
-              !app.includes("await authPersistenceReady; await firebaseAuth.signInWithRedirect(provider)")) {
-            fail("Google and Apple sign-in must wait for Firebase persistence.");
+          if (/auth-google|auth-apple|auth-sso|GoogleAuthProvider|OAuthProvider|signInWithRedirect|startGoogleAuth|startAppleAuth/i.test(app)) {
+            fail("Social and SSO authentication code must be removed.");
           }
           if (!app.includes("if(!signedInUser||authNavigationStarted)return;") ||
               !app.includes('window.location.replace(routePaths.apphome || "/home/apps/")')) {
