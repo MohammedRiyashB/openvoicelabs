@@ -4,6 +4,10 @@ import gradio as gr
 import numpy as np
 import soundfile as sf
 import torch
+import subprocess, sys
+# Install Chatterbox without its pinned Torch/Gradio versions so the ZeroGPU image
+# keeps the platform-supported CUDA PyTorch and current Gradio runtime.
+subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-deps", "chatterbox-tts==0.1.7"])
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
