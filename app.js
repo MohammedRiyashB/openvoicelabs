@@ -1433,26 +1433,24 @@
       return matches&&(filter==="All languages"||
         (filter==="Chatterbox"&&v.providers.includes("chatterbox"))||
         (filter==="IndicF5"&&v.providers.includes("indicf5"))||
-        (filter==="Svara TTS"&&v.providers.includes("svara"))||
-        (filter==="OpenRouter TTS"&&v.providers.includes("openrouter")));
+        (filter==="Svara TTS"&&v.providers.includes("svara"));
     });
     if(!list.length)return '<div class="empty-state">No supported languages match your search.</div>';
     return list.map(v=>{
-      const models=v.providers.map(id=>id==="svara"?"Svara":id==="indicf5"?"IndicF5":id==="openrouter"?"OpenRouter TTS":"Chatterbox").join(" · ");
-      const voiceType=v.providers.includes("openrouter")?"Model-specific voice IDs · see Text to speech"
-        :v.providers.includes("svara")?"Male / Female styles"
-          :v.providers.includes("indicf5")?"Reference recording required":"Built-in voice · optional reference";
+      const models=v.providers.filter(id=>id!=="openrouter").map(id=>id==="svara"?"Svara":id==="indicf5"?"IndicF5":"Chatterbox").join(" · ");
+      if(v.providers.includes("openrouter"))return "";
+      const voiceType=v.providers.includes("svara")?"Male / Female styles"
+        :v.providers.includes("indicf5")?"Reference recording required":"Built-in voice · optional reference";
       return '<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+models+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(voiceType)+'</span></div><div class="voice-card-bottom"><small>Auto-detect from your script</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Try in TTS ↗</button></div></article>';
     }).join("");
   }
   function voicesPage() {
-    const filters=["All languages","Chatterbox","Svara TTS","IndicF5","OpenRouter TTS"];
-    const globalLanguageCount=ttsLanguageCatalog.filter(item=>item.providers.includes("openrouter")).length;
+    const filters=["All languages","Chatterbox","Svara TTS","IndicF5"];
     return `
       ${pageHeading("VOICE DISCOVERY","Voice library","Browse real language options from the speech models connected to OpenVoiceLabs.",button("Create speech","text","primary-btn"))}
       <div class="filter-row">${filters.map(f=>'<button class="filter-chip '+(state.voiceFilter===f?"active":"")+'" data-filter="'+f+'">'+f+'</button>').join("")}<label class="search-inline"><input id="voiceSearch" placeholder="Search languages or models…" value="${escapeHtml(state.voiceSearch)}"></label></div>
       <div class="voice-grid" id="voiceGrid">${voiceCards()}</div>
-      <div class="notice">The library includes Chatterbox, Svara and IndicF5 language options, plus ${globalLanguageCount} languages detected from currently available free OpenRouter speech models. Model coverage can change, and not every model supports every language.</div>`;
+      <div class="notice">Browse languages supported by the connected OpenVoiceLabs speech models. Language availability depends on the selected model.</div>`;
   }
   function myVoicesPage() {
     return `
@@ -1519,7 +1517,7 @@
     const special = type==="studio" ? '<div class="studio-toolbar"><span><i class="live-dot"></i> Draft timeline</span><button class="secondary-btn" data-action="studio-add-track">＋ Add track</button></div><div class="timeline-ruler"><span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span></div><div class="timeline-track"><div class="track-label"><b>VO</b><span>Voiceover</span></div><div class="track-lane"><div class="clip clip-voice">Voiceover script</div></div></div><div class="timeline-track"><div class="track-label"><b>♫</b><span>Music</span></div><div class="track-lane"><div class="clip clip-music">Background score</div></div></div><div class="timeline-track"><div class="track-label"><b>✳</b><span>Effects</span></div><div class="track-lane"><div class="clip clip-fx">Atmosphere</div></div></div>' :
       type==="clone" ? '<div class="consent-panel"><strong>Voice permission required</strong><p>Only upload your own voice or a recording you have explicit permission to clone.</p><label class="consent-check"><input id="cloneConsent" type="checkbox"> I confirm I have permission to use this voice.</label></div><div class="field-row"><div><div class="field-label">Voice name</div><input class="input" id="cloneName" placeholder="Studio narrator"></div><div><div class="field-label">Sample language</div><select class="select"><option>Auto detect</option><option>English</option><option>Tamil</option><option>Hindi</option></select></div></div>' :
       type==="agents" ? '<div class="capability-list"><label><input type="checkbox" checked> Answer from a knowledge base</label><label><input type="checkbox"> Transfer to a human agent</label><label><input type="checkbox"> Collect structured information</label></div><div class="agent-test"><div><strong>Agent test</strong><small>Test instructions after connecting a realtime model.</small></div><button class="secondary-btn" data-action="agent-test">Test setup</button></div>' :
-      type==="api" ? '<div class="integration-card"><div class="integration-head"><strong>Text-to-speech</strong><span class="integration-status connected">Connected</span></div><code>POST /api/v1/tts/generate</code><p>Generate speech with Chatterbox, Svara, IndicF5 or live OpenRouter TTS models.</p></div><div class="integration-card"><div class="integration-head"><strong>OpenRouter agent chat</strong><span class="integration-status connected">Connected</span></div><code>POST /api/v1/agents/chat</code><p>Generate natural replies for voice agents.</p></div><div class="integration-card"><div class="integration-head"><strong>Speech catalog</strong><span class="integration-status connected">Connected</span></div><code>GET /api/v1/tts/catalog</code><p>Read built-in language and provider options.</p></div><div class="integration-card"><div class="integration-head"><strong>OpenRouter speech models</strong><span class="integration-status connected">Live catalogue</span></div><code>GET /api/v1/tts/openrouter-models</code><p>Load current OpenRouter TTS models, published voices and supported output formats.</p></div><div class="notice">All app routes require a Firebase ID token. Public API keys, transcription and realtime streaming are not enabled.</div>' :
+      type==="api" ? '<div class="integration-card"><div class="integration-head"><strong>Text-to-speech</strong><span class="integration-status connected">Connected</span></div><code>POST /api/v1/tts/generate</code><p>Generate speech with connected OpenVoiceLabs speech models.</p></div><div class="integration-card"><div class="integration-head"><strong>OpenRouter agent chat</strong><span class="integration-status connected">Connected</span></div><code>POST /api/v1/agents/chat</code><p>Generate natural replies for voice agents.</p></div><div class="integration-card"><div class="integration-head"><strong>Speech catalog</strong><span class="integration-status connected">Connected</span></div><code>GET /api/v1/tts/catalog</code><p>Read built-in language and provider options.</p></div><div class="integration-card"><div class="integration-head"><strong>OpenRouter speech models</strong><span class="integration-status connected">Live catalogue</span></div><code>GET /api/v1/tts/openrouter-models</code><p>Load current OpenRouter TTS models, published voices and supported output formats.</p></div><div class="notice">All app routes require a Firebase ID token. Public API keys, transcription and realtime streaming are not enabled.</div>' :
       type==="usage" ? '<div class="usage-metrics"><div><small>Characters generated</small><strong>—</strong><span>Connect account data</span></div><div><small>Audio minutes</small><strong>—</strong><span>Connect account data</span></div><div><small>Credits remaining</small><strong>—</strong><span>Connect account data</span></div></div><div class="usage-chart"><div class="usage-chart-head"><strong>Usage activity</strong><span>Last 30 days</span></div><div class="usage-bars">'+[28,42,34,58,46,72,51,64,38,80,55,68,44,90,61,49,74,56,82,40,66,52,76,60,92,47,70,57].map(v=>'<i style="--bar:'+v+'%"></i>').join("")+'</div></div>' :
       type==="realtime" ? '<div class="realtime-console"><i class="realtime-indicator"></i><div><strong>Session not started</strong><small>Connect a realtime provider to enable live microphone streaming.</small></div><button class="secondary-btn" data-action="realtime-start">Configure</button></div>' :
       type==="pronunciation" ? '<div class="pronunciation-entry"><div><div class="field-label">Word or phrase</div><input class="input" placeholder="OpenVoiceLabs"></div><div><div class="field-label">Pronunciation</div><input class="input" placeholder="oh-pen voice labs"></div></div>' :
@@ -3037,8 +3035,8 @@ const response = await fetch("https://openvoicelabs-api.onrender.com/api/v1/tts/
   body: JSON.stringify({
     text: "Hello from OpenVoiceLabs",
     language: "auto",
-    provider: "openrouter",
-    model: "fish-audio/s2.1-pro-free:free"
+    provider: "chatterbox",
+    model: "chatterbox-multilingual-v3"
   })
 });
 const audioBlob = await response.blob();`,
@@ -3048,7 +3046,7 @@ firebase_id_token = "<Firebase ID token from your signed-in app>"
 response = requests.post(
     "https://openvoicelabs-api.onrender.com/api/v1/tts/generate",
     headers={"Authorization": f"Bearer {firebase_id_token}"},
-    json={"text": "Hello from OpenVoiceLabs", "language": "auto", "provider": "openrouter", "model": "fish-audio/s2.1-pro-free:free"},
+    json={"text": "Hello from OpenVoiceLabs", "language": "auto", "provider": "chatterbox", "model": "chatterbox-multilingual-v3"},
 )
 response.raise_for_status()
 audio = response.content
