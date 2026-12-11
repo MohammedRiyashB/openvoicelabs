@@ -682,7 +682,7 @@
   function textPage() {
     const selectedStyle=selectedTtsVoiceStyle();
     return `
-      <div class="tts-workspace tts-workspace-neo tts-classic-layout" id="ttsWorkspace">
+      <div class="tts-workspace tts-workspace-neo tts-classic-layout" id="ttsWorkspace" data-tts-engine="fish-audio/s3-pro:free">
         <div class="tts-classic-toolbar">
           <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voices and delivery styles." aria-haspopup="dialog" title="Explore voices and delivery styles">
             <span class="tts-voice-avatar">${ttsIcon("waveform",17)}</span>
