@@ -2091,6 +2091,7 @@
       });
     }
     updateTtsEditor();
+    attachTtsAudioPlayers($("#ttsGenerationList")||document);
     renderOpenRouterModelOptions();
     updateTtsModelHints();
     loadOpenRouterSpeechModels();
