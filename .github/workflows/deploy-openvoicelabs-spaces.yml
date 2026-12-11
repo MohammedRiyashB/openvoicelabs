@@ -1,0 +1,74 @@
+name: Deploy OpenVoiceLabs models to Hugging Face Spaces
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "spaces/openvoicelabs-tts/**"
+      - "spaces/openvoicelabs-qwen/**"
+      - ".github/workflows/deploy-openvoicelabs-spaces.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-openvoicelabs-spaces
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Hugging Face Hub client
+        run: python -m pip install --upgrade huggingface_hub
+      - name: Validate deployment credentials
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          token = os.getenv("HF_TOKEN", "")
+          if not token:
+              sys.exit("Missing GitHub Actions secret HF_TOKEN")
+          print("HF_TOKEN is configured.")
+          PY
+      - name: Deploy Chatterbox TTS Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_folder(
+              folder_path="spaces/openvoicelabs-tts",
+              repo_id="Earthaioa/OpenVoiceLabs-TTS",
+              repo_type="space",
+              commit_message="Deploy OpenVoiceLabs Chatterbox Multilingual V3 API",
+              ignore_patterns=["__pycache__/**", "*.pyc"]
+          )
+          print("TTS Space deployment uploaded.")
+          PY
+      - name: Deploy Qwen3-TTS Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_folder(
+              folder_path="spaces/openvoicelabs-qwen",
+              repo_id="Earthaioa/OpenVoiceLabs-Qwen",
+              repo_type="space",
+              commit_message="Deploy OpenVoiceLabs Qwen3-TTS 0.6B API",
+              ignore_patterns=["__pycache__/**", "*.pyc"]
+          )
+          print("Qwen Space deployment uploaded.")
+          PY
