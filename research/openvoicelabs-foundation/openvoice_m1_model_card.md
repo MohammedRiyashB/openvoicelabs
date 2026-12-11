@@ -1,20 +1,36 @@
 ---
 library_name: transformers
 pipeline_tag: text-to-speech
-license: apache-2.0
-base_model: Qwen/Qwen3-TTS-12Hz-0.6B-Base
+language:
+  - ta
+license: other
 ---
 
 # OpenVoice M1
 
-OpenVoice M1 is the planned trained speech model from OpenVoiceLabs.
+OpenVoice M1 is the planned Tamil-focused speech-generation model from OpenVoiceLabs.
 
-**Status: In development — no trained OpenVoice M1 checkpoint has been published yet.**
+**Status: in development — no trained OpenVoice M1 checkpoint exists in this repository yet.**
 
-The upstream Qwen3-TTS checkpoint is stored separately in [OpenVoiceLabs-Foundation](https://huggingface.co/Earthaioa/OpenVoiceLabs-Foundation) and must not be represented as OpenVoice M1 weights.
+## Target
 
-The final release must include trained weights, config/tokenizer files, data provenance and licence summary, training report, language-by-language evaluation, inference smoke-test results and checksums.
+- Tamil Nadu conversational Tamil.
+- Separate male and female voice options.
+- Natural pacing, pauses, pronunciation and conversational delivery.
+- English/Tamil code-mixing will be evaluated separately rather than assumed.
 
-The initial engineering path uses Qwen3-TTS 0.6B Base fine-tuning. The upstream official recipe currently documents single-speaker fine-tuning. This is not from-scratch multilingual foundation pretraining; supported languages must be measured rather than assumed.
+## Research baseline
 
-Base architecture and checkpoint: [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), subject to upstream licence and notices.
+The current best Tamil-capable baseline candidate is AI4Bharat IndicF5. Its documented inference API conditions generation on a reference audio clip and its exact transcript. It is a baseline for listening/evaluation, not OpenVoice M1 weights.
+
+The earlier Qwen3-TTS experiment is archived as a non-Tamil-compatible path: the official Qwen fine-tuning documentation currently describes single-speaker fine-tuning and its published supported-language list does not include Tamil.
+
+## Training status
+
+Training is intentionally blocked. The project still needs verified access to licensed male/female Tamil speech, a training recipe that demonstrably initializes from the chosen pretrained checkpoint, a held-out validation split, and a successful short-run checkpoint load/inference test.
+
+## Release requirements
+
+A release must include trained weights, exact base checkpoint/revision, model configuration, tokenizer/vocoder files, dataset and speaker provenance, all applicable licence notices, training logs/metrics, Tamil native-speaker evaluation, male/female voice smoke tests, checksums, and a model-loading example.
+
+Do not treat the upstream IndicF5 or Qwen model files as OpenVoice M1.

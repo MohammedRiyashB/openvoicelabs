@@ -1,21 +1,70 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "OpenVoiceLabs Foundation",
   "student_target": {
-    "name": "OpenVoiceLabs-Multilingual-TTS",
-    "base_model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
-    "strategy": "single-student-finetune",
-    "status": "not-trained"
+    "name": "OpenVoice M1",
+    "target_languages": ["ta"],
+    "target_speakers": ["tamil_male", "tamil_female"],
+    "regional_style": "Tamil Nadu conversational Tamil",
+    "baseline_candidate": "ai4bharat/IndicF5",
+    "training_recipe": null,
+    "status": "not-trained",
+    "blockers": [
+      "gated model and dataset access",
+      "pretrained-checkpoint-compatible training implementation not yet verified",
+      "speaker-balanced train/validation manifests not uploaded"
+    ]
   },
   "sources": [
     {
-      "name": "qwen",
+      "name": "qwen3_tts_base",
       "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
       "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
       "license": "apache-2.0",
       "gated": false,
-      "role": "primary_student_base",
-      "approx_bytes": 2511637364
+      "role": "archived_non_tamil_experiment",
+      "approx_bytes": 2511637364,
+      "notes": "Official language list does not include Tamil; official fine-tuning recipe is single-speaker."
+    },
+    {
+      "name": "indicf5",
+      "repo_id": "ai4bharat/IndicF5",
+      "revision": "main-at-audit-time",
+      "license": "mit",
+      "gated": true,
+      "role": "tamil_reference_conditioned_baseline_candidate",
+      "approx_bytes": 1405840389,
+      "notes": "Tamil supported; inference requires reference audio and its exact transcript. Do not use the current public finetune_cli.py without fixing and testing pretrained weight loading."
+    },
+    {
+      "name": "rasa_tamil_dataset",
+      "repo_id": "ai4bharat/Rasa",
+      "revision": "main-at-audit-time",
+      "license": "cc-by-4.0",
+      "gated": true,
+      "role": "candidate_tamil_male_female_training_and_evaluation_data",
+      "approx_bytes": null,
+      "notes": "Tamil Female and Male collections documented separately; retain attribution, source IDs and access terms."
+    },
+    {
+      "name": "indic_parler_tts",
+      "repo_id": "ai4bharat/indic-parler-tts",
+      "revision": "main-at-audit-time",
+      "license": "apache-2.0",
+      "gated": true,
+      "role": "secondary_tamil_voice_benchmark",
+      "approx_bytes": 3753117163,
+      "notes": "Tamil is supported, but model-card speaker tables vary by checkpoint/version; verify actual male/female speaker coverage before selecting."
+    },
+    {
+      "name": "indic_speak",
+      "repo_id": "bodhan-ai/indic-speak",
+      "revision": "main-at-audit-time",
+      "license": "other",
+      "gated": true,
+      "role": "research_only_alternative",
+      "approx_bytes": 7325878240,
+      "notes": "Tamil and native voice inventory are listed, but hosted-service use has additional written-approval/licence conditions; do not deploy without legal review."
     },
     {
       "name": "kokoro",
@@ -29,27 +78,20 @@
     {
       "name": "chatterbox",
       "repo_id": "ResembleAI/chatterbox",
-      "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "revision": "ab55923c27757c90cfcc407baa57dc25a7d25217",
       "license": "mit",
       "gated": false,
       "role": "architecture_and_quality_reference",
       "approx_bytes": 23651094553,
-      "review_required": true
-    },
-    {
-      "name": "orpheus",
-      "repo_id": "canopylabs/orpheus-3b-0.1-ft",
-      "revision": "4206a56e5a68cf6cf96900a8a78acd3370c02eb6",
-      "license": "apache-2.0",
-      "gated": true,
-      "role": "architecture_and_quality_reference",
-      "approx_bytes": 56694154778
+      "notes": "Its current multilingual language map has no Tamil."
     }
   ],
   "policy": {
     "never_merge_incompatible_raw_weights": true,
     "teacher_distillation_requires_terms_and_dataset_clearance": true,
     "require_source_attribution": true,
+    "require_separate_male_female_reference_audio": true,
+    "require_train_validation_source_id_disjointness": true,
     "release_requires_all_gates": true
   }
 }

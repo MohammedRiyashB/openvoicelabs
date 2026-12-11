@@ -1,36 +1,52 @@
 ---
-pretty_name: OpenVoiceLabs Speech Dataset
+pretty_name: OpenVoiceLabs Tamil Male and Female Speech Dataset
 task_categories:
   - text-to-speech
 language:
-  - en
   - ta
 ---
 
-# OpenVoiceLabs Speech Dataset
+# OpenVoiceLabs Tamil Male/Female Speech Dataset
 
-Dataset repository initialized. No training examples are included yet. Training must not start until audio and transcript files are uploaded and validated.
+**Status: initialized but empty.** No training recordings or manifests are currently stored in this repository. The training gate must remain blocked until the two speaker splits have passed validation.
 
-## Required layout
+## Target voices
 
-```text
-audio/speaker_001/reference.wav
-audio/speaker_001/train/utt_000001.wav
-audio/speaker_001/validation/utt_000101.wav
-metadata/train.jsonl
-metadata/validation.jsonl
-```
+- tamil_male: natural Tamil Nadu conversational male speech.
+- tamil_female: natural Tamil Nadu conversational female speech.
 
-Each JSONL row must contain:
+## Canonical layout
 
-```json
-{"audio":"audio/speaker_001/train/utt_000001.wav","text":"Exact spoken words.","ref_audio":"audio/speaker_001/reference.wav"}
-```
+Each speaker has its own reference clip and separate training and validation recordings. Validation examples must never be copied into the training split.
 
-The current Qwen3-TTS fine-tuning path is single-speaker. Use the same consenting speaker across languages in one run; separate speakers require separate runs unless the training architecture changes.
+- audio/tamil_male/reference.wav
+- audio/tamil_male/train/*.wav
+- audio/tamil_male/validation/*.wav
+- audio/tamil_female/reference.wav
+- audio/tamil_female/train/*.wav
+- audio/tamil_female/validation/*.wav
+- metadata/tamil_male_train.jsonl
+- metadata/tamil_male_validation.jsonl
+- metadata/tamil_female_train.jsonl
+- metadata/tamil_female_validation.jsonl
 
-Upload only audio you own or have explicit training and redistribution permission to use. Use clean WAV speech, accurate verbatim transcripts, no overlapping speakers or background music, and keep validation audio separate. Document source and consent without publishing private information.
+Every JSONL row must contain: audio path, exact text transcript, matching ref_audio path, speaker key (tamil_male or tamil_female), source_dataset and source_id.
 
-Important: Qwen3-TTS officially lists Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish and Italian. Tamil is not in that list; Tamil audio alone does not guarantee Tamil support. Tamil needs separate language-coverage research and evaluation before being claimed as supported.
+Example:
 
-No dataset licence is declared until the rights for every source recording are confirmed.
+{"audio":"audio/tamil_male/train/utt_000001.wav","text":"வணக்கம், எப்படி இருக்கீங்க?","ref_audio":"audio/tamil_male/reference.wav","speaker":"tamil_male","source_dataset":"ai4bharat/Rasa","source_id":"original-recording-id"}
+
+## Candidate source
+
+AI4Bharat Rasa documents separate Tamil Female and Male collections, around 29.94 hours and 26.18 hours respectively, and lists CC-BY-4.0. The dataset is gated; users must accept its Hugging Face access terms before downloading. Preserve required attribution and source identifiers. Do not assume that dataset licensing alone grants rights to imitate an identifiable speaker outside the licensed purpose.
+
+- Rasa dataset and access terms: https://huggingface.co/datasets/ai4bharat/Rasa
+- IndicF5 Tamil-capable baseline: https://huggingface.co/ai4bharat/IndicF5
+
+## Quality and rights requirements
+
+Use accurate verbatim transcripts, clean speech, no music or overlapping speakers, and keep the Rasa test split separate as validation. Audio may be 48 kHz; the model pipeline must explicitly resample to its required rate. Keep source metadata and preserve attribution.
+
+The current manifest schema is OpenVoiceLabs' canonical provenance/validation format. It is not a claim that any specific trainer can consume JSONL directly; a model-specific conversion step is required and must be tested before training.
+
+The repository must not declare a final dataset licence until every included source and any additional terms have been reviewed.
