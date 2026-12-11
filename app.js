@@ -564,7 +564,8 @@
       sparkle:'<path d="m12 2 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8z"/>',
       close:'<path d="m6 6 12 12M18 6 6 18"/>',
       chevron:'<path d="m6 9 6 6 6-6"/>',
-      play:'<path d="m8 5 11 7-11 7z"/>'
+      play:'<path d="m8 5 11 7-11 7z"/>',
+      pause:'<path d="M8 5v14M16 5v14"/>'
     };
     return '<svg class="tts-icon tts-icon-'+escapeHtml(name)+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.sparkle)+'</svg>';
   }
@@ -749,7 +750,7 @@
         const active=Math.floor(ratio*bars.length);
         bars.forEach((bar,index)=>bar.classList.toggle("played",index<active));
         if(time)time.textContent=duration>0?formatTtsTime(audio.currentTime)+" / "+formatTtsTime(duration):formatTtsTime(audio.currentTime);
-        play.textContent=audio.paused?"▶":"Ⅱ";
+        play.innerHTML=audio.paused?ttsIcon("play",15):ttsIcon("pause",15);
         play.setAttribute("aria-label",audio.paused?"Play generation":"Pause generation");
       };
       play.addEventListener("click",async()=>{
