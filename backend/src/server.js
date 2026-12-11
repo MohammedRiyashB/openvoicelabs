@@ -645,7 +645,7 @@ app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
     defaultProvider: "auto",
     providers: [
       { id: "chatterbox", name: "Chatterbox Multilingual V3", languages: CHATTERBOX_LANGUAGES, referenceVoiceOptional: true, textLimitPerChunk: 900 },
-      { id: "qwen", name: "Qwen3-TTS 0.6B CustomVoice", languages: Object.keys(QWEN_LANGUAGES), voices: ["Vivian","Serena","Uncle_Fu","Dylan","Eric","Ryan","Aiden","Ono_Anna","Sohee"], textLimitPerChunk: 1200, supportsInstructions: true },
+      { id: "qwen", name: "Qwen3-TTS 0.6B CustomVoice", languages: Object.keys(QWEN_LANGUAGES), voices: ["Vivian","Serena","Uncle_Fu","Dylan","Eric","Ryan","Aiden","Ono_Anna","Sohee"], textLimitPerChunk: 1200, supportsInstructions: false },
       { id: "indicf5", name: "AI4Bharat IndicF5", languages: INDIC_LANGUAGES, referenceVoiceRequired: true, referenceTranscriptRequired: true },
       { id: "svara", name: "Svara TTS", languages: Object.keys(SVARA_LANGUAGES), voices: ["Male","Female"], emotionTags: ["neutral","formal","chat","clear","happy","surprise","sad","fear","anger","disgust"] }
     ],
