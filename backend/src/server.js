@@ -84,24 +84,61 @@ async function fetchOpenRouterChatCatalog(forceRefresh = false) {
 
 let openRouterSpeechCache = { expiresAt: 0, models: [], fetchedAt: null };
 
+// OpenRouter's model pages currently publish these two Fish Audio variants at $0.
+// They are retained as a fail-safe if the catalogue endpoint omits a newly listed
+// free variant or the live discovery request is temporarily unavailable.
+const VERIFIED_FREE_OPENROUTER_TTS_FALLBACKS = [
+  {
+    id: "fish-audio/s2.1-pro-free:free",
+    name: "Fish Audio: S2.1 Pro Free",
+    description: "Verified $0 Fish Audio TTS model for low-volume use.",
+    providers: ["Fish Audio"],
+    voices: [],
+    voiceMode: "prompt",
+    voiceCount: 0,
+    formats: ["mp3", "pcm"],
+    speedRange: { min: 0.5, max: 2 },
+    supportsInstructions: true,
+    languages: [],
+    languageCount: 0,
+    pricing: { prompt: "0", completion: "0" },
+    pricingStatus: "free",
+    isFree: true
+  },
+  {
+    id: "fish-audio/s3-pro:free",
+    name: "Fish Audio: S3 Pro Free",
+    description: "Verified $0 Fish Audio S3 Pro text-to-speech model.",
+    providers: ["Fish Audio"],
+    voices: [],
+    voiceMode: "prompt",
+    voiceCount: 0,
+    formats: ["mp3", "pcm"],
+    speedRange: { min: 0.5, max: 2 },
+    supportsInstructions: true,
+    languages: [],
+    languageCount: 0,
+    pricing: { prompt: "0", completion: "0" },
+    pricingStatus: "free",
+    isFree: true
+  }
+];
+
 async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
   if (!forceRefresh && openRouterSpeechCache.expiresAt > Date.now()) return openRouterSpeechCache;
 
-  // Use the speech-filtered Models API as the source of truth for model IDs and prices.
-  // The Speech Models API enriches each entry with model-specific voices, formats and controls.
   const [modelsResponse, speechResponse] = await Promise.all([
     fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", {
       signal: AbortSignal.timeout(20000)
-    }),
+    }).catch(() => null),
     fetch("https://openrouter.ai/api/v1/audio/speech/models", {
       signal: AbortSignal.timeout(20000)
     }).catch(() => null)
   ]);
-  if (!modelsResponse.ok) {
-    throw new Error("OpenRouter speech pricing catalogue returned HTTP " + modelsResponse.status + ".");
-  }
 
-  const modelsPayload = await modelsResponse.json();
+  const modelsPayload = modelsResponse?.ok
+    ? await modelsResponse.json().catch(() => ({ data: [] }))
+    : { data: [] };
   const speechPayload = speechResponse?.ok
     ? await speechResponse.json().catch(() => ({ data: [] }))
     : { data: [] };
@@ -115,13 +152,17 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
     if (!speechById.has(normalizedId)) speechById.set(normalizedId, speechModel);
   }
 
-  const models = (modelsPayload?.data || [])
+  const speechAliases = {
+    "fish-audio/s2.1-pro-free:free": "fish-audio/s2.1-pro",
+    "fish-audio/s3-pro:free": "fish-audio/s3-pro"
+  };
+  const liveModels = (modelsPayload?.data || [])
     .filter((item) => {
       const architecture = item.architecture || {};
       const inputs = architecture.input_modalities || item.input_modalities || [];
       const outputs = architecture.output_modalities || item.output_modalities || [];
       const isSpeechOutput = Array.isArray(outputs) && outputs.includes("speech");
-      const acceptsText = !Array.isArray(inputs) || !inputs.length || inputs.includes("text");
+      const acceptsText = Array.isArray(inputs) && inputs.includes("text");
       const pricing = item.pricing && typeof item.pricing === "object" ? item.pricing : {};
       const prompt = pricing.prompt;
       const completion = pricing.completion;
@@ -139,7 +180,7 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
     .map((item) => {
       const speechModel = speechById.get(item.id) ||
         speechById.get(normalizeModelId(item.id)) ||
-        speechById.get(String(item.id || "").split(":")[0]) ||
+        speechById.get(speechAliases[item.id]) ||
         {};
       const speechOutput = (speechModel.output_modalities || [])
         .find((modality) => modality.type === "speech") || {};
@@ -177,8 +218,19 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
         pricingStatus: "free",
         isFree: true
       };
-    })
-    .filter((model) => model.isFree === true)
+    });
+
+  // Start with the verified $0 models, then enrich/replace them with live API records.
+  // This keeps the UI and generation validator consistent during transient API failures.
+  const modelsById = new Map(
+    VERIFIED_FREE_OPENROUTER_TTS_FALLBACKS.map((model) => [model.id, { ...model }])
+  );
+  for (const model of liveModels) {
+    const fallback = modelsById.get(model.id) || {};
+    modelsById.set(model.id, { ...fallback, ...model });
+  }
+  const models = [...modelsById.values()]
+    .filter((model) => model.isFree === true && model.pricingStatus === "free")
     .sort((a, b) => a.name.localeCompare(b.name));
 
   openRouterSpeechCache = {
