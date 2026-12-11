@@ -18,7 +18,7 @@ import requests
 
 RENDER_API = os.getenv("OPENVOICELABS_API_URL", "https://openvoicelabs-api.onrender.com").rstrip("/")
 ACESTEP_API = os.getenv("ACESTEP_API_URL", "http://127.0.0.1:8001").rstrip("/")
-POLL_SECONDS = int(os.getenv("WORKER_POLL_SECONDS", "8"))
+POLL_SECONDS = float(os.getenv("WORKER_POLL_SECONDS", "3"))
 TASK_TIMEOUT_SECONDS = int(os.getenv("ACESTEP_TASK_TIMEOUT", "900"))
 
 
@@ -86,7 +86,7 @@ def submit_to_acestep(job: dict) -> tuple[bytes, dict]:
         rows = json_data(queried)
         row = rows[0] if isinstance(rows, list) and rows else None
         if not row:
-            time.sleep(5)
+            time.sleep(2.5)
             continue
 
         status = int(row.get("status", 0))
@@ -103,7 +103,7 @@ def submit_to_acestep(job: dict) -> tuple[bytes, dict]:
                 parsed = raw_result
             task_result = parsed[0] if isinstance(parsed, list) and parsed else parsed
             break
-        time.sleep(5)
+        time.sleep(2.5)
 
     if not task_result:
         raise TimeoutError(f"ACE-Step task {task_id} exceeded {TASK_TIMEOUT_SECONDS} seconds.")
