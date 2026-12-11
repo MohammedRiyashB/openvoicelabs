@@ -1354,12 +1354,13 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   });
 
   try {
+    const generationText = requestedTurns.length ? requestedTurns.map(turn => turn.text).join("\n\n") : text;
     const space = provider === "qwen" ? QWEN_SPACE : (provider === "indicf5" ? INDICF5_SPACE : (provider === "svara" ? SVARA_SPACE : CHATTERBOX_SPACE));
     const endpointName = provider === "qwen" ? "generate_qwen" : (provider === "indicf5" ? "synthesize_speech" : (provider === "svara" ? "generate_speech" : "generate_tts_audio"));
     const client = await getSpaceClient(space);
     const endpoint = await getSpaceEndpoint(space, endpointName);
     const refFile = referenceBuffer ? handle_file(referenceBuffer) : null;
-    const chunks = splitText(text, provider === "qwen" ? 1200 : (provider === "indicf5" ? 420 : (provider === "svara" ? 240 : 900)));
+    const chunks = splitText(generationText, provider === "qwen" ? 1200 : (provider === "indicf5" ? 420 : (provider === "svara" ? 240 : 900)));
     const audioBuffers = [];
     for (const chunk of chunks) {
       let prediction;
