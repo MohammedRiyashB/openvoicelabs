@@ -72,10 +72,11 @@ with gr.Blocks(title="OpenVoiceLabs Qwen3-TTS") as demo:
         language = gr.Dropdown(LANGUAGES, value="English", label="Language")
         speaker = gr.Dropdown(SPEAKERS, value="Ryan", label="Voice")
     gr.Markdown("0.6B CustomVoice uses built-in voice styles. Instruction-based style control requires the 1.7B model.")
+    instruction = gr.Textbox(label="Instruction (optional)", placeholder="Not applied by the 0.6B checkpoint; kept for backend API compatibility.")
     generate = gr.Button("Generate speech", variant="primary")
     output = gr.Audio(type="filepath", label="Generated speech")
     generate.click(
-        generate_qwen, inputs=[text, language, speaker], outputs=output,
+        generate_qwen, inputs=[text, language, speaker, instruction], outputs=output,
         api_name="generate_qwen"
     )
 
