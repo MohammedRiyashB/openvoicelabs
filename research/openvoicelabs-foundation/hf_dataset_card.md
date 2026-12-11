@@ -41,7 +41,8 @@ Example:
 AI4Bharat Rasa documents separate Tamil Female and Male collections, around 29.94 hours and 26.18 hours respectively, and lists CC-BY-4.0. The dataset is gated; users must accept its Hugging Face access terms before downloading. Preserve required attribution and source identifiers. Do not assume that dataset licensing alone grants rights to imitate an identifiable speaker outside the licensed purpose.
 
 - Rasa dataset and access terms: https://huggingface.co/datasets/ai4bharat/Rasa
-- IndicF5 Tamil-capable baseline: https://huggingface.co/ai4bharat/IndicF5
+- AI4Bharat Indic-TTS Tamil male/female baseline: https://github.com/AI4Bharat/Indic-TTS
+- IndicF5 Tamil reference-conditioned benchmark: https://huggingface.co/ai4bharat/IndicF5
 
 ## Quality and rights requirements
 

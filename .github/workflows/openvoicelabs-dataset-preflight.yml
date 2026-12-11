@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "research/openvoicelabs-foundation/hf_dataset_card.md"
+      - "research/openvoicelabs-foundation/foundation_model_card.md"
       - "research/openvoicelabs-foundation/openvoice_m1_model_card.md"
       - "research/openvoicelabs-foundation/validate_hf_dataset.py"
       - ".github/workflows/openvoicelabs-dataset-preflight.yml"
@@ -40,6 +41,13 @@ jobs:
           from huggingface_hub import HfApi
           api = HfApi(token=os.environ["HF_TOKEN"])
           api.upload_file(
+              path_or_fileobj="research/openvoicelabs-foundation/foundation_model_card.md",
+              path_in_repo="README.md",
+              repo_id="Earthaioa/OpenVoiceLabs-Foundation",
+              repo_type="model",
+              commit_message="Clarify archived upstream foundation weights and licences",
+          )
+          api.upload_file(
               path_or_fileobj="research/openvoicelabs-foundation/hf_dataset_card.md",
               path_in_repo="README.md",
               repo_id="Earthaioa/OpenVoiceLabs-Dataset",
@@ -53,7 +61,7 @@ jobs:
               repo_type="model",
               commit_message="Document OpenVoice M1 development status",
           )
-          print("Hugging Face dataset and OpenVoice M1 cards published.")
+          print("Hugging Face Foundation, dataset and OpenVoice M1 cards published.")
           PY
 
       - name: Validate training audio and manifests
