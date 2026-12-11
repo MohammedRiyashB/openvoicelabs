@@ -120,12 +120,17 @@ jobs:
           }
           if (!backend.includes('app.post("/api/v1/tts/prompt"') ||
               !backend.includes("const TTS_PROMPT_PRESETS =") ||
-              !backend.includes('const candidates = [...new Set(["openrouter/free"') ||
+              !backend.includes('requestModel("openrouter/free")') ||
+              !backend.includes("freeModels.slice(0, 2)") ||
               !app.includes("async function generateTtsPrompt(") ||
               !app.includes("shuffleTtsPromptPresetIds()") ||
               !app.includes('presetId==="overlap"') ||
-              !app.includes("speaker:index+1")) {
-            fail("TTS prompt cards must generate shuffled fresh scripts through free OpenRouter models, including two-speaker dialogue.");
+              !app.includes("speaker:index+1") ||
+              !app.includes('status.textContent="Writing your script…"') ||
+              !app.includes('status.textContent="Your script is ready. You can edit it now."') ||
+              app.includes("Writing a fresh script with a free OpenRouter AI model") ||
+              app.includes('<span>Creating…</span>')) {
+            fail("TTS prompt cards must write fresh scripts through free models with simple status text, safe cleanup and two-speaker dialogue.");
           }
           for (const id of ["ttsOpenRouterVoiceSearch",
                             "agentChatModel", "agentSpeechModel", "agentSpeechModelOptions",
