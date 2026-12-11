@@ -17,7 +17,7 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 os.environ["TORCHAUDIO_USE_TORCHCODEC"] = "0"
 os.environ["SERVICE_MODE_DIT_MODEL"] = "acestep-v15-turbo"
 os.environ["SERVICE_MODE_DIT_MODEL_2"] = ""
-os.environ["SERVICE_MODE_LM_MODEL"] = "acestep-5Hz-lm-0.6B"
+os.environ["SERVICE_MODE_LM_MODEL"] = "acestep-5Hz-lm-1.7B"
 
 for proxy_name in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
     os.environ.pop(proxy_name, None)
@@ -50,7 +50,7 @@ from acestep.inference import GenerationConfig, GenerationParams, generate_music
 from acestep.llm_inference import LLMHandler
 
 DIT_MODEL = "acestep-v15-turbo"
-LM_MODEL = "acestep-5Hz-lm-0.6B"
+LM_MODEL = "acestep-5Hz-lm-1.7B"
 MAX_DURATION_SECONDS = 60
 
 
