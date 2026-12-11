@@ -385,6 +385,65 @@ app.get("/api/health", (_req, res) => res.json({
   }
 }));
 
+// Live, read-only probe: verifies the Render secret authenticates with OpenRouter
+// and that OpenRouter currently lists at least one free text-to-speech model.
+app.get("/api/health/openrouter", async (_req, res) => {
+  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
+    status: "not_configured",
+    provider: "OpenRouter",
+    connected: false
+  });
+  try {
+    const upstream = await fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", {
+      headers: { Authorization: "Bearer " + process.env.OPENROUTER_API_KEY },
+      signal: AbortSignal.timeout(15000)
+    });
+    const payload = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error("OpenRouter health probe failed:", upstream.status);
+      return res.status(upstream.status === 401 || upstream.status === 403 ? 503 : 502).json({
+        status: "unavailable",
+        provider: "OpenRouter",
+        connected: false,
+        reason: upstream.status === 401 || upstream.status === 403 ? "api_key_rejected" : "catalogue_unavailable"
+      });
+    }
+    const freeSpeechModelCount = (payload?.data || []).filter((item) => {
+      const architecture = item.architecture || {};
+      const inputs = architecture.input_modalities || item.input_modalities || [];
+      const outputs = architecture.output_modalities || item.output_modalities || [];
+      const pricing = item.pricing || {};
+      const hasPublishedPrices = pricing.prompt !== undefined && pricing.prompt !== null &&
+        pricing.completion !== undefined && pricing.completion !== null;
+      const allPricesZero = Object.values(pricing).every((value) => {
+        if (value === null || value === undefined || value === "") return true;
+        const amount = Number(value);
+        return Number.isFinite(amount) && amount === 0;
+      });
+      return inputs.includes("text") && outputs.includes("speech") &&
+        hasPublishedPrices && Number(pricing.prompt) === 0 &&
+        Number(pricing.completion) === 0 && allPricesZero;
+    }).length;
+    res.set("Cache-Control", "no-store").json({
+      status: "ok",
+      provider: "OpenRouter",
+      connected: true,
+      authenticated: true,
+      freeSpeechModelCount,
+      checkedAt: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error("OpenRouter health probe error:", error.message);
+    res.status(error.name === "TimeoutError" ? 504 : 502).json({
+      status: "unavailable",
+      provider: "OpenRouter",
+      connected: false,
+      reason: error.name === "TimeoutError" ? "probe_timeout" : "upstream_unreachable"
+    });
+  }
+});
+
+
 app.post("/api/v1/tts/demo", rateLimit({
   windowMs: 10 * 60 * 1000,
   limit: 8,
