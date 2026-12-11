@@ -9,7 +9,9 @@ import { Client, handle_file } from "@gradio/client";
 
 const app = express();
 const PORT = Number(process.env.PORT || 10000);
-const CHATTERBOX_SPACE = process.env.HF_TTS_SPACE || "ResembleAI/Chatterbox-Multilingual-TTS";
+const CHATTERBOX_SPACE = process.env.HF_TTS_SPACE || "Earthaioa/OpenVoiceLabs-TTS";
+const QWEN_SPACE = process.env.HF_QWEN_TTS_SPACE || "Earthaioa/OpenVoiceLabs-Qwen";
+const QWEN_LANGUAGES = { en:"English", zh:"Chinese", ja:"Japanese", ko:"Korean", de:"German", fr:"French", ru:"Russian", pt:"Portuguese", es:"Spanish", it:"Italian" };
 const INDICF5_SPACE = process.env.HF_INDIC_TTS_SPACE || "ai4bharat/IndicF5";
 const HF_TOKEN = process.env.HF_TOKEN || "";
 const spaceClients = new Map();
@@ -642,7 +644,8 @@ app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
   res.json({
     defaultProvider: "auto",
     providers: [
-      { id: "chatterbox", name: "Chatterbox Multilingual", languages: CHATTERBOX_LANGUAGES, referenceVoiceOptional: true, textLimitPerChunk: 300 },
+      { id: "chatterbox", name: "Chatterbox Multilingual V3", languages: CHATTERBOX_LANGUAGES, referenceVoiceOptional: true, textLimitPerChunk: 900 },
+      { id: "qwen", name: "Qwen3-TTS 0.6B CustomVoice", languages: Object.keys(QWEN_LANGUAGES), voices: ["Vivian","Serena","Uncle_Fu","Dylan","Eric","Ryan","Aiden","Ono_Anna","Sohee"], textLimitPerChunk: 1200, supportsInstructions: true },
       { id: "indicf5", name: "AI4Bharat IndicF5", languages: INDIC_LANGUAGES, referenceVoiceRequired: true, referenceTranscriptRequired: true },
       { id: "svara", name: "Svara TTS", languages: Object.keys(SVARA_LANGUAGES), voices: ["Male","Female"], emotionTags: ["neutral","formal","chat","clear","happy","surprise","sad","fear","anger","disgust"] }
     ],
@@ -650,6 +653,7 @@ app.get("/api/v1/tts/catalog", requireFirebaseUser, (_req, res) => {
       code, name,
       providers: [
         ...(CHATTERBOX_LANGUAGES.includes(code) ? ["chatterbox"] : []),
+        ...(Object.hasOwn(QWEN_LANGUAGES, code) ? ["qwen"] : []),
         ...(INDIC_LANGUAGES.includes(code) ? ["indicf5"] : []),
         ...(Object.hasOwn(SVARA_LANGUAGES, code) ? ["svara"] : [])
       ]
@@ -1304,8 +1308,11 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   });
   let provider = requestedProvider;
   if (provider === "auto") provider = Object.hasOwn(SVARA_LANGUAGES, language) ? "svara" : (CHATTERBOX_LANGUAGES.includes(language) ? "chatterbox" : "indicf5");
-  if (!["chatterbox","indicf5","svara"].includes(provider)) return res.status(400).json({
-    error: "unsupported_provider", message: "Choose Auto, Chatterbox Multilingual, AI4Bharat IndicF5 or Svara TTS."
+  if (!["chatterbox","indicf5","svara","qwen"].includes(provider)) return res.status(400).json({
+    error: "unsupported_provider", message: "Choose Auto, Chatterbox Multilingual V3, Qwen3-TTS, AI4Bharat IndicF5 or Svara TTS."
+  });
+  if (provider === "qwen" && !Object.hasOwn(QWEN_LANGUAGES, language)) return res.status(400).json({
+    error: "language_provider_mismatch", message: "Qwen3-TTS supports Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish and Italian."
   });
   if (provider === "chatterbox" && !CHATTERBOX_LANGUAGES.includes(language)) return res.status(400).json({
     error: "language_provider_mismatch", message: "That language is not available in Chatterbox. Choose Auto or AI4Bharat IndicF5."
@@ -1347,12 +1354,12 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   });
 
   try {
-    const space = provider === "indicf5" ? INDICF5_SPACE : (provider === "svara" ? SVARA_SPACE : CHATTERBOX_SPACE);
-    const endpointName = provider === "indicf5" ? "synthesize_speech" : (provider === "svara" ? "generate_speech" : "generate_tts_audio");
+    const space = provider === "qwen" ? QWEN_SPACE : (provider === "indicf5" ? INDICF5_SPACE : (provider === "svara" ? SVARA_SPACE : CHATTERBOX_SPACE));
+    const endpointName = provider === "qwen" ? "generate_qwen" : (provider === "indicf5" ? "synthesize_speech" : (provider === "svara" ? "generate_speech" : "generate_tts_audio"));
     const client = await getSpaceClient(space);
     const endpoint = await getSpaceEndpoint(space, endpointName);
     const refFile = referenceBuffer ? handle_file(referenceBuffer) : null;
-    const chunks = splitText(text, provider === "indicf5" ? 420 : (provider === "svara" ? 240 : 280));
+    const chunks = splitText(text, provider === "qwen" ? 1200 : (provider === "indicf5" ? 420 : (provider === "svara" ? 240 : 900)));
     const audioBuffers = [];
     for (const chunk of chunks) {
       let prediction;
@@ -1362,6 +1369,10 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
         const styledText = emotion === "neutral" ? chunk : chunk + " <" + emotion + ">";
         const SvaraTemp = Math.max(0.3, Math.min(1.2, temperature));
         prediction = await client.predict(endpoint, [SVARA_LANGUAGES[language], gender, styledText, SvaraTemp, pace, 1.1, 2048]);
+      } else if (provider === "qwen") {
+        const speaker = typeof req.body?.voice === "string" ? req.body.voice : "Ryan";
+        const instruction = typeof req.body?.instructions === "string" ? req.body.instructions.slice(0, 500) : (typeof req.body?.instruction === "string" ? req.body.instruction.slice(0, 500) : "");
+        prediction = await client.predict(endpoint, [chunk, QWEN_LANGUAGES[language], speaker, instruction]);
       } else {
         prediction = await client.predict(endpoint, [chunk, language, refFile, exaggeration, temperature, seed, pace]);
       }
