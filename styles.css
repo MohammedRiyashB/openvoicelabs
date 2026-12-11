@@ -5038,3 +5038,14 @@ body.workspace-home-screen .ovl-quickstart-card.neo-motion-ready{
     opacity:1;transform:none;transition:none;
   }
 }
+
+
+/* Render → Hugging Face TTS connection status and native model controls */
+.tts-backend-connection{display:flex;align-items:center;gap:8px;margin:10px 0 14px;padding:11px 13px;border:1px solid var(--line,#d8d2c8);border-radius:10px;background:var(--surface-soft,#f7f5f0);font-size:12px;line-height:1.45;color:var(--ink,#222);overflow-wrap:anywhere}
+.tts-backend-connection[data-status="connected"]{border-color:#65a879;background:rgba(73,160,99,.08)}
+.tts-backend-connection[data-status="partial"],.tts-backend-connection[data-status="disconnected"]{border-color:#d69a4a;background:rgba(214,154,74,.09)}
+.tts-native-voice-control:empty{display:none}
+.tts-qwen-speaker-field{display:grid;gap:7px;margin:0 0 14px;padding:13px;border:1px solid var(--line,#d8d2c8);border-radius:10px}
+.tts-qwen-speaker-field>span{font-size:12px;font-weight:700;letter-spacing:.02em}
+.tts-qwen-speaker-field select{width:100%;min-height:42px}
+.tts-qwen-speaker-field small{font-size:11px;line-height:1.45;color:var(--muted,#777)}
