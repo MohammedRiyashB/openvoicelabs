@@ -1,10 +1,10 @@
-# Keep PyTorch and torchaudio ABI-matched on Hugging Face ZeroGPU.
-torch==2.8.0
-torchaudio==2.8.0
+# Hugging Face ZeroGPU preinstalls its supported CUDA PyTorch build.
+# Leave torch unpinned; install the matching torchaudio wheel from the same release.
 transformers==4.57.3
 accelerate==1.12.0
 einops
 librosa
+torchaudio
 soundfile
 sox
 onnxruntime
