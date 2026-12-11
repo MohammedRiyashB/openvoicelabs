@@ -1,0 +1,71 @@
+# Tamil baseline notebook — deep logic audit
+
+Audit date: 2026-12-11  
+Notebook build: OVL-TAMIL-BASELINE-AUDIT-2026-12-11-R2
+
+## Scope
+
+Reviewed the complete OpenVoice M1 Tamil baseline notebook, its automated contract tests, and the pinned upstream implementations:
+- AI4Bharat Indic-TTS inference README and sample.
+- AI4Bharat Indic-TTS model/training source.
+- Pinned gokulkarthik/TTS Synthesizer, ForwardTTS and SpeakerManager.
+- Pinned gokulkarthik/Trainer setup metadata and requirements.
+
+## Findings and changes
+
+### 1. Stale Colab copies caused the reported NameError
+
+The error traceback referenced an extraction cell that launched a subprocess using VENV_PY before that variable had been defined. That was no longer the current extraction-cell design in the repository. The old Colab tab/runtime was executing stale source.
+
+The updated notebook prints a unique build ID in its first cell. The extraction cell inspects the speaker file using Colab's already imported PyTorch and does not depend on VENV_PY. The inference cell reconstructs VENV_PY locally before launching the isolated interpreter.
+
+### 2. Speaker-map loading needed a real config fix
+
+The pinned Coqui implementation constructs the FastPitch SpeakerManager from config. SpeakerManager.init_from_config reads model_args.speakers_file (or its top-level config fallback). The Synthesizer tts_speakers_file constructor argument is not, by itself, the path used by SpeakerManager.init_from_config to read the speaker IDs.
+
+The updated inference cell:
+1. Reads the actual extracted FastPitch config.
+2. Sets model_args.speakers_file and the compatible speaker_file aliases to the extracted speakers.pth path in a temporary runtime config.
+3. Loads the FastPitch and HiFi-GAN checkpoints with the pinned Synthesizer.
+4. Asserts the loaded SpeakerManager contains male and female and that the loaded map exactly matches speakers.pth.
+5. Asserts the FastPitch emb_g speaker embedding exists and each selected ID is within its row range.
+
+### 3. The GPU check was happening in the wrong interpreter
+
+The notebook uses a separate Python 3.10 environment because the pinned legacy Coqui TTS fork refuses Python 3.11 or newer. Checking CUDA only in Colab's default interpreter did not prove that the isolated Python 3.10 environment could access the GPU.
+
+The updated install step imports TTS and explicitly asserts CUDA visibility inside the isolated interpreter that performs checkpoint loading and synthesis.
+
+### 4. Static CI was not runtime inference
+
+Previous tests compiled notebook cells and inspected text markers. They could not prove that packages install, checkpoints load, the speaker map resolves, or audio is generated.
+
+The updated notebook adds runtime gates for:
+- Python 3.10 and pinned TTS imports.
+- CUDA visibility inside the isolated runtime.
+- The existence and validity of both speaker IDs.
+- The loaded speaker manager and speaker-embedding row range.
+- Non-empty finite audio arrays and plausible duration.
+- WAV file creation and reopening with the expected sample rate and frames.
+
+GitHub CI remains a static code/contract test. The GPU/audio gates pass only after an actual Colab run.
+
+### 5. Dependency cleanup
+
+The TTS fork requires Python <3.11. The notebook preserves Colab's system PyTorch and installs the legacy stack in its own Python 3.10 environment. It uses matching Torch 2.0.1 / TorchAudio 2.0.2 CUDA 11.8 wheels. torchvision was removed because the baseline inference code does not import or use it. tensorboardX is pinned to 2.5.1 alongside protobuf 3.19.6 to respect the pinned Trainer requirement protobuf <3.20. Training-only optional dependencies are not installed for this inference-only notebook.
+
+### 6. Checkpoint reuse and file validation
+
+The notebook checks the exact expected Tamil archive size, keeps the archive if already valid, checks ZIP paths before extraction, and skips extraction when all five required non-empty model/config files are already present. It validates the speaker file before model construction.
+
+## Confirmed from upstream source
+
+- AI4Bharat's inference documentation lists Tamil's native region as Tamil Nadu and provides male/female speakers.
+- Its Tamil sample initializes FastPitch with speakers.pth plus the HiFi-GAN vocoder.
+- The pinned Coqui Synthesizer accepts speaker_name and maps it through SpeakerManager.ids.
+- The pinned ForwardTTS creates its speaker embedding from the loaded speaker manager.
+- The notebook is a baseline inference test. It does not fine-tune, train, or publish OpenVoice M1.
+
+## Remaining unverified item
+
+No interactive Colab T4 kernel is available to this audit session. The updated notebook has not been executed against the user's live Colab runtime and the 1.52 GB checkpoint in this session. A successful static CI run cannot prove successful GPU inference or Tamil voice quality. The notebook must finish both synthesis cells and generate/reopen both WAV files before runtime success can be claimed.
