@@ -909,6 +909,7 @@
     const body=$("#modalBody"),backdrop=$("#modalBackdrop"),modal=$("#modalBackdrop .modal");
     if(!body||!backdrop||!modal)return;
     backdrop.classList.add("tts-sheet-backdrop");modal.classList.add("tts-sheet-modal");
+    modal.classList.toggle("tts-language-modal",kind==="languages");
     if(kind==="voices"){
       const tab=state.ttsVoiceTab||"explore";
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
@@ -2089,7 +2090,7 @@
   function closeModal(){
     $("#modalBackdrop").classList.remove("open","tts-sheet-backdrop");
     $("#modalBackdrop").setAttribute("aria-hidden","true");
-    $("#modalBackdrop .modal")?.classList.remove("tts-sheet-modal");
+    $("#modalBackdrop .modal")?.classList.remove("tts-sheet-modal","tts-language-modal");
   }
   function readAudioDataUrl(file){
     return new Promise((resolve,reject)=>{
