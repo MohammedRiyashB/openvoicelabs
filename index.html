@@ -2,52 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f0e5">
-  <meta name="description" content="OpenVoiceLabs is a playful sound studio for expressive speech, audio creation and voice experiences. Make something people can hear.">
-  <meta name="application-name" content="OpenVoice Labs">
-  <meta name="apple-mobile-web-app-title" content="OpenVoice Labs">
+  <meta name="description" content="OpenVoiceLabs Music Studio — shape song ideas, lyrics, genres and moods in one creative workspace.">
+  <meta name="application-name" content="OpenVoiceLabs Music">
+  <meta name="apple-mobile-web-app-title" content="OpenVoiceLabs Music">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" type="image/png" sizes="64x64" href="/openvoicelabs-icon-64.png?v=20261211-remove-image-video-tools-1">
-  <link rel="icon" type="image/png" sizes="192x192" href="/openvoicelabs-icon-192.png?v=20261211-remove-image-video-tools-1">
-  <link rel="apple-touch-icon" sizes="192x192" href="/openvoicelabs-icon-192.png?v=20261211-remove-image-video-tools-1">
-  <link rel="manifest" href="/manifest.webmanifest?v=20261211-remove-image-video-tools-1">
-  <script>
-    (function () {
-      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-      if (window.location.hash) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
-      window.addEventListener("hashchange", function () {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      });
-    })();
-  </script>
-  <title>OpenVoiceLabs — Make something people can hear</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/openvoicelabs-icon-64.png?v=music-studio-1">
+  <link rel="icon" type="image/png" sizes="192x192" href="/openvoicelabs-icon-192.png?v=music-studio-1">
+  <link rel="apple-touch-icon" sizes="192x192" href="/openvoicelabs-icon-192.png?v=music-studio-1">
+  <link rel="manifest" href="/manifest.webmanifest?v=music-studio-1">
+  <title>OpenVoiceLabs Music — Create a song</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261211-hf-spaces-render-tts-1">
-  <link rel="stylesheet" href="/neo-brutal.css?v=20261211-remove-image-video-tools-1">
-  <link rel="stylesheet" href="/neo-brutal-workspace.css?v=20261211-remove-image-video-tools-1">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/music-studio.css?v=20261211-music-studio-1">
 </head>
-<body class="app-booting">
-  <div class="app-shell">
-    <div class="main-area">
-      <main class="page-wrap" id="pageContent" tabindex="-1"></main>
-    </div>
-  </div>
-  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-      <div id="modalBody"></div>
-    </section>
-  </div>
-  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+<body>
+  <div id="app"></div>
   <script src="/__/firebase/8.10.1/firebase-app.js"></script>
   <script src="/__/firebase/8.10.1/firebase-auth.js"></script>
   <script src="/__/firebase/init.js"></script>
   <script>window.OPENVOICELABS_API_URL = "https://openvoicelabs-api.onrender.com";</script>
-  <script src="/app.js?v=20261211-hf-spaces-render-tts-1"></script>
+  <script src="/app.js?v=20261211-music-studio-1"></script>
 </body>
 </html>
