@@ -841,10 +841,19 @@
     state.ttsLanguageSearch="";
     state.ttsRecentLanguages=[code,...(state.ttsRecentLanguages||[]).filter(value=>value!==code)].slice(0,8);
     try{localStorage.setItem("ovl-tts-recent-languages",JSON.stringify(state.ttsRecentLanguages));}catch(_){}
-    const label=document.querySelector(".tts-language-pill-label");
-    if(label)label.textContent=item.name;
-    const trigger=document.querySelector('[data-action="tts-open-languages"]');
-    if(trigger)trigger.setAttribute("aria-label","Speech language: "+item.name+". Change language.");
+    const workspace=$("#ttsWorkspace");
+    const label=workspace?.querySelector(".tts-language-pill-label");
+    if(label){
+      label.textContent=item.name;
+      label.title=item.name;
+      label.hidden=false;
+    }
+    const trigger=workspace?.querySelector('[data-action="tts-open-languages"]');
+    if(trigger){
+      trigger.setAttribute("aria-label","Speech language: "+item.name+". Change language.");
+      trigger.setAttribute("title","Selected language: "+item.name);
+      trigger.dataset.selectedLanguage=code;
+    }
     closeModal();
   }
   function bindTtsViewport(){
