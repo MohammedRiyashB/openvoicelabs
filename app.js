@@ -681,20 +681,8 @@
     return safe.replace(/\[[^\]\n]{1,48}\]/g,tag=>'<span class="tts-inline-tag">'+tag+'</span>').replace(/\n/g,"<br>");
   }
 
-  function renderTtsTagBackdrop(value){
-    const safe=escapeHtml(value||"");
-    return safe.replace(/\[[^\]\n]{1,48}\]/g,tag=>'<span class="tts-inline-tag">'+tag+'</span>').replace(/\n/g,"<br>");
-  }
   function selectedTtsVoiceStyle(id){
     return ttsVoiceStyles.find(style=>style.id===(id||state.ttsVoiceStyle))||ttsVoiceStyles[0];
-  }
-  function renderTtsSpeakerTurns(){
-    return (state.ttsTurns||[]).map((turn,index)=>{
-      const options=ttsVoiceStyles.filter(style=>style.id!=="natural").map(style=>'<option value="'+escapeHtml(style.id)+'" '+(turn.style===style.id?'selected':'')+'>'+escapeHtml(style.name)+'</option>').join("");
-      return '<section class="tts-speaker-turn" data-turn-id="'+escapeHtml(turn.id)+'">'+
-        '<div class="tts-speaker-turn-head"><strong>Speaker '+(index+2)+'</strong><label><span class="sr-only">Voice style</span><select class="tts-turn-style" data-tts-turn-style>'+options+'</select></label><button type="button" data-action="tts-remove-speaker" data-turn-id="'+escapeHtml(turn.id)+'" aria-label="Remove speaker">×</button></div>'+
-        '<textarea class="tts-turn-input" data-tts-turn-text maxlength="5000" placeholder="Write this speaker’s line…">'+escapeHtml(turn.text||"")+'</textarea></section>';
-    }).join("");
   }
   function renderTtsGenerationCards(){
     const items=state.ttsHistory||[];
@@ -718,9 +706,6 @@
           '<button type="button" class="tts-continue-trigger" data-action="tts-toggle-handoff" data-generation-id="'+escapeHtml(item.id)+'" aria-expanded="false">Continue in… '+ttsIcon("chevron",14)+'</button>'+
           '<div class="tts-continue-menu" data-generation-menu="'+escapeHtml(item.id)+'" hidden>'+
             '<button type="button" data-action="tts-handoff" data-target="dubbing" data-generation-id="'+escapeHtml(item.id)+'">Dubbing</button>'+
-            '<button type="button" data-action="tts-handoff" data-target="soundfx" data-generation-id="'+escapeHtml(item.id)+'">Sound effects</button>'+
-            '<button type="button" data-action="tts-handoff" data-target="music" data-generation-id="'+escapeHtml(item.id)+'">Music</button>'+
-            '<button type="button" data-action="tts-handoff" data-target="media" data-generation-id="'+escapeHtml(item.id)+'">Image & video</button>'+
             '<button type="button" data-action="tts-handoff" data-target="isolator" data-generation-id="'+escapeHtml(item.id)+'">Voice isolator</button>'+
             '<button type="button" data-action="tts-handoff" data-target="changer" data-generation-id="'+escapeHtml(item.id)+'">Voice changer</button>'+
             '<button type="button" data-action="tts-handoff" data-target="transcribe" data-generation-id="'+escapeHtml(item.id)+'">Speech to text</button>'+
@@ -798,7 +783,7 @@
       state.ttsText="";
       return state.ttsTurns[1].id;
     }
-    if(state.ttsTurns.length>=12){toast("You can add up to 12 dialogue turns.");return "";}
+    if(state.ttsTurns.length>=5){toast("You can add up to five dialogue turns.");return "";}
     const last=state.ttsTurns[state.ttsTurns.length-1];
     const speaker=Number(last.speaker)===1?2:1;
     const id="turn-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);
@@ -964,10 +949,13 @@
     (state.ttsTurns||[]).forEach(turn=>{const text=String(turn.text||"").trim();if(text)turns.push({text,style:turn.style||"warm"});});
     return turns;
   }
-  function buildTtsInstructions(styleId,extra=""){
+  function buildTtsInstructions(styleId,extra="",speakerNumber=null){
     const style=selectedTtsVoiceStyle(styleId),language=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"";
     const languageDirection=language&&state.ttsLanguage!=="auto"?"Speak in "+language+".":"";
-    return [languageDirection,style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
+    const speakerDirection=speakerNumber
+      ?"This is Speaker "+speakerNumber+" in an ordered dialogue. Keep this speaker's delivery consistent within their turns and clearly distinct in performance from the other speaker."
+      :"";
+    return [languageDirection,speakerDirection,style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
   }
   async function autoTagTtsText(){
     const isDialogue=state.ttsTurns.length>0;
@@ -1646,7 +1634,7 @@
     const pages={signin:authPage,signup:authPage,home:homePage,apphome:appHomePage,apps:appsPage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
     let content=(pages[state.page]||homePage)();
     const appPage=isProtectedPage(state.page);
-    if(state.ttsHandoffAudioBlob&&["dubbing","changer","transcribe","isolator","music","soundfx","media"].includes(state.page)){
+    if(state.ttsHandoffAudioBlob&&["dubbing","changer","transcribe","isolator"].includes(state.page)){
       content='<section class="tts-handoff-banner"><div class="tts-handoff-icon">'+ttsIcon("waveform",20)+'</div><div class="tts-handoff-copy"><strong>Voiceover attached</strong><span>'+escapeHtml(state.ttsHandoffAudioName||"Generated audio")+' · Ready to use in this workflow</span><audio controls preload="none" src="'+escapeHtml(state.ttsHandoffAudioUrl||"")+'"></audio></div><button type="button" data-action="tts-clear-handoff" aria-label="Remove attached audio">'+ttsIcon("close",16)+'</button></section>'+content;
     }
     $("#pageContent").innerHTML=appPage?appShell(content):content;
@@ -2385,7 +2373,7 @@
   function currentTtsSettings(){
     const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free");
     const extra=String(state.ttsOpenRouterInstructions||"").trim();
-    const turns=composeTtsTurns().map(turn=>({text:turn.text,instructions:buildTtsInstructions(turn.style,extra)}));
+    const turns=composeTtsTurns().map(turn=>({text:turn.text,instructions:buildTtsInstructions(turn.style,extra,state.ttsTurns.length?turn.speaker:null)}));
     return {
       language:state.ttsLanguage||"en",
       provider:"openrouter",
@@ -2433,12 +2421,12 @@
         :/402|credit|payment/i.test(raw)?"This model is temporarily unavailable. Try again later."
         :/timeout/i.test(raw)?"Generation took too long. Try a shorter script."
         :"We couldn’t create this audio. Please try again.";
-      if(status)status.textContent=message;
+      if(status){status.hidden=false;status.textContent=message;}
       toast(message);
     }finally{
       state.ttsGenerating=false;
+      if(button)button.innerHTML='Generate speech <span>'+ttsIcon("sparkle",15)+'</span>';
       updateTtsEditor();
-      if(button){button.disabled=!composeTtsTurns().length;button.innerHTML='Generate speech <span>✦</span>';}
     }
   }
 
@@ -2669,12 +2657,15 @@ print(response.json()["languages"])
     const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/generate",{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-      body:JSON.stringify(payload)
+      body:JSON.stringify(payload),
+      signal:AbortSignal.timeout(100000)
     });
     if(!response.ok){
       const data=await response.json().catch(()=>({}));
-      throw new Error(data.message||"The speech backend could not generate audio.");
+      throw new Error(data.message||"Speech generation failed with HTTP "+response.status+".");
     }
+    const contentType=(response.headers.get("content-type")||"").split(";")[0].toLowerCase();
+    if(!contentType.startsWith("audio/"))throw new Error("The speech service returned an invalid audio response. Please retry.");
     const blob=await response.blob();
     if(!blob.size)throw new Error("The speech provider returned an empty audio file.");
     return blob;
@@ -2811,15 +2802,21 @@ async function sendAgentChat(event){
       case "tts-handoff":{
         const item=state.ttsHistory.find(entry=>entry.id===el.dataset.generationId);
         if(!item?.blob){toast("This audio is no longer available in the current session.");break;}
+        const target=el.dataset.target||"";
+        if(!["dubbing","changer","transcribe","isolator"].includes(target)){
+          toast("That tool cannot accept an audio handoff yet.");
+          break;
+        }
+        const file=new File([item.blob],item.filename||"OpenVoiceLabs-Voiceover.mp3",{type:item.blob.type||"audio/mpeg"});
         state.ttsHandoffAudioBlob=item.blob;
-        state.ttsHandoffAudioName=item.filename||"OpenVoiceLabs-Voiceover.mp3";
+        state.ttsHandoffAudioName=file.name;
         state.ttsHandoffAudioUrl=item.url;
-        state.ttsHandoffTarget=el.dataset.target||"dubbing";
-        const file=new File([item.blob],state.ttsHandoffAudioName,{type:item.blob.type||"audio/mpeg"});
-        if(["dubbing"].includes(state.ttsHandoffTarget)){state.dubbingFile=file.name;state.dubbingFileObject=file;}
-        else if(["changer","transcribe","isolator"].includes(state.ttsHandoffTarget)){state.toolFile=file;}
-        navigate(state.ttsHandoffTarget);
-        toast("Generated audio attached to "+(pageNames[state.ttsHandoffTarget]||"the next tool")+".");
+        state.ttsHandoffTarget=target;
+        if(target==="dubbing"){state.dubbingFile=file.name;state.dubbingFileObject=file;}
+        else state.toolFile=file;
+        closeModal();
+        navigate(target);
+        toast("Generated audio attached to "+(pageNames[target]||"the next tool")+".");
         break;
       }
       case "tts-clear-handoff":{
