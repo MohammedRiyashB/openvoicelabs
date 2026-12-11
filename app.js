@@ -57,7 +57,16 @@
     ttsAudioUrl: null,
     ttsGenerating: false,
     ttsLanguage: "en",
-    ttsProvider: "auto",
+    ttsProvider: "openrouter:fish-audio/s3-pro:free",
+    ttsText: "",
+    ttsTurns: [],
+    ttsVoiceStyle: "natural",
+    ttsVoiceTab: "explore",
+    ttsVoiceSearch: "",
+    ttsSavedVoiceStyles: [],
+    ttsAutoTagMode: "balanced",
+    ttsAutoTagMenuOpen: false,
+    ttsHistory: [],
     ttsOpenRouterModels: OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.map(model=>({...model})),
     ttsOpenRouterLoaded: false,
     ttsOpenRouterLoading: false,
@@ -68,12 +77,6 @@
     ttsOpenRouterFormat: "mp3",
     ttsOpenRouterSpeed: 1,
     ttsOpenRouterInstructions: "",
-    ttsGender: "Female",
-    ttsEmotion: "neutral",
-    ttsReferenceAudioBase64: "",
-    ttsReferenceAudioName: "",
-    ttsReferenceText: "",
-    ttsVoiceConsent: false,
     agentReferenceAudioBase64: "",
     agentReferenceAudioName: "",
     agentReferenceText: "",
@@ -128,6 +131,16 @@
     const desc=providers.includes("svara")?"Svara · Male/Female voices and emotion styles":providers.includes("indicf5")?"IndicF5 reference recording and transcript available":"Chatterbox built-in voice · optional reference style";
     return {code,name,provider,providers,role,desc,tags:providers.map(id=>id==="svara"?"Svara TTS":id==="indicf5"?"IndicF5":"Chatterbox"),initial:name.charAt(0),tone:["tone-a","tone-b","tone-c","tone-d","tone-e","tone-f"][index%6]};
   });
+  const ttsVoiceStyles = [
+    {id:"natural",name:"Auto-select voice",description:"Balanced delivery that adapts to your script.",instructions:"Use a natural, balanced and clear conversational delivery."},
+    {id:"warm",name:"Warm storyteller",description:"Friendly, intimate and gently expressive.",instructions:"Use a warm, reassuring storyteller delivery with gentle phrasing and natural pauses."},
+    {id:"professional",name:"Calm professional",description:"Clear, composed and confident.",instructions:"Use a calm, polished professional delivery. Keep the pacing measured and the articulation clear."},
+    {id:"bright",name:"Bright conversational",description:"Upbeat, approachable and lively.",instructions:"Use a bright, friendly conversational delivery with light energy and natural variation."},
+    {id:"cinematic",name:"Deep cinematic",description:"Rich, deliberate and atmospheric.",instructions:"Use a deep, composed cinematic narration style with deliberate pacing and controlled emphasis."},
+    {id:"energetic",name:"Energetic presenter",description:"Confident, engaging and animated.",instructions:"Use an energetic presenter style with crisp articulation, confident emphasis and varied pacing."},
+    {id:"gentle",name:"Soft and gentle",description:"Relaxed, soothing and unhurried.",instructions:"Use a soft, gentle, soothing delivery with relaxed pacing and smooth transitions."},
+    {id:"dramatic",name:"Expressive performer",description:"Emotion-led delivery with strong contrast.",instructions:"Use expressive performance choices with clear emotional contrast while keeping the words easy to understand."}
+  ];
   const voices = ttsLanguageCatalog;
   const projects = [
     {name:"Product launch — English",type:"Text to speech",date:"Today · 10:42 AM",status:"Ready",glyph:"◉",color:"ic-purple"},
@@ -514,56 +527,184 @@
   }
 
   function textPage() {
-    const languageOptions = ttsLanguageCatalog.map(item => '<option value="' + item.code + '" ' + (state.ttsLanguage===item.code?'selected':'') + '>' + escapeHtml(item.name) + ' (' + item.code.toUpperCase() + ')</option>').join("");
-    const selected = ttsLanguageCatalog.find(item=>item.code===state.ttsLanguage)||ttsLanguageCatalog[4];
-    const chosenProvider=state.ttsProvider==="auto"?selected.provider:state.ttsProvider.startsWith("openrouter:")?"openrouter":state.ttsProvider;
-    const indic=chosenProvider==="indicf5";
-    const svara=chosenProvider==="svara";
+    const languageOptions = ttsLanguageCatalog.map(item =>
+      '<option value="'+escapeHtml(item.code)+'" '+(state.ttsLanguage===item.code?'selected':'')+'>'+escapeHtml(item.name)+'</option>'
+    ).join("");
+    const selectedModel=selectedOpenRouterSpeechModel();
+    const modelName=publicSpeechModelName(selectedModel)||"S3 Pro";
+    const selectedStyle=selectedTtsVoiceStyle();
     return `
-      ${pageHeading("VOICE GENERATION","Text to speech","Create natural multilingual speech with real hosted voice models.",button("Browse voice library","voices","secondary-btn"))}
-      <div class="tool-layout ovl-tts-layout">
-        <section class="editor-panel">
-          <div class="editor-title"><h3>Your script</h3><small>Up to 5,000 characters · generated through your connected model</small></div>
-          <div class="field-label">Text to speak <span id="charCount">0 / 5,000 characters</span></div>
-          <textarea class="textarea" id="ttsText" maxlength="5000" placeholder="Type or paste your script here…&#10;&#10;Choose a language and create your voiceover."></textarea>
-          <div class="editor-toolbar"><span>Natural punctuation helps the model create pauses.</span><div class="toolbar-actions"><button class="mini-tool" title="Clear text" data-action="clear-text">⌫</button><button class="mini-tool" title="Insert sample" data-action="sample-text">✦</button></div></div>
-          <div class="field-row tts-model-row">
-            <div><div class="field-label">Language</div><select class="select" id="ttsLanguage">${languageOptions}</select></div>
-            <div><div class="field-label">Models</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option></select><small class="tts-openrouter-catalog-status" id="ttsOpenRouterCatalogStatus" role="status" aria-live="polite">Free OpenRouter TTS models load automatically in this list.</small></div>
+      <div class="tts-workspace" id="ttsWorkspace">
+        <div class="tts-config-row">
+          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Choose voice style">
+            <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
+            <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Voice style</small></span>
+            <span class="tts-pill-chevron">⌄</span>
+          </button>
+          <button type="button" class="tts-model-pill" data-action="tts-open-settings">
+            <span class="tts-model-pill-label">Models</span>
+            <strong id="ttsModelChipName">${escapeHtml(modelName)}</strong>
+            <span class="tts-pill-chevron">⌄</span>
+          </button>
+          <label class="tts-language-pill"><span>Language</span><select class="tts-language-select" id="ttsLanguage" aria-label="Speech language">${languageOptions}</select><span class="tts-pill-chevron">⌄</span></label>
+        </div>
+
+        <section class="tts-script-section" aria-label="Speech editor">
+          <div class="tts-editor-stack">
+            <div class="tts-editor-backdrop" id="ttsEditorBackdrop" aria-hidden="true">${renderTtsTagBackdrop(state.ttsText)}</div>
+            <textarea class="tts-editor-input" id="ttsText" maxlength="5000" aria-label="Text to speak" spellcheck="false">${escapeHtml(state.ttsText||"")}</textarea>
+            <span class="tts-editor-placeholder" id="ttsEditorPlaceholder" ${state.ttsText?"hidden":""}>Type your text with audio tags like <span>[laughs]</span> to turn into expressive speech…</span>
           </div>
-          <div class="tts-openrouter-controls" id="ttsOpenRouterControls" hidden></div>
-          <div class="tts-svara-controls" id="ttsSvaraControls" ${svara?"":"hidden"}><div><div class="field-label">Voice type</div><select class="select" id="ttsGender"><option value="Female" ${state.ttsGender==="Female"?"selected":""}>Female voice</option><option value="Male" ${state.ttsGender==="Male"?"selected":""}>Male voice</option></select></div><div><div class="field-label">Speaking style</div><select class="select" id="ttsEmotion"><option value="neutral">Natural · neutral</option><option value="chat">Conversational</option><option value="formal">Formal</option><option value="clear">Clear</option><option value="happy">Happy</option><option value="surprise">Surprised</option><option value="sad">Sad</option><option value="fear">Fearful</option><option value="anger">Angry</option><option value="disgust">Disgust</option></select></div><p class="tts-reference-note">Svara supports expressive generation with two voice styles and emotion tags. Emotion is a generation hint, not a guarantee of a particular performance.</p></div>
-          <div class="tts-reference-panel" id="ttsReferencePanel" ${svara?"hidden":""}>
-            <div class="editor-title"><h3>Voice identity</h3><small>${indic?"Required for Indian-language generation":"Optional · style speech with a recording you own"}</small></div>
-            <label class="tts-upload" for="ttsVoiceSample"><span>＋</span><span><b id="ttsVoiceSampleName">${escapeHtml(state.ttsReferenceAudioName||"Upload a voice sample")}</b><small>WAV, MP3, M4A or WebM · maximum 4 MB</small></span><input id="ttsVoiceSample" type="file" accept="audio/*"></label>
-            <label class="tts-consent"><input id="ttsVoiceConsent" type="checkbox"> I own this recording or have explicit permission to use this voice.</label>
-            <label class="tts-transcript-label" id="ttsReferenceTextWrap" ${indic?"":"hidden"}>Transcript of the uploaded recording<textarea id="ttsReferenceText" class="textarea" rows="3" placeholder="Type exactly what is spoken in the reference recording…">${escapeHtml(state.ttsReferenceText||"")}</textarea></label>
-            <p class="tts-reference-note">${indic?"IndicF5 needs both the reference recording and its exact transcript. Use a voice you own or have explicit permission to use.":"Chatterbox includes a language-matched default voice. Add your own reference recording to guide the speaker style; no transcript is required."}</p>
-          </div>
-          <div class="audio-preview">
-            <div class="audio-preview-head"><span>GENERATED AUDIO</span><span id="ttsOutputModel">${indic?"AI4Bharat IndicF5":"Chatterbox Multilingual"}</span></div>
-            <div class="waveform">${[18,32,48,22,60,84,44,68,35,25,74,92,56,33,64,45,23,76,52,35,68,42,18,54,88,36,59,27,49,70,30,46,18,64,40,22,55,33,72,45,26,59,34,78,41,22,62,39,56,25,71,34,49,18,61].map(v=>'<i style="--h:'+v+'%"></i>').join("")}</div>
-            <div class="audio-controls"><button class="play-large" type="button" data-action="preview" aria-label="Generate or play speech">▶</button><span class="audio-time">0:00</span><div class="audio-track"><span></span></div><span class="audio-time">WAV</span></div>
-            <audio id="ttsGeneratedAudio" class="tts-generated-audio" controls hidden></audio>
-            <a id="ttsDownload" class="tts-download-link" download="OpenVoiceLabs-Speech.wav" hidden>↓ Download audio</a>
-            <p class="tts-output-status" id="ttsOutputStatus" role="status">Choose a language, enter a script and generate speech.</p>
-          </div>
-          <div class="generate-bar"><small>Secure backend · hosted open-source speech models</small><button class="primary-btn" id="ttsGenerateButton" type="button" data-action="generate">Generate speech <span>✦</span></button></div>
+          <div class="tts-editor-meta"><span>Use natural language and expressive tags to shape delivery.</span><div class="tts-editor-quick-actions"><button type="button" data-action="clear-text" aria-label="Clear text">⌫</button><button type="button" data-action="sample-text" aria-label="Insert sample text">✦</button></div></div>
         </section>
-        <aside class="settings-panel">
-          <h3>Voice controls</h3>
-          <div id="speechExpressionControl"><div class="setting-row"><div><strong>Expression</strong><small>Chatterbox expressiveness control</small></div><span class="slider-value" id="speechExpressionValue">0.50</span></div>
-          <input class="range" id="speechExpression" type="range" min="0.25" max="2" step="0.05" value="0.5"></div>
-          <div class="divider"></div>
-          <div id="speechGuidanceControl"><div class="setting-row"><div><strong id="speechGuidanceLabel">Model guidance</strong><small id="speechGuidanceHelp">CFG / pace or top-p sampling, depending on model</small></div><span class="slider-value" id="speechPaceValue">0.50</span></div>
-          <input class="range" id="speechPace" type="range" min="0.2" max="1" step="0.05" value="0.5"></div>
-          <div class="divider"></div>
-          <div id="speechTemperatureControl"><div class="setting-row"><div><strong>Generation temperature</strong><small>Variation between generations</small></div><span class="slider-value" id="speechTemperatureValue">0.80</span></div>
-          <input class="range" id="speechTemperature" type="range" min="0.05" max="2" step="0.05" value="0.8"></div>
-          <div class="notice">${svara?"Svara supports 19 Indian/Indian-English language options and Male/Female voice styles.":indic?"IndicF5 supports 11 Indian languages and requires a reference voice plus transcript.":"Chatterbox supports 23 languages with a built-in language-matched voice and optional reference voice."} Hosted Hugging Face capacity can affect queue time and availability.</div>
-          <button type="button" class="secondary-btn tts-library-link" data-page="voices">Explore all supported languages →</button>
-        </aside>
+
+        <div class="tts-add-speaker-row"><span></span><button type="button" data-action="tts-add-speaker"><b>＋</b> Add speaker</button><span></span></div>
+        <div id="ttsAdditionalTurns">${renderTtsSpeakerTurns()}</div>
+
+        <div class="tts-prompt-presets" aria-label="Writing prompts">
+          <button type="button" data-tts-preset="command"><span>♧</span>Command the room</button>
+          <button type="button" data-tts-preset="betrayal"><span>♡</span>Feel the betrayal</button>
+          <button type="button" data-tts-preset="laugh"><span>☻</span>Laugh uncontrollably</button>
+          <button type="button" data-tts-preset="predicament"><span>⌕</span>Direct a predicament</button>
+          <button type="button" data-tts-preset="mystery"><span>☾</span>Narrate a mystery</button>
+          <button type="button" data-tts-preset="overlap"><span>▢</span>Overlap speech</button>
+        </div>
+
+        <div class="tts-generation-list" id="ttsGenerationList">${renderTtsGenerationCards()}</div>
+
+        <div class="tts-bottom-tools">
+          <div class="tts-auto-tag-wrap">
+            <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>☻</span> Auto-tag</button>
+            <button type="button" class="tts-auto-tag-chevron" data-action="tts-auto-tag-menu" aria-label="Auto-tag options">⌄</button>
+            <div class="tts-auto-tag-menu" id="ttsAutoTagMenu" ${state.ttsAutoTagMenuOpen?"":"hidden"}>
+              <button type="button" data-action="tts-auto-tag-mode" data-mode="subtle">Subtle expression</button>
+              <button type="button" data-action="tts-auto-tag-mode" data-mode="balanced">Balanced expression</button>
+              <button type="button" data-action="tts-auto-tag-mode" data-mode="expressive">Expressive performance</button>
+            </div>
+          </div>
+          <div class="tts-bottom-tool-actions">
+            <button type="button" class="tts-icon-button" data-action="tts-open-settings" aria-label="Voice settings" title="Voice settings">⚙</button>
+            <button type="button" class="tts-icon-button" data-action="tts-open-history" aria-label="Generation history" title="Generation history">◷</button>
+          </div>
+        </div>
+
+        <div class="tts-generate-dock">
+          <div class="tts-generate-meta"><span id="ttsOutputStatus" role="status" aria-live="polite">Your speech will appear here after generation.</span><span id="charCount">${getTtsCharacterCount().toLocaleString()} / 5,000</span></div>
+          <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled>Generate speech <span>✦</span></button>
+        </div>
+        <div id="ttsOpenRouterControls" hidden></div><p id="ttsOpenRouterCatalogStatus" hidden></p>
       </div>`;
+  }
+
+  function renderTtsTagBackdrop(value){
+    const safe=escapeHtml(value||"");
+    return safe.replace(/\\[[^\\]\\n]{1,48}\\]/g,tag=>'<span class="tts-inline-tag">'+tag+'</span>').replace(/\\n/g,"<br>");
+  }
+  function selectedTtsVoiceStyle(id){
+    return ttsVoiceStyles.find(style=>style.id===(id||state.ttsVoiceStyle))||ttsVoiceStyles[0];
+  }
+  function renderTtsSpeakerTurns(){
+    return (state.ttsTurns||[]).map((turn,index)=>{
+      const options=ttsVoiceStyles.filter(style=>style.id!=="natural").map(style=>'<option value="'+escapeHtml(style.id)+'" '+(turn.style===style.id?'selected':'')+'>'+escapeHtml(style.name)+'</option>').join("");
+      return '<section class="tts-speaker-turn" data-turn-id="'+escapeHtml(turn.id)+'">'+
+        '<div class="tts-speaker-turn-head"><strong>Speaker '+(index+2)+'</strong><label><span class="sr-only">Voice style</span><select class="tts-turn-style" data-tts-turn-style>'+options+'</select></label><button type="button" data-action="tts-remove-speaker" data-turn-id="'+escapeHtml(turn.id)+'" aria-label="Remove speaker">×</button></div>'+
+        '<textarea class="tts-turn-input" data-tts-turn-text maxlength="5000" placeholder="Write this speaker’s line…">'+escapeHtml(turn.text||"")+'</textarea></section>';
+    }).join("");
+  }
+  function renderTtsGenerationCards(){
+    const items=state.ttsHistory||[];
+    if(!items.length)return "";
+    return items.map((item,index)=>{
+      const stamp=new Date(item.createdAt||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+      return '<article class="tts-generation-card" data-generation-id="'+escapeHtml(item.id)+'"><div class="tts-generation-head"><strong>Generation '+(items.length-index)+'</strong><span>'+escapeHtml(stamp)+'</span></div><p>'+escapeHtml((item.text||"").slice(0,180))+'</p><audio controls preload="none" src="'+escapeHtml(item.url)+'"></audio><div class="tts-generation-actions"><a href="'+escapeHtml(item.url)+'" download="'+escapeHtml(item.filename||"OpenVoiceLabs-Audio.mp3")+'">↓ Download audio</a></div></article>';
+    }).join("");
+  }
+  function getTtsCharacterCount(){
+    return String(state.ttsText||"").trim().length+(state.ttsTurns||[]).reduce((sum,turn)=>sum+String(turn.text||"").trim().length,0);
+  }
+  function updateTtsEditor(){
+    const input=$("#ttsText"),backdrop=$("#ttsEditorBackdrop"),placeholder=$("#ttsEditorPlaceholder");
+    if(input){
+      if(input.value!==state.ttsText)input.value=state.ttsText||"";
+      if(backdrop){backdrop.innerHTML=renderTtsTagBackdrop(input.value);backdrop.scrollTop=input.scrollTop;backdrop.scrollLeft=input.scrollLeft;}
+      if(placeholder)placeholder.hidden=!!input.value;
+    }
+    const count=$("#charCount");if(count)count.textContent=getTtsCharacterCount().toLocaleString()+" / 5,000";
+    const button=$("#ttsGenerateButton");
+    if(button)button.disabled=!(String(state.ttsText||"").trim()||(state.ttsTurns||[]).some(turn=>String(turn.text||"").trim()))||state.ttsGenerating;
+  }
+  function renderTtsHistoryIntoPage(){const list=$("#ttsGenerationList");if(list)list.innerHTML=renderTtsGenerationCards();}
+  function renderTtsVoiceStyleList(){
+    const tab=state.ttsVoiceTab||"explore",saved=state.ttsSavedVoiceStyles||[],query=String(state.ttsVoiceSearch||"").trim().toLowerCase();
+    const source=tab==="myvoices"?ttsVoiceStyles.filter(style=>saved.includes(style.id)):ttsVoiceStyles;
+    const filtered=source.filter(style=>!query||(style.name+" "+style.description).toLowerCase().includes(query));
+    if(!filtered.length)return '<div class="tts-empty-history"><strong>'+(tab==="myvoices"?"No saved voices yet":"No matching voices")+'</strong><p>'+(tab==="myvoices"?"Save a voice style to keep it in your collection.":"Try another search.")+'</p></div>';
+    return filtered.map(style=>'<button type="button" class="tts-voice-style-option '+(state.ttsVoiceStyle===style.id?"selected":"")+'" data-tts-voice-style="'+escapeHtml(style.id)+'"><span class="tts-voice-style-avatar">'+escapeHtml(style.name==="Auto-select voice"?"◉":style.name.charAt(0))+'</span><span class="tts-voice-style-copy"><strong>'+escapeHtml(style.name)+'</strong><small>'+escapeHtml(style.description)+'</small></span><span class="tts-voice-style-check">'+(state.ttsVoiceStyle===style.id?"✓":"")+'</span></button>').join("");
+  }
+  function openTtsDrawer(kind="voices"){
+    const body=$("#modalBody"),backdrop=$("#modalBackdrop"),modal=$("#modalBackdrop .modal");
+    if(!body||!backdrop||!modal)return;
+    backdrop.classList.add("tts-sheet-backdrop");modal.classList.add("tts-sheet-modal");
+    if(kind==="voices"){
+      const tab=state.ttsVoiceTab||"explore";
+      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div><div class="tts-drawer-header"><div><span class="tts-drawer-kicker">VOICE LIBRARY</span><h2>Choose a voice</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div><div class="tts-drawer-tabs"><button type="button" data-tts-voice-tab="explore" class="'+(tab==="explore"?"active":"")+'">≋ &nbsp; Explore</button><button type="button" data-tts-voice-tab="myvoices" class="'+(tab==="myvoices"?"active":"")+'">My Voices</button></div><label class="tts-voice-search"><span>⌕</span><input id="ttsVoiceSearch" type="search" value="'+escapeHtml(state.ttsVoiceSearch||"")+'" placeholder="Start typing to search…"></label><div class="tts-voice-filter-row"><span>Voice styles</span><span>'+(tab==="myvoices"?(state.ttsSavedVoiceStyles||[]).length+" saved":"Explore available styles")+'</span></div><div class="tts-voice-style-list" id="ttsVoiceStyleList">'+renderTtsVoiceStyleList()+'</div><div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-save-voice">＋ Save current voice</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
+      $("#ttsVoiceSearch")?.addEventListener("input",event=>{state.ttsVoiceSearch=event.target.value;const list=$("#ttsVoiceStyleList");if(list)list.innerHTML=renderTtsVoiceStyleList();});
+    }else if(kind==="history"){
+      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div><div class="tts-drawer-header"><div><span class="tts-drawer-kicker">YOUR WORK</span><h2>Generation history</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div><div class="tts-history-drawer-list">'+(state.ttsHistory.length?renderTtsGenerationCards():'<div class="tts-empty-history"><span>◷</span><strong>No generations yet</strong><p>Your completed audio will appear here.</p></div>')+'</div></div>';
+    }else{
+      const languageOptions=ttsLanguageCatalog.map(item=>'<option value="'+escapeHtml(item.code)+'" '+(item.code===state.ttsLanguage?'selected':'')+'>'+escapeHtml(item.name)+'</option>').join("");
+      const model=selectedOpenRouterSpeechModel(),formats=model?.formats?.length?model.formats:["mp3"];
+      const formatOptions=formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?'selected':'')+'>'+escapeHtml(format.toUpperCase())+'</option>').join("");
+      const speedRange=model?.speedRange,min=speedRange?Number(speedRange.min):0.5,max=speedRange?Number(speedRange.max):2;
+      const speed=Math.min(max,Math.max(min,Number(state.ttsOpenRouterSpeed||1)));
+      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div><div class="tts-drawer-header"><div><span class="tts-drawer-kicker">PREFERENCES</span><h2>Voice settings</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div><section class="tts-setting-section"><div class="tts-setting-title"><strong>Models</strong><small>Choose the model for this project.</small></div><select class="select tts-drawer-select" id="ttsProvider"></select></section><section class="tts-setting-section"><div class="tts-setting-title"><strong>Language</strong><small>Choose the language for your script.</small></div><select class="select tts-drawer-select" id="ttsLanguageSettings">'+languageOptions+'</select></section>'+(speedRange?'<section class="tts-setting-section"><div class="tts-setting-title"><strong>Speaking speed</strong><span id="ttsSpeedValue">'+speed.toFixed(2)+'×</span></div><input class="range" id="ttsOpenRouterSpeed" type="range" min="'+min+'" max="'+max+'" step="0.05" value="'+speed+'"></section>':'')+'<section class="tts-setting-section"><div class="tts-setting-title"><strong>Output format</strong><small>Choose the downloaded audio format.</small></div><select class="select tts-drawer-select" id="ttsOpenRouterFormat">'+formatOptions+'</select></section><section class="tts-setting-section"><div class="tts-setting-title"><strong>Additional direction</strong><small>Optional guidance for pronunciation and delivery.</small></div><textarea class="textarea tts-direction-input" id="ttsOpenRouterInstructions" rows="3" maxlength="800" placeholder="For example: pronounce names carefully and keep the delivery relaxed…">'+escapeHtml(state.ttsOpenRouterInstructions||"")+'</textarea></section><div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-open-voices">Choose voice style</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
+      renderOpenRouterModelOptions();
+      $("#ttsLanguageSettings")?.addEventListener("change",event=>{state.ttsLanguage=event.target.value;const language=$("#ttsLanguage");if(language)language.value=state.ttsLanguage;});
+      $("#ttsProvider")?.addEventListener("change",event=>{state.ttsProvider=event.target.value;state.ttsOpenRouterVoice="";updateTtsModelHints();openTtsDrawer("settings");});
+      $("#ttsOpenRouterSpeed")?.addEventListener("input",event=>{state.ttsOpenRouterSpeed=Number(event.target.value);const value=$("#ttsSpeedValue");if(value)value.textContent=state.ttsOpenRouterSpeed.toFixed(2)+"×";});
+      $("#ttsOpenRouterFormat")?.addEventListener("change",event=>state.ttsOpenRouterFormat=event.target.value);
+      $("#ttsOpenRouterInstructions")?.addEventListener("input",event=>state.ttsOpenRouterInstructions=event.target.value);
+    }
+    backdrop.classList.add("open");backdrop.setAttribute("aria-hidden","false");
+  }
+  function saveTtsVoiceStyle(){
+    const id=state.ttsVoiceStyle||"natural",saved=state.ttsSavedVoiceStyles||[];
+    if(!saved.includes(id))saved.push(id);
+    state.ttsSavedVoiceStyles=saved;
+    try{localStorage.setItem("ovl-tts-saved-voice-styles",JSON.stringify(saved));}catch(_){}
+    toast("Voice style saved.");
+    if($("#ttsVoiceStyleList"))$("#ttsVoiceStyleList").innerHTML=renderTtsVoiceStyleList();
+  }
+  function composeTtsTurns(){
+    const turns=[],main=String(state.ttsText||"").trim();
+    if(main)turns.push({text:main,style:state.ttsVoiceStyle||"natural"});
+    (state.ttsTurns||[]).forEach(turn=>{const text=String(turn.text||"").trim();if(text)turns.push({text,style:turn.style||"warm"});});
+    return turns;
+  }
+  function buildTtsInstructions(styleId,extra=""){
+    const style=selectedTtsVoiceStyle(styleId),language=ttsLanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"the selected language";
+    return ["Speak in "+language+".",style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
+  }
+  async function autoTagTtsText(){
+    const input=$("#ttsText"),raw=String(input?.value||state.ttsText||"").trim();
+    if(!raw){toast("Write your script before adding expression tags.");input?.focus();return;}
+    const status=$("#ttsOutputStatus"),button=document.querySelector('[data-action="tts-auto-tag"]');
+    if(button){button.disabled=true;button.textContent="Adding tags…";}
+    if(status)status.textContent="Adding expressive cues…";
+    try{
+      const user=firebaseAuth?.currentUser||authUser;
+      if(!user)throw new Error("Please sign in to use Auto-tag.");
+      if(!OPENVOICE_API_BASE)throw new Error("The speech service is unavailable right now.");
+      const token=await user.getIdToken();
+      const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/auto-tag",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({text:raw,language:state.ttsLanguage,mode:state.ttsAutoTagMode}),signal:AbortSignal.timeout(30000)});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.message||"Auto-tag could not update this script.");
+      state.ttsText=String(data.taggedText||raw).slice(0,5000);
+      updateTtsEditor();
+      if(status)status.textContent="Expressive cues added. Review your script before generating.";
+      toast("Expression tags added.");
+    }catch(error){const message=error?.message||"Auto-tag is unavailable right now.";if(status)status.textContent=message;toast(message);}
+    finally{if(button){button.disabled=false;button.innerHTML='<span>☻</span> Auto-tag';}}
   }
   function dubbingPage() {
     const steps = ["Upload media","Languages","Review & export"];
