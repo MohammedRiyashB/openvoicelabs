@@ -86,7 +86,7 @@
       const base=(window.OPENVOICELABS_API_URL||"https://openvoicelabs-api.onrender.com");
       const response=await fetch(base+"/api/v1/music/jobs",{
         method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-        body:JSON.stringify({prompt,lyrics:s.lyricsMode==="manual"?s.lyrics:"",audio_duration:60,thinking:true,vocal_language:languageCodes[s.language]||"en",audio_format:"mp3"})
+        body:JSON.stringify({prompt,lyrics:s.lyricsMode==="manual"?s.lyrics:"",audio_duration:45,thinking:false,vocal_language:languageCodes[s.language]||"en",audio_format:"mp3"})
       });
       const created=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(created.message||created.error||"Could not create a music job.");
@@ -95,7 +95,7 @@
       setMusicStatus("Song queued. Waiting for the Kaggle GPU worker…");
       const started=Date.now();
       while(Date.now()-started<30*60*1000){
-        await new Promise(resolve=>setTimeout(resolve,5000));
+        await new Promise(resolve=>setTimeout(resolve,2500));
         const statusResponse=await fetch(base+"/api/v1/music/jobs/"+encodeURIComponent(jobId),{headers:{"Authorization":"Bearer "+token}});
         const statusData=await statusResponse.json().catch(()=>({}));
         if(!statusResponse.ok)throw new Error(statusData.message||statusData.error||"Could not read generation status.");
