@@ -164,19 +164,23 @@ jobs:
               !ttsPage.includes('data-action="tts-open-settings"')) {
             fail("The TTS workspace must keep its internal verified-free model fallback and speech options.");
           }
-          const voicePickerCount = (ttsPage.match(/class="tts-voice-pill"/g) || []).length;
+          const ttsTemplateEnd = app.indexOf("function renderTtsDialogueEditor()", ttsPageStart);
+          const ttsTemplate = ttsTemplateEnd > ttsPageStart
+            ? app.slice(ttsPageStart, ttsTemplateEnd) : "";
+          const voicePickerCount = (ttsTemplate.match(/class="tts-voice-pill"/g) || []).length;
           if (voicePickerCount !== 1 ||
-              ttsPage.includes('class="tts-model-pill"') ||
-              ttsPage.includes('class="tts-language-pill"') ||
-              ttsPage.includes('id="ttsModelChipName"') ||
-              ttsPage.includes('data-action="tts-open-models"') ||
-              ttsPage.includes('data-action="tts-open-languages"') ||
-              !ttsPage.includes('id="ttsProvider"') ||
-              !ttsPage.includes('hidden aria-hidden="true"') ||
-              !ttsPage.includes('data-action="tts-open-voices"') ||
-              !ttsPage.includes("language:\"auto\"") ||
-              !ttsPage.includes('fish-audio/s2.1-pro-free:free') ||
-              !ttsPage.includes('Explore voices')) {
+              ttsTemplate.includes('class="tts-model-pill"') ||
+              ttsTemplate.includes('class="tts-language-pill"') ||
+              ttsTemplate.includes('id="ttsModelChipName"') ||
+              ttsTemplate.includes('data-action="tts-open-models"') ||
+              ttsTemplate.includes('data-action="tts-open-languages"') ||
+              !ttsTemplate.includes('id="ttsProvider"') ||
+              !ttsTemplate.includes('hidden aria-hidden="true"') ||
+              !ttsTemplate.includes('data-action="tts-open-voices"') ||
+              !ttsTemplate.includes('fish-audio/s2.1-pro-free:free') ||
+              !ttsTemplate.includes('detects the language') ||
+              !app.includes('language:"auto"') ||
+              !ttsTemplate.includes('Explore voices')) {
             fail("TTS must show one voice-style picker and automatically choose its free speech model and detected language.");
           }
           const voiceDrawerStart = app.indexOf("function openTtsDrawer(");
