@@ -667,7 +667,7 @@
         <section class="tts-control-panel tts-voice-only-panel" aria-label="Voice style">
           <div class="tts-section-heading"><span>01 / VOICE STYLE</span><small>Shape the delivery</small></div>
           <div class="tts-config-row">
-            <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voice styles." aria-haspopup="dialog" title="Explore voice styles">
+            <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voice styles." aria-haspopup="dialog" title="Explore voices and delivery styles">
               <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
               <span class="tts-voice-pill-copy"><small>YOUR DELIVERY</small><strong>${escapeHtml(selectedStyle.name)}</strong></span>
               <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
