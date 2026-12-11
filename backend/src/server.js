@@ -11,6 +11,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 10000);
 const CHATTERBOX_SPACE = process.env.HF_TTS_SPACE || "Earthaioa/OpenVoiceLabs-TTS";
 const QWEN_SPACE = process.env.HF_QWEN_TTS_SPACE || "Earthaioa/OpenVoiceLabs-Qwen";
+const ACE_STEP_SPACE = process.env.HF_MUSIC_SPACE || "Earthaioa/openvoicelabs";
 const QWEN_LANGUAGES = { en:"English", zh:"Chinese", ja:"Japanese", ko:"Korean", de:"German", fr:"French", ru:"Russian", pt:"Portuguese", es:"Spanish", it:"Italian" };
 const INDICF5_SPACE = process.env.HF_INDIC_TTS_SPACE || "ai4bharat/IndicF5";
 const spaceClients = new Map();
@@ -399,9 +400,43 @@ app.get("/api/health", (_req, res) => res.json({
       chatterbox: CHATTERBOX_SPACE,
       qwen: QWEN_SPACE
     },
+    musicGeneration: {
+      provider: "ACE-Step 1.5",
+      space: ACE_STEP_SPACE,
+      authMode: "anonymous_public_space"
+    },
     languageCount: Object.keys(LANGUAGE_NAMES).length
   }
 }));
+
+// Public diagnostics for the ACE-Step music Space. The backend connects anonymously.
+app.get("/api/health/music-space", async (_req, res) => {
+  try {
+    const client = await getSpaceClient(ACE_STEP_SPACE);
+    const api = await client.view_api();
+    const endpoints = Object.keys({
+      ...(api?.named_endpoints || {}),
+      ...(api?.unnamed_endpoints || {})
+    });
+    const endpoint = endpoints.find((name) => name.toLowerCase().includes("generate_song"));
+    const connected = Boolean(endpoint);
+    return res.status(connected ? 200 : 503).json({
+      status: connected ? "connected" : "not_ready",
+      provider: "ACE-Step 1.5",
+      space: ACE_STEP_SPACE,
+      endpoint: endpoint || null,
+      authMode: "anonymous_public_space"
+    });
+  } catch (error) {
+    return res.status(503).json({
+      status: "unavailable",
+      provider: "ACE-Step 1.5",
+      space: ACE_STEP_SPACE,
+      authMode: "anonymous_public_space",
+      message: String(error?.message || "The music Space is not reachable.").slice(0, 300)
+    });
+  }
+});
 
 // Public diagnostics for the two public Hugging Face Spaces. No HF token is used.
 app.get("/api/health/tts-spaces", async (_req, res) => {
@@ -1458,21 +1493,24 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
 
 // --- ACE-Step Kaggle worker bridge (pull-based; no public Kaggle tunnel required) ---
 const musicJobs = new Map();
+// Legacy worker queue is kept empty for compatibility with older notebooks.
 const musicQueue = [];
+const musicSpaceQueue = [];
 const MUSIC_JOB_TTL_MS = 60 * 60 * 1000;
 const MUSIC_MAX_QUEUE = 20;
+let musicSpaceWorkerActive = false;
 
 function pruneMusicJobs() {
   const cutoff = Date.now() - MUSIC_JOB_TTL_MS;
   for (const [id, job] of musicJobs) {
-    if (job.createdAt < cutoff) musicJobs.delete(id);
+    if (job.createdAt < cutoff && job.status !== "running") musicJobs.delete(id);
   }
 }
 
 function requireKaggleWorker(req, res, next) {
   const expected = process.env.KAGGLE_WORKER_TOKEN || "";
   const match = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
-  if (!expected) return res.status(503).json({ error: "music_worker_not_configured", message: "Set KAGGLE_WORKER_TOKEN in Render." });
+  if (!expected) return res.status(503).json({ error: "music_worker_not_configured", message: "The legacy Kaggle worker is disabled for new music jobs." });
   if (!match) return res.status(401).json({ error: "unauthorized_worker" });
   const supplied = Buffer.from(match[1]);
   const wanted = Buffer.from(expected);
@@ -1482,36 +1520,96 @@ function requireKaggleWorker(req, res, next) {
   next();
 }
 
+async function drainHfMusicQueue() {
+  if (musicSpaceWorkerActive) return;
+  musicSpaceWorkerActive = true;
+  try {
+    while (musicSpaceQueue.length) {
+      const id = musicSpaceQueue.shift();
+      const job = musicJobs.get(id);
+      if (!job || job.status !== "queued") continue;
+
+      job.status = "running";
+      job.updatedAt = Date.now();
+      try {
+        const client = await getSpaceClient(ACE_STEP_SPACE);
+        const endpoint = await getSpaceEndpoint(ACE_STEP_SPACE, "generate_song");
+        if (!endpoint.toLowerCase().includes("generate_song")) {
+          throw new Error("The configured Hugging Face Space does not expose /generate_song yet.");
+        }
+        const prediction = await client.predict(endpoint, [
+          job.input.prompt,
+          job.input.lyrics,
+          job.input.audio_duration,
+          job.input.vocal_language,
+          job.input.instrumental,
+          job.input.thinking,
+          job.input.audio_format
+        ]);
+        job.audio = await downloadGradioAudio(ACE_STEP_SPACE, prediction);
+        job.mimeType = job.input.audio_format === "wav" ? "audio/wav"
+          : job.input.audio_format === "flac" ? "audio/flac" : "audio/mpeg";
+        job.filename = "openvoicelabs-music." + job.input.audio_format;
+        job.metadata = {
+          provider: "ACE-Step 1.5",
+          space: ACE_STEP_SPACE,
+          duration: job.input.audio_duration,
+          completedAt: new Date().toISOString()
+        };
+        job.status = "succeeded";
+        console.info("ACE-Step Space job completed:", id, job.audio.length, "bytes");
+      } catch (error) {
+        const detail = String(error?.message || "ACE-Step generation failed.");
+        const quotaLimited = /zerogpu.*(limit|quota|busy)|quota.*(gpu|zerogpu)|gpu.*(quota|busy)/i.test(detail);
+        job.error = quotaLimited
+          ? "The public Hugging Face ZeroGPU is busy or its anonymous allowance is exhausted. Please retry later."
+          : detail.slice(0, 500);
+        job.status = "failed";
+        console.error("ACE-Step Space job failed:", id, detail.slice(0, 500));
+        // Drop a failed client so the next request can establish a clean connection.
+        spaceClients.delete(ACE_STEP_SPACE);
+        spaceEndpoints.delete(ACE_STEP_SPACE);
+      } finally {
+        job.updatedAt = Date.now();
+      }
+    }
+  } finally {
+    musicSpaceWorkerActive = false;
+    if (musicSpaceQueue.length) queueMicrotask(() => { void drainHfMusicQueue(); });
+  }
+}
+
 app.post("/api/v1/music/jobs", requireFirebaseUser, (req, res) => {
   pruneMusicJobs();
   const prompt = String(req.body?.prompt || req.body?.description || "").trim();
   const lyrics = String(req.body?.lyrics || "").trim();
-  const duration = Math.min(300, Math.max(10, Number(req.body?.duration || req.body?.audio_duration || 60)));
+  const requestedDuration = Number(req.body?.duration ?? req.body?.audio_duration ?? 45);
+  const duration = Number.isFinite(requestedDuration) ? Math.min(60, Math.max(10, requestedDuration)) : 45;
+  const instrumental = req.body?.instrumental === true;
   if (!prompt) return res.status(400).json({ error: "prompt_required", message: "Add a music description before generating." });
-  if (prompt.length > 4000 || lyrics.length > 12000) {
-    return res.status(413).json({ error: "music_input_too_long", message: "The music description or lyrics are too long." });
+  if (prompt.length > 4000 || lyrics.length > 4000) {
+    return res.status(413).json({ error: "music_input_too_long", message: "Keep the music description and lyrics under 4,000 characters." });
   }
   const pending = [...musicJobs.values()].filter((job) => job.status === "queued" || job.status === "running").length;
-  if (pending >= MUSIC_MAX_QUEUE) return res.status(429).json({ error: "music_queue_full", message: "The music generation queue is busy. Try again shortly." });
+  if (pending >= MUSIC_MAX_QUEUE) return res.status(429).json({ error: "music_queue_full", message: "The ACE-Step ZeroGPU queue is busy. Try again shortly." });
 
   const id = crypto.randomUUID();
   const job = {
     id,
     uid: req.user.uid,
+    provider: "ACE-Step 1.5",
     status: "queued",
     createdAt: Date.now(),
     updatedAt: Date.now(),
     input: {
       prompt,
       lyrics,
+      instrumental,
       audio_duration: duration,
       thinking: req.body?.thinking !== false,
       vocal_language: String(req.body?.vocal_language || "en").slice(0, 16),
-      audio_format: ["mp3", "wav", "flac", "opus", "aac"].includes(String(req.body?.audio_format || "mp3").toLowerCase())
-        ? String(req.body?.audio_format || "mp3").toLowerCase() : "mp3",
-      bpm: Number.isFinite(Number(req.body?.bpm)) ? Math.min(300, Math.max(30, Number(req.body.bpm))) : null,
-      key_scale: String(req.body?.key_scale || "").slice(0, 40),
-      time_signature: String(req.body?.time_signature || "4").slice(0, 8)
+      audio_format: ["mp3", "wav", "flac"].includes(String(req.body?.audio_format || "mp3").toLowerCase())
+        ? String(req.body?.audio_format || "mp3").toLowerCase() : "mp3"
     },
     audio: null,
     mimeType: null,
@@ -1520,8 +1618,14 @@ app.post("/api/v1/music/jobs", requireFirebaseUser, (req, res) => {
     error: null
   };
   musicJobs.set(id, job);
-  musicQueue.push(id);
-  res.status(202).json({ jobId: id, status: job.status, statusUrl: "/api/v1/music/jobs/" + id });
+  musicSpaceQueue.push(id);
+  void drainHfMusicQueue();
+  res.status(202).json({
+    jobId: id,
+    status: job.status,
+    provider: job.provider,
+    statusUrl: "/api/v1/music/jobs/" + id
+  });
 });
 
 app.get("/api/v1/music/jobs/:id", requireFirebaseUser, (req, res) => {
@@ -1529,6 +1633,7 @@ app.get("/api/v1/music/jobs/:id", requireFirebaseUser, (req, res) => {
   if (!job || job.uid !== req.user.uid) return res.status(404).json({ error: "music_job_not_found" });
   res.json({
     jobId: job.id,
+    provider: job.provider || "ACE-Step 1.5",
     status: job.status,
     error: job.error,
     createdAt: new Date(job.createdAt).toISOString(),
