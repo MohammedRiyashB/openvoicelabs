@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 
-def test_indic_tts_benchmark_notebook_is_valid() -> None:
+def test_indic_tts_notebook_is_valid_and_installs_without_pip_bootstrap() -> None:
     path = Path("research/openvoicelabs-foundation/OpenVoice_M1_Tamil_Baseline_Compare.ipynb")
     notebook = json.loads(path.read_text(encoding="utf-8"))
     assert notebook["nbformat"] == 4
@@ -20,7 +20,9 @@ def test_indic_tts_benchmark_notebook_is_valid() -> None:
     assert "male" in joined and "female" in joined
     assert "cu118" in joined
     assert "TTS_REPO" in joined
-    assert '["uv", "python", "install", "3.10"]' in joined
+    assert '"--seed"' in joined
+    assert '"uv", "pip", "install", "--python", VENV_PY' in joined
+    assert 'VENV_PY, "-m", "pip"' not in joined
     assert "torchvision==0.15.2" in joined
 
 
