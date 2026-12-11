@@ -53,7 +53,7 @@ The language list is model-dependent; this service does not claim support for ev
 - `HF_TTS_SPACE`: Chatterbox Space ID; defaults to `ResembleAI/Chatterbox-Multilingual-TTS`.
 - `HF_INDIC_TTS_SPACE`: IndicF5 Space ID; defaults to `ai4bharat/IndicF5`.
 - `HF_SVARA_TTS_SPACE`: Svara Space ID; defaults to `kenpath/svara-tts`.
-- `HF_TOKEN`: optional token for private or gated Hugging Face Spaces; not required for the public default Spaces.
+- `HF_TOKEN`: **required** Hugging Face user access token for authenticated Render-to-ZeroGPU requests. Create a read token at https://huggingface.co/settings/tokens and add it only to the Render service environment. It is never sent to the browser. ZeroGPU usage is charged against the Hugging Face account that owns this token; authentication does not remove that account's quota.
 
 ## Local development
 
