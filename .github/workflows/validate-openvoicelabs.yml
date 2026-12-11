@@ -50,7 +50,7 @@ jobs:
           assert "from acestep.inference import GenerationConfig, GenerationParams, generate_music" in app
           assert '@spaces.GPU(duration=120)' not in app
           assert 'api_name="generate_song"' in app
-          assert "acestep-v15-turbo" in app and "acestep-5Hz-lm-0.6B" in app
+          assert "acestep-v15-turbo" in app and "acestep-5Hz-lm-1.7B" in app
           assert "spaces" in requirements
           assert "sdk: gradio" in readme and "app_file: app.py" in readme
           print("ACE-Step 1.5 ZeroGPU Space contract passed.")
