@@ -84,74 +84,83 @@ async function fetchOpenRouterChatCatalog(forceRefresh = false) {
 
 async function requestFreeOpenRouterText(messages, options = {}) {
   if (!process.env.OPENROUTER_API_KEY) {
-    const error = new Error("The OpenRouter API key is not configured.");
+    const error = new Error("The script writer is not configured.");
     error.status = 503;
     throw error;
   }
 
-  let freeModels = [];
+  const requestModel = async (model) => {
+    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
+        "Content-Type": "application/json",
+        "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
+        "X-Title": "OpenVoiceLabs"
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: Number.isFinite(Number(options.temperature)) ? Number(options.temperature) : 0.55,
+        max_tokens: Math.min(2600, Math.max(300, Number(options.maxTokens) || 1400))
+      }),
+      signal: AbortSignal.timeout(30000)
+    });
+    const payload = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      const error = new Error(payload?.error?.message || payload?.message || "The selected free model is unavailable.");
+      error.status = upstream.status;
+      throw error;
+    }
+    const message = payload?.choices?.[0]?.message?.content;
+    const content = (typeof message === "string" ? message : Array.isArray(message)
+      ? message.map((part) => typeof part?.text === "string" ? part.text : "").join("")
+      : "").trim();
+    if (!content) {
+      const error = new Error("The AI model returned an empty answer.");
+      error.status = 502;
+      throw error;
+    }
+    return { content, model: payload.model || model };
+  };
+
+  // Try the automatic free route immediately; do not make the normal case wait
+  // for a separate text-model catalogue request before writing starts.
+  let lastError = null;
+  try {
+    return await requestModel("openrouter/free");
+  } catch (error) {
+    lastError = error;
+    console.warn("Automatic free script model unavailable:", error?.status || "", String(error?.message || "").slice(0, 180));
+    if (error?.status === 401 || error?.status === 403) throw error;
+  }
+
+  // Discover verified $0 text models only when the automatic free route fails.
   try {
     const catalog = await fetchOpenRouterChatCatalog();
-    freeModels = (catalog.models || []).filter((model) =>
-      model.isFree === true && typeof model.id === "string" && model.id
-    ).slice();
-  } catch (error) {
-    console.warn("Free OpenRouter model discovery failed; using the free auto-router:", error.message);
-  }
-
-  // Keep the dynamic free router first; rotate through verified $0 models as fallbacks.
-  for (let index = freeModels.length - 1; index > 0; index--) {
-    const swapIndex = crypto.randomInt(index + 1);
-    [freeModels[index], freeModels[swapIndex]] = [freeModels[swapIndex], freeModels[index]];
-  }
-  const candidates = [...new Set(["openrouter/free", ...freeModels.slice(0, 1).map((model) => model.id)])];
-  let lastStatus = 502;
-  let lastMessage = "The free OpenRouter models could not complete this request.";
-
-  for (const model of candidates) {
-    try {
-      const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
-          "Content-Type": "application/json",
-          "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
-          "X-Title": "OpenVoiceLabs"
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: Number.isFinite(Number(options.temperature)) ? Number(options.temperature) : 0.55,
-          max_tokens: Math.min(2600, Math.max(300, Number(options.maxTokens) || 1400))
-        }),
-        signal: AbortSignal.timeout(22000)
-      });
-      const payload = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) {
-        lastStatus = upstream.status;
-        lastMessage = payload?.error?.message || payload?.message || "The selected free model is temporarily unavailable.";
-        console.warn("OpenRouter free model attempt failed:", model, upstream.status, String(lastMessage).slice(0, 220));
-        if (upstream.status === 401 || upstream.status === 403) break;
-        continue;
-      }
-
-      const message = payload?.choices?.[0]?.message?.content;
-      const content = (typeof message === "string" ? message : Array.isArray(message)
-        ? message.map((part) => typeof part?.text === "string" ? part.text : "").join("")
-        : "").trim();
-      if (content) return { content, model: payload.model || model };
-      lastStatus = 502;
-      lastMessage = "The free AI model returned an empty response.";
-    } catch (error) {
-      lastStatus = error?.name === "TimeoutError" ? 504 : 502;
-      lastMessage = error?.name === "TimeoutError"
-        ? "The free AI model took too long to respond."
-        : "Could not reach the free OpenRouter models.";
+    const freeModels = (catalog.models || []).filter((model) =>
+      model.isFree === true && typeof model.id === "string" && model.id && model.id !== "openrouter/free"
+    );
+    for (let index = freeModels.length - 1; index > 0; index--) {
+      const swapIndex = crypto.randomInt(index + 1);
+      [freeModels[index], freeModels[swapIndex]] = [freeModels[swapIndex], freeModels[index]];
     }
+    for (const item of freeModels.slice(0, 2)) {
+      try {
+        return await requestModel(item.id);
+      } catch (error) {
+        lastError = error;
+        console.warn("Free script fallback unavailable:", item.id, error?.status || "");
+        if (error?.status === 401 || error?.status === 403) throw error;
+      }
+    }
+  } catch (error) {
+    if (error?.status === 401 || error?.status === 403) throw error;
+    console.warn("Free script model discovery unavailable:", error?.message || error);
   }
 
-  const failure = new Error(lastMessage);
-  failure.status = lastStatus;
+  const failure = new Error("The script writer could not complete this request.");
+  failure.status = lastError?.status === 429 ? 429 : lastError?.status === 504 ? 504 : 502;
   throw failure;
 }
 
@@ -536,12 +545,12 @@ app.post("/api/v1/tts/auto-tag", requireFirebaseUser, rateLimit({
     return res.status(status).json({
       error: "auto_tag_unavailable",
       message: status === 429
-        ? "The free AI service is busy. Please try Auto-tag again shortly."
+        ? "The writing assistant is busy. Please try again shortly."
         : status === 503
-          ? "The OpenRouter connection is not configured on the speech server."
+          ? "The writing assistant is temporarily unavailable. Please try again."
           : status === 504
-            ? "The free AI model timed out. Try again with a shorter script."
-            : "Auto-tag could not reach a free OpenRouter model. Please try again."
+            ? "The writing assistant took too long to respond. Please try again."
+            : "We couldn't add expression cues just now. Please try again."
     });
   }
 });
@@ -657,12 +666,12 @@ app.post("/api/v1/tts/prompt", requireFirebaseUser, rateLimit({
     return res.status(status).json({
       error: "prompt_generation_unavailable",
       message: status === 429
-        ? "Free AI models are busy. Please try the script card again shortly."
+        ? "The script writer is busy. Please try again shortly."
         : status === 503
-          ? "The OpenRouter connection is not configured on the speech server."
+          ? "The script writer is temporarily unavailable. Please try again."
           : status === 504
-            ? "Script generation timed out. Please try again."
-            : "Could not generate a script with a free OpenRouter model. Please try again."
+            ? "The script writer took too long to respond. Please try again."
+            : "We couldn't write your script just now. Please try again."
     });
   }
 });
