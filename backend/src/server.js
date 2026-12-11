@@ -82,6 +82,79 @@ async function fetchOpenRouterChatCatalog(forceRefresh = false) {
   return openRouterChatCache;
 }
 
+async function requestFreeOpenRouterText(messages, options = {}) {
+  if (!process.env.OPENROUTER_API_KEY) {
+    const error = new Error("The OpenRouter API key is not configured.");
+    error.status = 503;
+    throw error;
+  }
+
+  let freeModels = [];
+  try {
+    const catalog = await fetchOpenRouterChatCatalog();
+    freeModels = (catalog.models || []).filter((model) =>
+      model.isFree === true && typeof model.id === "string" && model.id
+    ).slice();
+  } catch (error) {
+    console.warn("Free OpenRouter model discovery failed; using the free auto-router:", error.message);
+  }
+
+  // Keep the dynamic free router first; rotate through verified $0 models as fallbacks.
+  for (let index = freeModels.length - 1; index > 0; index--) {
+    const swapIndex = crypto.randomInt(index + 1);
+    [freeModels[index], freeModels[swapIndex]] = [freeModels[swapIndex], freeModels[index]];
+  }
+  const candidates = [...new Set(["openrouter/free", ...freeModels.slice(0, 3).map((model) => model.id)])];
+  let lastStatus = 502;
+  let lastMessage = "The free OpenRouter models could not complete this request.";
+
+  for (const model of candidates) {
+    try {
+      const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
+          "Content-Type": "application/json",
+          "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
+          "X-Title": "OpenVoiceLabs"
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: Number.isFinite(Number(options.temperature)) ? Number(options.temperature) : 0.55,
+          max_tokens: Math.min(2600, Math.max(300, Number(options.maxTokens) || 1400))
+        }),
+        signal: AbortSignal.timeout(28000)
+      });
+      const payload = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        lastStatus = upstream.status;
+        lastMessage = payload?.error?.message || payload?.message || "The selected free model is temporarily unavailable.";
+        console.warn("OpenRouter free model attempt failed:", model, upstream.status, String(lastMessage).slice(0, 220));
+        if (upstream.status === 401 || upstream.status === 403) break;
+        continue;
+      }
+
+      const message = payload?.choices?.[0]?.message?.content;
+      const content = (typeof message === "string" ? message : Array.isArray(message)
+        ? message.map((part) => typeof part?.text === "string" ? part.text : "").join("")
+        : "").trim();
+      if (content) return { content, model: payload.model || model };
+      lastStatus = 502;
+      lastMessage = "The free AI model returned an empty response.";
+    } catch (error) {
+      lastStatus = error?.name === "TimeoutError" ? 504 : 502;
+      lastMessage = error?.name === "TimeoutError"
+        ? "The free AI model took too long to respond."
+        : "Could not reach the free OpenRouter models.";
+    }
+  }
+
+  const failure = new Error(lastMessage);
+  failure.status = lastStatus;
+  throw failure;
+}
+
 let openRouterSpeechCache = { expiresAt: 0, models: [], fetchedAt: null };
 
 // OpenRouter's model pages currently publish these two Fish Audio variants at $0.
@@ -423,71 +496,173 @@ app.post("/api/v1/tts/auto-tag", requireFirebaseUser, rateLimit({
   legacyHeaders: false
 }), async (req, res) => {
   const sourceText = typeof req.body?.text === "string" ? req.body.text.trim() : "";
-  const language = typeof req.body?.language === "string" ? req.body.language.slice(0, 40) : "English";
+  const language = typeof req.body?.language === "string" ? req.body.language.slice(0, 60) : "auto-detect";
   const mode = ["subtle", "balanced", "expressive"].includes(req.body?.mode) ? req.body.mode : "balanced";
   if (!sourceText || sourceText.length > 5000) return res.status(400).json({
     error: "invalid_text",
     message: "Enter a script between 1 and 5000 characters."
   });
-  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
-    error: "provider_not_configured",
-    message: "The script assistant is not configured right now."
-  });
 
   const intensity = {
-    subtle: "Use only a few restrained cues where clearly useful.",
+    subtle: "Use only a few restrained cues where they clearly improve the performance.",
     balanced: "Add a natural amount of useful delivery and emotion cues.",
-    expressive: "Use richer emotional and non-verbal cues, but keep them purposeful."
+    expressive: "Use richer emotional and non-verbal cues, but keep every cue purposeful."
   }[mode];
 
   try {
-    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
-        "Content-Type": "application/json",
-        "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
-        "X-Title": "OpenVoiceLabs"
+    const completion = await requestFreeOpenRouterText([
+      {
+        role: "system",
+        content: "You are an expert spoken-performance editor for a text-to-speech studio. Add concise inline square-bracket performance cues to the user's exact script. Preserve every original spoken word, sentence, punctuation mark, paragraph order and language. Never summarize, rewrite, translate, add dialogue, add speaker labels, add facts or add explanations. Useful cues include [confident], [softly], [whispering], [excited], [laughs], [sighs], [pause], [sad] and [curious]. Keep cues short and natural; do not place a cue on every sentence. Return only the annotated script, without markdown fences."
       },
-      body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || "openrouter/free",
-        temperature: 0.35,
-        max_tokens: 1800,
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert spoken-performance editor. Add concise inline square-bracket speech directions and non-verbal cues to the user's exact script. Preserve every original word, sentence, punctuation mark and paragraph order. Never summarize, rewrite, translate, add dialogue, add speaker labels, or add explanations. Use natural cues such as [confident], [softly], [whispering], [excited], [laughs], [sighs], [pause], [sad]. Return only the annotated script, with no quotes or markdown."
-          },
-          {
-            role: "user",
-            content: "Language: " + language + ". " + intensity + "\n\nScript:\n" + sourceText
-          }
-        ]
-      }),
-      signal: AbortSignal.timeout(30000)
-    });
-    const payload = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      console.error("Auto-tag request failed:", upstream.status, payload?.error?.message || payload?.message || "");
-      return res.status(upstream.status === 429 ? 429 : 502).json({
-        error: "auto_tag_unavailable",
-        message: "Auto-tag is temporarily unavailable. Please try again."
-      });
-    }
-    const message = payload?.choices?.[0]?.message?.content;
-    const taggedText = (typeof message === "string" ? message : Array.isArray(message)
-      ? message.map(part => typeof part?.text === "string" ? part.text : "").join("")
-      : "").trim().replace(/^```(?:text)?\s*/i, "").replace(/\s*```$/i, "");
-    if (!taggedText || taggedText.length > 5000) return res.status(502).json({
+      {
+        role: "user",
+        content: "Script language: " + language + ". " + intensity + "\n\nKeep this script's language unchanged.\n\nScript:\n" + sourceText
+      }
+    ], { temperature: 0.35, maxTokens: 2200 });
+
+    const taggedText = completion.content
+      .replace(/^```(?:text)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    if (!taggedText || taggedText.length > 6500) return res.status(502).json({
       error: "auto_tag_invalid_response",
       message: "Auto-tag could not prepare a usable version. Please try again."
     });
-    return res.json({ taggedText });
+    return res.json({ taggedText, model: completion.model });
   } catch (error) {
     console.error("Auto-tag service failed:", error?.message || error);
-    return res.status(error?.name === "TimeoutError" ? 504 : 502).json({
+    const status = [429, 503, 504].includes(error?.status) ? error.status : 502;
+    return res.status(status).json({
       error: "auto_tag_unavailable",
-      message: "Auto-tag is temporarily unavailable. Please try again."
+      message: status === 429
+        ? "The free AI service is busy. Please try Auto-tag again shortly."
+        : status === 503
+          ? "The OpenRouter connection is not configured on the speech server."
+          : status === 504
+            ? "The free AI model timed out. Try again with a shorter script."
+            : "Auto-tag could not reach a free OpenRouter model. Please try again."
+    });
+  }
+});
+
+const TTS_PROMPT_PRESETS = {
+  command: {
+    title: "Command the room",
+    direction: "Write a confident, decisive short speech that takes control of a room and motivates people to act. Give it a strong opening, clear momentum and a memorable closing."
+  },
+  betrayal: {
+    title: "Feel the betrayal",
+    direction: "Write an emotionally honest dramatic monologue about discovering a deep betrayal. Build from restraint to a clear emotional turning point without melodrama."
+  },
+  laugh: {
+    title: "Laugh uncontrollably",
+    direction: "Write a lively, clever comedy bit with a surprising setup, escalating mishaps and a satisfying punchline. Make it sound natural when spoken aloud."
+  },
+  predicament: {
+    title: "Direct a predicament",
+    direction: "Write a tense, cinematic scene where the speaker must make a difficult decision under pressure. Use short, speakable sentences and a decisive ending."
+  },
+  mystery: {
+    title: "Narrate a mystery",
+    direction: "Write an atmospheric mystery narration with vivid but concise details, a gradual reveal and a final intriguing twist."
+  },
+  overlap: {
+    title: "Overlap speech",
+    direction: "Create a natural two-person dialogue with two clearly different personalities. Speaker 1 is urgent and impulsive; Speaker 2 is calm and analytical. Make their lines react to one another and include a brief interruption or overlap."
+  }
+};
+
+app.post("/api/v1/tts/prompt", requireFirebaseUser, rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 24,
+  standardHeaders: "draft-7",
+  legacyHeaders: false
+}), async (req, res) => {
+  const presetId = typeof req.body?.preset === "string" ? req.body.preset : "";
+  const preset = TTS_PROMPT_PRESETS[presetId];
+  const referenceText = typeof req.body?.referenceText === "string"
+    ? req.body.referenceText.trim().slice(0, 2400) : "";
+  const languageHint = typeof req.body?.languageHint === "string"
+    ? req.body.languageHint.trim().slice(0, 80) : "";
+  if (!preset) return res.status(400).json({
+    error: "invalid_prompt_preset",
+    message: "Choose one of the available script prompts."
+  });
+
+  const languageDirection = languageHint
+    ? "Write in " + languageHint + "."
+    : referenceText
+      ? "Detect the language of the reference script and write in that same language. Do not translate it."
+      : "Write in natural English.";
+  const overlap = presetId === "overlap";
+  const outputShape = overlap
+    ? 'Return exactly this JSON shape: {"speakers":[{"speaker":1,"text":"...","style":"energetic"},{"speaker":2,"text":"...","style":"professional"}]}. Include exactly two useful spoken turns.'
+    : 'Return exactly this JSON shape: {"script":"...","style":"natural"}.';
+
+  try {
+    const completion = await requestFreeOpenRouterText([
+      {
+        role: "system",
+        content: "You write original, natural scripts for a premium text-to-speech studio. Create a fresh script for the requested creative direction; do not return a template, analysis, markdown or explanations. Make every result noticeably different in wording and scenario. Keep the script concise (roughly 55–100 spoken words), clear when read aloud, and suitable for expressive TTS. Add only a few purposeful square-bracket delivery cues such as [confident], [softly], [pause] or [laughs]. Do not include narration that describes the UI or AI. " + languageDirection + " " + outputShape
+      },
+      {
+        role: "user",
+        content: "Creative card: " + preset.title + "\nDirection: " + preset.direction +
+          (referenceText ? "\n\nUse this text only to identify the desired language and optional topic context; create a new script, not a rewrite of it:\n" + referenceText : "")
+      }
+    ], { temperature: 0.88, maxTokens: overlap ? 1600 : 1100 });
+
+    const raw = completion.content.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const firstBrace = raw.indexOf("{");
+    const lastBrace = raw.lastIndexOf("}");
+    let parsed = null;
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      try { parsed = JSON.parse(raw.slice(firstBrace, lastBrace + 1)); } catch (_) {}
+    }
+
+    if (overlap) {
+      let speakers = Array.isArray(parsed?.speakers) ? parsed.speakers : [];
+      if (speakers.length < 2) {
+        const first = raw.match(/Speaker\s*1\s*:\s*([\s\S]*?)(?=Speaker\s*2\s*:|$)/i)?.[1]?.trim();
+        const second = raw.match(/Speaker\s*2\s*:\s*([\s\S]*?)$/i)?.[1]?.trim();
+        if (first && second) speakers = [{ speaker: 1, text: first, style: "energetic" }, { speaker: 2, text: second, style: "professional" }];
+      }
+      const turns = speakers.slice(0, 2).map((turn, index) => ({
+        speaker: index + 1,
+        text: typeof turn?.text === "string" ? turn.text.trim().slice(0, 1800) : "",
+        style: ["natural", "warm", "professional", "bright", "cinematic", "energetic", "gentle", "dramatic"].includes(turn?.style)
+          ? turn.style : (index === 0 ? "energetic" : "professional")
+      }));
+      if (turns.length !== 2 || turns.some((turn) => turn.text.length < 8)) {
+        return res.status(502).json({
+          error: "prompt_invalid_response",
+          message: "The AI could not prepare two complete speaker lines. Please try again."
+        });
+      }
+      return res.json({ turns, model: completion.model });
+    }
+
+    const script = typeof parsed?.script === "string" ? parsed.script.trim() : raw;
+    if (script.length < 12 || script.length > 1800 || /^(here(?:'s| is)|sure[,!])/i.test(script)) {
+      return res.status(502).json({
+        error: "prompt_invalid_response",
+        message: "The AI could not prepare a clean script. Please try this prompt again."
+      });
+    }
+    return res.json({ script, model: completion.model });
+  } catch (error) {
+    console.error("TTS prompt generation failed:", error?.message || error);
+    const status = [429, 503, 504].includes(error?.status) ? error.status : 502;
+    return res.status(status).json({
+      error: "prompt_generation_unavailable",
+      message: status === 429
+        ? "Free AI models are busy. Please try the script card again shortly."
+        : status === 503
+          ? "The OpenRouter connection is not configured on the speech server."
+          : status === 504
+            ? "Script generation timed out. Please try again."
+            : "Could not generate a script with a free OpenRouter model. Please try again."
     });
   }
 });
