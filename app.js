@@ -342,10 +342,15 @@
     if(authBootWatchdog){window.clearTimeout(authBootWatchdog);authBootWatchdog=null;}
     authUser=signedInUser;
     authReady=true;
-    try{sessionStorage.removeItem("ovl-pending-auth-route");}catch(_){}
+    let destination="apphome";
+    try{
+      const pending=sessionStorage.getItem("ovl-pending-auth-route");
+      if(pending&&isProtectedPage(pending)&&routePaths[pending])destination=pending;
+      sessionStorage.removeItem("ovl-pending-auth-route");
+    }catch(_){}
     updateAuthChrome();
-    // Reload only after Firebase has confirmed the persisted session.
-    window.location.replace(routePaths.apphome || "/home/apps/");
+    // Return to the protected route that initiated sign-in, including a direct TTS deep link.
+    window.location.replace(routePaths[destination]||routePaths.apphome||"/home/apps/");
   }
   async function startGoogleAuth(){
     if(!firebaseAuth){authMessage("Firebase Authentication could not initialize. Check the Firebase Hosting setup for this site.");return;}
