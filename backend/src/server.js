@@ -861,40 +861,87 @@ app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
     "Never claim to have performed an action you cannot actually perform."
   ].filter(Boolean).join("\n\n");
   try {
-    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
-        "Content-Type": "application/json",
-        "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
-        "X-Title": "OpenVoiceLabs"
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }],
-        temperature: 0.7,
-        max_tokens: 900
-      }),
-      signal: AbortSignal.timeout(45_000)
-    });
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      console.error("OpenRouter request failed:", upstream.status, data?.error?.message || "unknown error");
-      return res.status(upstream.status === 429 ? 429 : 502).json({
-        error: "llm_provider_error",
-        message: upstream.status === 429 ? "The AI provider is busy or rate-limited. Try again shortly." : "The AI provider could not complete this request. Check the provider key, model and account limits."
+    const chatMessages = [
+      { role: "system", content: system },
+      ...history,
+      { role: "user", content: message }
+    ];
+    const requestModel = async (modelId) => {
+      const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
+          "Content-Type": "application/json",
+          "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
+          "X-Title": "OpenVoiceLabs"
+        },
+        body: JSON.stringify({
+          model: modelId,
+          messages: chatMessages,
+          temperature: 0.7,
+          max_tokens: 900
+        }),
+        signal: AbortSignal.timeout(45_000)
+      });
+      return { upstream, data: await upstream.json().catch(() => ({})) };
+    };
+
+    let usedModel = model;
+    let result = await requestModel(usedModel);
+    if (!result.upstream.ok && [429, 502, 503, 504].includes(result.upstream.status)) {
+      // Retry once through a different verified-free route instead of returning
+      // a generic "server busy" error while another free route is available.
+      let fallbackModel = model === "openrouter/free" ? "" : "openrouter/free";
+      if (!fallbackModel) {
+        try {
+          const catalog = await fetchOpenRouterChatCatalog();
+          fallbackModel = catalog.models.find((item) =>
+            item.isFree === true && item.id && item.id !== model
+          )?.id || "";
+        } catch (catalogError) {
+          console.warn("OpenRouter chat fallback catalogue unavailable:", catalogError.message);
+        }
+      }
+      if (fallbackModel && fallbackModel !== usedModel) {
+        console.warn("Retrying OpenRouter chat with a free fallback model:", fallbackModel);
+        usedModel = fallbackModel;
+        result = await requestModel(usedModel);
+      }
+    }
+
+    if (!result.upstream.ok) {
+      const status = result.upstream.status;
+      const detail = result.data?.error?.message || result.data?.message || "unknown provider error";
+      console.error("OpenRouter chat request failed:", status, usedModel, String(detail).slice(0, 300));
+      return res.status(status === 429 ? 429 : status === 402 ? 402 : status === 401 || status === 403 ? 503 : 502).json({
+        error: status === 429 ? "llm_provider_rate_limited" : "llm_provider_error",
+        message: status === 429
+          ? "OpenRouter's free chat providers have reached their current request limit. The backend is connected; retry after the provider limit resets."
+          : status === 402
+            ? "OpenRouter reports that this account needs available credits for the selected model."
+            : status === 401 || status === 403
+              ? "OpenRouter rejected the server API key. Check OPENROUTER_API_KEY in Render."
+              : "OpenRouter could not complete this response after trying a free fallback. Please retry shortly."
       });
     }
-    const reply = data?.choices?.[0]?.message?.content;
+
+    const reply = result.data?.choices?.[0]?.message?.content;
     if (typeof reply !== "string" || !reply.trim()) return res.status(502).json({
       error: "empty_provider_response", message: "The AI provider returned an empty response."
     });
-    res.json({ reply: reply.trim(), model: data.model || model, usage: data.usage || null, selectedModel: model });
+    res.json({
+      reply: reply.trim(),
+      model: result.data.model || usedModel,
+      usage: result.data.usage || null,
+      selectedModel: usedModel
+    });
   } catch (error) {
     console.error("Agent chat error:", error.message);
     res.status(error.name === "TimeoutError" ? 504 : 502).json({
       error: "upstream_unavailable",
-      message: error.name === "TimeoutError" ? "The AI response timed out. Please try again." : "Could not reach the AI provider."
+      message: error.name === "TimeoutError"
+        ? "The AI response timed out after the free-route retry. Please try again."
+        : "Could not reach OpenRouter after the free-route retry."
     });
   }
 });
