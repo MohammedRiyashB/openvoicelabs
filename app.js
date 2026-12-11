@@ -1118,24 +1118,31 @@
     const languageHint=detectTtsPromptLanguage(referenceText);
     const status=$("#ttsOutputStatus");
     state.ttsPromptGenerating=true;
-    if(trigger){trigger.disabled=true;trigger.innerHTML=ttsIcon("sparkle",15)+'<span>Creating…</span>';}
-    if(status){status.hidden=false;status.textContent="Writing a fresh script with a free OpenRouter AI model…";}
-    updateTtsEditor();
+    if(trigger){
+      trigger.disabled=true;
+      trigger.innerHTML=ttsIcon("sparkle",15)+'<span>Writing…</span>';
+    }
+    if(status){status.hidden=false;status.textContent="Writing your script…";}
     try{
+      updateTtsEditor();
       const user=firebaseAuth?.currentUser||authUser;
-      if(!user)throw new Error("Please sign in before creating an AI script.");
-      if(!OPENVOICE_API_BASE)throw new Error("The script-generation service is not configured.");
+      if(!user){const error=new Error("Please sign in again to continue.");error.status=401;throw error;}
+      if(!OPENVOICE_API_BASE)throw new Error("The script writer is temporarily unavailable.");
       const token=await user.getIdToken();
       const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/prompt",{
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
         body:JSON.stringify({preset:presetId,referenceText:referenceText.slice(0,2400),languageHint}),
-        signal:AbortSignal.timeout(75000)
+        signal:AbortSignal.timeout(110000)
       });
       const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(data.message||"The AI could not prepare this script. Please try again.");
+      if(!response.ok){
+        const error=new Error(data.message||"We couldn't write your script just now. Please try again.");
+        error.status=response.status;
+        throw error;
+      }
       if(presetId==="overlap"){
-        if(!Array.isArray(data.turns)||data.turns.length!==2)throw new Error("The AI did not return two complete speaker lines. Try again.");
+        if(!Array.isArray(data.turns)||data.turns.length!==2)throw new Error("We couldn't prepare the two-speaker dialogue. Please try again.");
         state.ttsText="";
         state.ttsTurns=data.turns.map((turn,index)=>({
           id:"turn-"+Date.now()+"-"+(index+1)+"-"+Math.random().toString(36).slice(2,5),
@@ -1143,10 +1150,11 @@
           style:ttsVoiceStyles.some(style=>style.id===turn.style)?turn.style:(index===0?"energetic":"professional"),
           speaker:index+1
         }));
+        if(state.ttsTurns.some(turn=>turn.text.length<8))throw new Error("We couldn't prepare the two-speaker dialogue. Please try again.");
         refreshTtsDialogueEditor(state.ttsTurns[0]?.id||"");
       }else{
         const script=String(data.script||"").trim();
-        if(!script)throw new Error("The AI returned an empty script. Please try again.");
+        if(!script)throw new Error("We couldn't write your script just now. Please try again.");
         if(state.ttsTurns.length){
           const target=activeTurn||state.ttsTurns[0];
           target.text=script;
@@ -1158,10 +1166,17 @@
         $("#ttsText")?.focus({preventScroll:true});
       }
       state.ttsPromptPresetOrder=shuffleTtsPromptPresetIds();
-      if(status){status.hidden=false;status.textContent="Fresh script ready"+(data.model?" · "+data.model:"")+". Edit it before generating speech.";}
-      toast("Fresh AI script ready.");
+      if(status){status.hidden=false;status.textContent="Your script is ready. You can edit it now.";}
+      toast("Your script is ready.");
     }catch(error){
-      const message=error?.message||"The free AI script service is temporarily unavailable.";
+      const timedOut=error?.name==="TimeoutError"||error?.name==="AbortError";
+      const message=error?.status===401
+        ?"Please sign in again to continue."
+        :error?.status===429
+          ?"The script writer is busy. Please try again shortly."
+          :timedOut
+            ?"This is taking longer than usual. Please try again."
+            :"We couldn't write your script just now. Please try again.";
       if(status){status.hidden=false;status.textContent=message;}
       toast(message);
     }finally{
@@ -1171,7 +1186,7 @@
     }
   }
 
-  function dubbingPage() {
+    function dubbingPage() {
     const steps = ["Upload media","Languages","Review & export"];
     return `
       ${pageHeading("MULTILINGUAL STUDIO","AI dubbing","Translate your audio and video while keeping the personality of every speaker.",button("View projects","projects","secondary-btn"))}
