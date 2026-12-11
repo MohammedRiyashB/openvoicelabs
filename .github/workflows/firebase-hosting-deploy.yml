@@ -143,6 +143,21 @@ jobs:
           for (const internalLabel of ["Chatterbox", "IndicF5", "Svara", "verified $0", "pricing"]) {
             if (ttsPage.includes(internalLabel)) fail("Internal provider or pricing copy leaked into the TTS page: " + internalLabel + ".");
           }
+          const languageStart = app.indexOf("const fishS3LanguageCatalog = [");
+          const languageEnd = app.indexOf("].map(([code,name,tier])", languageStart);
+          const languageBlock = languageStart >= 0 && languageEnd > languageStart
+            ? app.slice(languageStart, languageEnd) : "";
+          const supportedLanguages = [...languageBlock.matchAll(/\["[^"]+","[^"]+","[^"]+"\]/g)];
+          if (supportedLanguages.length !== 69 ||
+              !languageBlock.includes('["auto","Auto-detect","Automatic"]') ||
+              !languageBlock.includes('["ta","Tamil","Conversational"]')) {
+            fail("The TTS language selector must use Auto-detect and the published S3 Pro 68-language list.");
+          }
+          if (!app.includes("tts-wave-bars") ||
+              !app.includes("attachTtsAudioPlayers") ||
+              !app.includes("data-tts-seek")) {
+            fail("Generated speech must include the waveform playback and seeking controls.");
+          }
           if (app.includes('id="agentOpenRouterControls"') ||
               !backend.includes('output_modalities=speech') ||
               !backend.includes('/api/v1/agents/models') ||
