@@ -704,3 +704,160 @@ body.auth-screen .auth-card{width:min(470px,100%);margin:auto}
  .ovl-member-intro-overlay{padding:18px}
  .ovl-id-tap-hint{font-size:8px;letter-spacing:1.5px}
 }
+
+
+/* Text-to-Speech: model choice stays internal; keep only the Generate action visible. */
+#ttsWorkspace.tts-classic-layout .tts-generate-dock{
+ display:block;
+ width:100%;
+ margin-top:5px;
+}
+#ttsWorkspace.tts-classic-layout .tts-generate-button{
+ display:flex;
+ width:100%;
+ min-width:0;
+ min-height:48px;
+}
+#ttsWorkspace.tts-classic-layout .tts-classic-model-lockup,
+#ttsWorkspace.tts-classic-layout .tts-generate-meta{display:none!important}
+#ttsWorkspace.tts-classic-layout .tts-output-status{
+ margin:9px 1px 0;
+ color:#68675f;
+ font-size:9px;
+ line-height:1.5;
+}
+#ttsWorkspace.tts-classic-layout .tts-undo-button{
+ border:0;
+ padding:2px 5px;
+ margin-left:4px;
+ background:var(--neo-lilac);
+ color:var(--neo-ink);
+ font-weight:900;
+ border-radius:4px;
+}
+
+/* Speech-to-text upload card: bring the old upload box into the same neo-brutalist system. */
+body.speech-recognition-screen .tool-layout{
+ grid-template-columns:minmax(0,1.55fr) minmax(245px,.75fr);
+ gap:17px;
+ align-items:start;
+}
+body.speech-recognition-screen .speech-recognition-panel{
+ padding:22px;
+ border:2px solid var(--neo-ink);
+ border-radius:12px;
+ background:var(--neo-card);
+ box-shadow:5px 5px 0 var(--neo-ink);
+}
+body.speech-recognition-screen .speech-recognition-panel .editor-title{
+ margin:0 0 17px;
+}
+body.speech-recognition-screen .speech-recognition-panel .editor-title h3{
+ color:var(--neo-ink);
+ font:950 14px/1.2 Manrope,Inter,sans-serif;
+ letter-spacing:-.25px;
+}
+body.speech-recognition-screen .speech-recognition-panel .editor-title small{
+ color:#6f6a5f;
+ font:850 8px/1.3 Manrope,Inter,sans-serif;
+ letter-spacing:.7px;
+ text-transform:uppercase;
+}
+body.speech-recognition-screen .speech-recognition-dropzone{
+ position:relative;
+ min-height:218px;
+ gap:4px;
+ padding:25px 18px;
+ border:2px dashed #171714;
+ border-radius:9px;
+ background:#f5f1e8;
+ color:var(--neo-ink);
+ transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+body.speech-recognition-screen .speech-recognition-dropzone:hover,
+body.speech-recognition-screen .speech-recognition-dropzone.dragover{
+ border-color:#171714;
+ background:#e8f5c8;
+ transform:translate(-2px,-2px);
+ box-shadow:4px 4px 0 var(--neo-ink);
+}
+body.speech-recognition-screen .speech-recognition-dropzone .upload-icon{
+ width:53px;
+ height:53px;
+ display:grid;
+ place-items:center;
+ margin:0 0 12px;
+ border:1.7px solid var(--neo-ink);
+ border-radius:9px;
+ background:var(--neo-lime);
+ color:var(--neo-ink);
+ box-shadow:3px 3px 0 var(--neo-ink);
+}
+body.speech-recognition-screen .speech-recognition-dropzone .upload-icon svg{
+ width:25px;
+ height:25px;
+ stroke-width:1.8;
+}
+body.speech-recognition-screen .speech-recognition-dropzone strong{
+ margin:0 0 5px;
+ color:var(--neo-ink);
+ font:950 14px/1.3 Manrope,Inter,sans-serif;
+ letter-spacing:-.3px;
+}
+body.speech-recognition-screen .speech-recognition-dropzone small{
+ color:#6c675d;
+ font:600 10px/1.7 Inter,sans-serif;
+}
+body.speech-recognition-screen .speech-recognition-dropzone small u{
+ color:#5846b5;
+ font-weight:850;
+ text-underline-offset:3px;
+}
+body.speech-recognition-screen .speech-recognition-panel .field-label{
+ color:var(--neo-ink);
+ font:900 9px Manrope,Inter,sans-serif;
+ letter-spacing:.7px;
+ text-transform:uppercase;
+}
+body.speech-recognition-screen .speech-recognition-panel .select{
+ min-height:41px;
+ border:1.4px solid var(--neo-ink);
+ border-radius:6px;
+ background-color:#fffdf8;
+ color:var(--neo-ink);
+ font-size:11px;
+}
+body.speech-recognition-screen .speech-recognition-panel .generate-bar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ border-top:1px solid #1717142b;
+}
+body.speech-recognition-screen .speech-recognition-panel .generate-bar small{
+ color:#777267;
+ font-size:9px;
+ line-height:1.5;
+}
+body.speech-recognition-screen .speech-recognition-panel .generate-bar .primary-btn{
+ min-height:41px;
+ border:1.5px solid var(--neo-ink);
+ border-radius:6px;
+ background:var(--neo-ink);
+ color:var(--neo-lime);
+ font:900 9px Manrope,Inter,sans-serif;
+ box-shadow:3px 3px 0 var(--neo-ink);
+}
+body.speech-recognition-screen .settings-panel{
+ border:2px solid var(--neo-ink);
+ border-radius:12px;
+ background:#ede8dc;
+ box-shadow:4px 4px 0 var(--neo-ink);
+}
+@media(max-width:760px){
+ body.speech-recognition-screen .tool-layout{grid-template-columns:1fr;gap:14px}
+ body.speech-recognition-screen .speech-recognition-panel{padding:16px}
+ body.speech-recognition-screen .speech-recognition-dropzone{min-height:192px;padding:21px 13px}
+ body.speech-recognition-screen .speech-recognition-panel .generate-bar{align-items:stretch;flex-direction:column}
+ body.speech-recognition-screen .speech-recognition-panel .generate-bar .primary-btn{width:100%}
+}
