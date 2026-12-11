@@ -48,11 +48,8 @@ jobs:
             inflect==6.0.5 tqdm anyascii PyYAML fsspec==2022.11.0 pysbd \
             coqpit==0.0.17 tensorboardX==2.5.1 protobuf==3.19.6 \
             pandas==1.5.3 matplotlib==3.7.3 pypinyin jieba unidecode \
-            gruut==2.2.3 flask mecab-python3==1.0.5 \
+            gruut==2.2.3 flask pyworld-prebuilt==0.3.6.post1 mecab-python3==1.0.5 \
             unidic-lite==1.0.8 num2words requests
-
-          # pyworld 0.2.10 must compile against the pinned NumPy/Cython in this venv.
-          uv pip install --python .venv/bin/python --no-build-isolation pyworld==0.2.10
 
           uv pip install --python .venv/bin/python --no-deps \
             git+https://github.com/gokulkarthik/Trainer@1e8f061565e21185341edfff71ecba825148de01
