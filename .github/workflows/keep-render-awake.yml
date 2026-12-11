@@ -1,0 +1,26 @@
+name: Keep OpenVoiceLabs API warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-api-awake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Wake and verify the Render API
+        run: |
+          set -euo pipefail
+          URL="https://openvoicelabs-api.onrender.com/api/health"
+          echo "Checking OpenVoiceLabs API health endpoint"
+          curl --fail --silent --show-error \
+            --retry 3 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 15 --max-time 80 \
+            "$URL"
+          echo
+          echo "OpenVoiceLabs API health endpoint responded successfully."
