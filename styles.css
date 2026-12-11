@@ -2957,7 +2957,7 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
   .tts-drawer-footer{padding-bottom:2px}
 }
 @media(max-width:380px){
-  .tts-language-pill>span:first-child{display:none}
+  
   .tts-model-pill-label{display:none}
   .tts-editor-stack{min-height:220px}
   .tts-editor-backdrop,.tts-editor-input,.tts-editor-placeholder{font-size:20px}
@@ -3171,7 +3171,7 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
   body.workspace-screen .ovl-page-content:has(#ttsWorkspace){padding:13px 12px 15px}
   #ttsWorkspace .tts-model-pill-label{display:none}
   #ttsWorkspace .tts-model-pill{gap:5px}
-  #ttsWorkspace .tts-language-pill>span:first-child{display:none}
+  
   #ttsWorkspace .tts-language-select{font-size:10px!important}
   #ttsWorkspace .tts-editor-stack{min-height:128px}
   #ttsWorkspace .tts-prompt-presets button{font-size:9px;padding-inline:8px}
@@ -4112,4 +4112,32 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
 }
 #ttsWorkspace .tts-language-pill{
   min-width:0;
+}
+
+
+/* Keep the selected TTS language visible on compact screens. */
+#ttsWorkspace .tts-language-pill{
+  min-width:0;
+  justify-content:space-between;
+  gap:5px;
+}
+#ttsWorkspace .tts-language-pill .tts-language-pill-label{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:clamp(9px,2.7vw,11px);
+  color:#555;
+}
+@media(max-width:420px){
+  #ttsWorkspace .tts-language-pill .tts-language-pill-label{
+    display:block;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
 }
