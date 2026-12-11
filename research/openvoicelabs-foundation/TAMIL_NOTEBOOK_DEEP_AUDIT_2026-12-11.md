@@ -63,6 +63,8 @@ The updated runtime dependency list now includes:
 
 The isolated-environment smoke test explicitly imports `pyworld`, `MeCab`, and `num2words` before the checkpoint-download stage. The notebook contract test now protects these required imports and pins.
 
+The first clean Python 3.10 CI runtime attempt exposed a build-isolation failure in old `pyworld==0.2.10` (its setup script received an incompatible isolated NumPy setup object). The install sequence now installs the pinned NumPy 1.21.6 and Cython 0.29.28 first, then builds pyworld with `--no-build-isolation` inside that environment. The CPU runtime workflow uses the same order.
+
 ### 6. PyTorch index resolution
 
 The CUDA PyTorch install now keeps PyPI as the default package index and adds the official CUDA 11.8 wheel index as an extra index. This lets uv resolve the pinned PyTorch CUDA builds while still finding their ordinary Python dependencies from PyPI. The package pair remains Torch 2.0.1 / TorchAudio 2.0.2, as required by the legacy baseline stack.
