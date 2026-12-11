@@ -6,6 +6,8 @@ on:
     paths:
       - "app.js"
       - "backend/**"
+      - "spaces/openvoicelabs-tts/**"
+      - "spaces/openvoicelabs-qwen/**"
       - ".github/workflows/validate-openvoicelabs.yml"
   workflow_dispatch:
 
@@ -20,9 +22,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Check frontend JavaScript
         run: node --check app.js
       - name: Check backend JavaScript
         run: node --check backend/src/server.js
+      - name: Compile both Space apps
+        run: |
+          python -m py_compile spaces/openvoicelabs-tts/app.py
+          python -m py_compile spaces/openvoicelabs-qwen/app.py
+      - name: Verify ZeroGPU handlers and dependencies
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for name in ("openvoicelabs-tts", "openvoicelabs-qwen"):
+              app = Path(f"spaces/{name}/app.py").read_text()
+              req = Path(f"spaces/{name}/requirements.txt").read_text()
+              assert "@spaces.GPU" in app, f"{name}: missing GPU handler"
+              assert "_MODEL = None" in app, f"{name}: model must be lazy-loaded"
+              assert "gradio==" not in req, f"{name}: don't pin Gradio in ZeroGPU requirements"
+              assert "\nspaces\n" not in req, f"{name}: don't pin spaces package"
+          qwen_req = Path("spaces/openvoicelabs-qwen/requirements.txt").read_text()
+          assert "torch==2.8.0" in qwen_req and "torchaudio==2.8.0" in qwen_req
+          print("Both ZeroGPU apps pass static checks.")
+          PY
       - name: Validate backend package manifest
         run: node -e "JSON.parse(require('fs').readFileSync('backend/package.json','utf8')); console.log('backend package.json valid')"
