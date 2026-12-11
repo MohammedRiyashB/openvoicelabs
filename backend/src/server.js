@@ -341,7 +341,7 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"],
   maxAge: 86400
 }));
-app.use(express.json({ limit: "8mb" }));
+app.use(express.json({ limit: "32mb" }));
 app.use("/api/", rateLimit({
   windowMs: 60_000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false,
   message: { error: "rate_limit", message: "Too many requests. Please wait a moment and try again." }
@@ -1453,6 +1453,152 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
     });
   }
 });
+
+
+
+// --- ACE-Step Kaggle worker bridge (pull-based; no public Kaggle tunnel required) ---
+const musicJobs = new Map();
+const musicQueue = [];
+const MUSIC_JOB_TTL_MS = 60 * 60 * 1000;
+const MUSIC_MAX_QUEUE = 20;
+
+function pruneMusicJobs() {
+  const cutoff = Date.now() - MUSIC_JOB_TTL_MS;
+  for (const [id, job] of musicJobs) {
+    if (job.createdAt < cutoff) musicJobs.delete(id);
+  }
+}
+
+function requireKaggleWorker(req, res, next) {
+  const expected = process.env.KAGGLE_WORKER_TOKEN || "";
+  const match = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
+  if (!expected) return res.status(503).json({ error: "music_worker_not_configured", message: "Set KAGGLE_WORKER_TOKEN in Render." });
+  if (!match) return res.status(401).json({ error: "unauthorized_worker" });
+  const supplied = Buffer.from(match[1]);
+  const wanted = Buffer.from(expected);
+  if (supplied.length !== wanted.length || !crypto.timingSafeEqual(supplied, wanted)) {
+    return res.status(401).json({ error: "unauthorized_worker" });
+  }
+  next();
+}
+
+app.post("/api/v1/music/jobs", requireFirebaseUser, (req, res) => {
+  pruneMusicJobs();
+  const prompt = String(req.body?.prompt || req.body?.description || "").trim();
+  const lyrics = String(req.body?.lyrics || "").trim();
+  const duration = Math.min(300, Math.max(10, Number(req.body?.duration || req.body?.audio_duration || 60)));
+  if (!prompt) return res.status(400).json({ error: "prompt_required", message: "Add a music description before generating." });
+  if (prompt.length > 4000 || lyrics.length > 12000) {
+    return res.status(413).json({ error: "music_input_too_long", message: "The music description or lyrics are too long." });
+  }
+  const pending = [...musicJobs.values()].filter((job) => job.status === "queued" || job.status === "running").length;
+  if (pending >= MUSIC_MAX_QUEUE) return res.status(429).json({ error: "music_queue_full", message: "The music generation queue is busy. Try again shortly." });
+
+  const id = crypto.randomUUID();
+  const job = {
+    id,
+    uid: req.user.uid,
+    status: "queued",
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    input: {
+      prompt,
+      lyrics,
+      audio_duration: duration,
+      thinking: req.body?.thinking !== false,
+      vocal_language: String(req.body?.vocal_language || "en").slice(0, 16),
+      audio_format: ["mp3", "wav", "flac", "opus", "aac"].includes(String(req.body?.audio_format || "mp3").toLowerCase())
+        ? String(req.body?.audio_format || "mp3").toLowerCase() : "mp3",
+      bpm: Number.isFinite(Number(req.body?.bpm)) ? Math.min(300, Math.max(30, Number(req.body.bpm))) : null,
+      key_scale: String(req.body?.key_scale || "").slice(0, 40),
+      time_signature: String(req.body?.time_signature || "4").slice(0, 8)
+    },
+    audio: null,
+    mimeType: null,
+    filename: null,
+    metadata: null,
+    error: null
+  };
+  musicJobs.set(id, job);
+  musicQueue.push(id);
+  res.status(202).json({ jobId: id, status: job.status, statusUrl: "/api/v1/music/jobs/" + id });
+});
+
+app.get("/api/v1/music/jobs/:id", requireFirebaseUser, (req, res) => {
+  const job = musicJobs.get(req.params.id);
+  if (!job || job.uid !== req.user.uid) return res.status(404).json({ error: "music_job_not_found" });
+  res.json({
+    jobId: job.id,
+    status: job.status,
+    error: job.error,
+    createdAt: new Date(job.createdAt).toISOString(),
+    updatedAt: new Date(job.updatedAt).toISOString(),
+    audioUrl: job.status === "succeeded" ? "/api/v1/music/jobs/" + job.id + "/audio" : null,
+    metadata: job.metadata
+  });
+});
+
+app.get("/api/v1/music/jobs/:id/audio", requireFirebaseUser, (req, res) => {
+  const job = musicJobs.get(req.params.id);
+  if (!job || job.uid !== req.user.uid || job.status !== "succeeded" || !job.audio) {
+    return res.status(404).json({ error: "music_audio_not_ready" });
+  }
+  res.set({
+    "Content-Type": job.mimeType || "audio/mpeg",
+    "Content-Disposition": 'inline; filename="' + (job.filename || "openvoicelabs-music.mp3").replace(/["\r\n]/g, "") + '"',
+    "Cache-Control": "private, no-store"
+  });
+  res.send(job.audio);
+});
+
+// Kaggle worker polls this endpoint. The worker makes outbound HTTPS requests only.
+app.get("/api/internal/music/worker/next", requireKaggleWorker, (_req, res) => {
+  pruneMusicJobs();
+  while (musicQueue.length) {
+    const id = musicQueue.shift();
+    const job = musicJobs.get(id);
+    if (!job || job.status !== "queued") continue;
+    job.status = "running";
+    job.updatedAt = Date.now();
+    job.workerClaimedAt = Date.now();
+    return res.json({ job: { id: job.id, ...job.input } });
+  }
+  res.json({ job: null, pollAfterMs: 8000 });
+});
+
+app.post("/api/internal/music/worker/:id/complete", requireKaggleWorker, (req, res) => {
+  const job = musicJobs.get(req.params.id);
+  if (!job || job.status !== "running") return res.status(404).json({ error: "music_job_not_found_or_not_running" });
+  if (req.body?.status === "failed") {
+    job.status = "failed";
+    job.error = String(req.body?.error || "ACE-Step generation failed.").slice(0, 500);
+    job.updatedAt = Date.now();
+    return res.json({ ok: true, status: job.status });
+  }
+  const encoded = String(req.body?.audio_base64 || "");
+  if (!encoded || encoded.length > 28 * 1024 * 1024) {
+    return res.status(413).json({ error: "invalid_or_oversized_audio" });
+  }
+  let audio;
+  try { audio = Buffer.from(encoded, "base64"); } catch { return res.status(400).json({ error: "invalid_audio_base64" }); }
+  if (!audio.length) return res.status(400).json({ error: "empty_audio" });
+  job.audio = audio;
+  job.mimeType = String(req.body?.mime_type || "audio/mpeg").slice(0, 80);
+  job.filename = String(req.body?.filename || "openvoicelabs-music.mp3").slice(0, 120);
+  job.metadata = req.body?.metadata && typeof req.body.metadata === "object" ? req.body.metadata : null;
+  job.status = "succeeded";
+  job.updatedAt = Date.now();
+  res.json({ ok: true, status: job.status, bytes: audio.length });
+});
+
+app.get("/api/internal/music/worker/health", requireKaggleWorker, (_req, res) => {
+  res.json({
+    status: "ok",
+    queued: [...musicJobs.values()].filter((job) => job.status === "queued").length,
+    running: [...musicJobs.values()].filter((job) => job.status === "running").length
+  });
+});
+// --- End ACE-Step Kaggle worker bridge ---
 
 app.use((err, _req, res, _next) => {
   if (err?.type === "entity.too.large") return res.status(413).json({ error: "payload_too_large", message: "The request is too large. Use a smaller voice sample." });
