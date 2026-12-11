@@ -318,7 +318,7 @@ jobs:
           }
           if (!app.includes('if(status){status.hidden=false;status.textContent=message;}') ||
               !app.includes('if(button)button.innerHTML=\'Generate speech <span>\'+ttsIcon("sparkle",15)+\'</span>\';') ||
-              !app.includes('AbortSignal.timeout(100000)') ||
+              !app.includes('AbortSignal.timeout(300000)') ||
               !app.includes('if(!contentType.startsWith("audio/"))')) {
             fail("Generation errors, button reset, request timeout and audio response validation must be visible and safe.");
           }
