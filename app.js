@@ -63,6 +63,13 @@
     ttsVoiceStyle: "natural",
     ttsVoiceTab: "explore",
     ttsVoiceSearch: "",
+    ttsLanguageSearch: "",
+    ttsRecentLanguages: ["auto","en","ta","hi","ml","te"],
+    ttsModelSearch: "",
+    ttsUndoText: null,
+    ttsHandoffAudioBlob: null,
+    ttsHandoffAudioName: "",
+    ttsHandoffTarget: "",
     ttsSavedVoiceStyles: [],
     ttsAutoTagMode: "balanced",
     ttsAutoTagMenuOpen: false,
@@ -154,7 +161,7 @@
     {name:"Podcast episode 08",type:"Voice changer",date:"Dec 08 · 11:06 AM",status:"Draft",glyph:"⌁",color:"ic-mint"},
     {name:"Studio notes",type:"Speech to text",date:"Dec 06 · 8:34 PM",status:"Ready",glyph:"≋",color:"ic-blue"}
   ];
-  const pageNames = {home:"Home",apphome:"Home",studio:"Studio",text:"Text to speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",apps:"Apps",agents:"Agents",projects:"Projects",api:"API connections",usage:"Usage & billing",settings:"Settings",media:"Image & video",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in",signup:"Sign up"};
+  const pageNames = {home:"Home",apphome:"Home",studio:"Studio",text:"Text to Speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",apps:"Apps",agents:"Agents",projects:"Projects",api:"API connections",usage:"Usage & billing",settings:"Settings",media:"Image & video",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in",signup:"Sign up"};
   const languages = ["Tamil","English","Hindi","Telugu","Malayalam","Kannada","Bengali","Marathi","Spanish","French","German","Japanese","Korean","Arabic","Portuguese"];
   const appRouteSlugs = {apphome:"",apps:"apps",studio:"studio",text:"text-to-speech",dialogue:"text-to-dialogue",dubbing:"dubbing",soundfx:"sound-effects",music:"music",changer:"voice-changer",transcribe:"speech-to-text",isolator:"voice-isolator",voicedesign:"voice-design",clone:"voice-cloning",voices:"voice-library",myvoices:"my-voices",agents:"agents",projects:"projects",api:"api-keys",usage:"usage-billing",settings:"settings",media:"image-video",align:"forced-alignment",remix:"voice-remix",pronunciation:"pronunciation",realtime:"realtime-playground",audionative:"audio-native"};
   const routePaths = {home:"/",signin:"/app/sign-in",signup:"/app/sign-up"};
@@ -506,7 +513,8 @@
     const fullName=user?.displayName||user?.email?.split("@")[0]||"OpenVoice member";
     const email=user?.email||"Signed-in workspace";
     const initial=(fullName.trim().charAt(0)||"O").toUpperCase();
-    const nav=(page,label,icon)=>'<button type="button" class="ovl-nav-link ' + (state.page===page?'active':'') + '" data-page="' + page + '" ' + (state.page===page?'aria-current="page"':'') + '><span class="ovl-nav-icon">' + icon + '</span><span>' + label + '</span></button>';
+    const navIconNames={"Text to Speech":"waveform","Voice Creation":"sparkle","Sound Effects":"megaphone","Image & Video":"messages","Voice Isolator":"waveform","Voice Changer":"sparkle","Music":"play","Speech to Text":"messages","Dubbing":"messages","Templates & Apps":"sparkle","Audio Native":"play","Productions":"waveform","Agents":"messages","Voice Cloning":"smile","Voice Library":"waveform","Projects":"clock","MCP and API":"settings"};
+    const nav=(page,label,icon)=>'<button type="button" class="ovl-nav-link ' + (state.page===page?'active':'') + '" data-page="' + page + '" ' + (state.page===page?'aria-current="page"':'') + '><span class="ovl-nav-icon">' + (navIconNames[label]?ttsIcon(navIconNames[label],17):icon) + '</span><span>' + label + '</span></button>';
     return '<div class="ovl-app-layout">' +
       '<button class="ovl-sidebar-scrim" id="ovlSidebarScrim" type="button" data-action="sidebar-close" aria-label="Close navigation" hidden></button>' +
       '<aside class="ovl-sidebar" id="ovlSidebar" aria-label="Main navigation">' +
@@ -523,83 +531,152 @@
         '</div>' +
       '</aside>' +
       '<section class="ovl-app-stage">' +
+        '<a class="tts-skip-app-link" href="#mainContent">Skip to content</a>' +
         '<header class="ovl-topbar"><div class="ovl-topbar-left"><button type="button" class="ovl-mobile-menu" data-action="sidebar-toggle" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg></button><span class="ovl-current-page">' + escapeHtml(pageNames[state.page]||"Home") + '</span></div>' +
           '<div class="ovl-topbar-actions"><button type="button" class="ovl-notify-button" data-action="app-notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></button><button type="button" class="ovl-top-avatar" data-action="app-profile" aria-label="Open account menu">' + escapeHtml(initial) + '</button></div></header>' +
         '<div class="ovl-floating-panel ovl-notifications-panel" id="ovlNotifications" hidden><b>Notifications</b><p>You are all caught up.</p><small>New workspace updates will appear here.</small></div>' +
         '<div class="ovl-floating-panel ovl-profile-panel" id="ovlProfileMenu" hidden><div class="ovl-profile-workspace"><small>Current workspace</small><b>Personal workspace</b><span>Free plan</span></div><button data-page="settings">Settings</button><button data-page="usage">Subscription & usage</button><button data-page="pronunciation">Pronunciation dictionaries</button><button data-action="auth-signout">Sign out</button></div>' +
-        '<main class="ovl-page-content">' + content + '</main>' +
+        '<main class="ovl-page-content" id="mainContent">' + content + '</main>' +
       '</section>' +
     '</div>';
   }
 
+  function ttsIcon(name,size=18){
+    const paths={
+      menu:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+      bell:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+      waveform:'<path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6M23 11v2"/>',
+      megaphone:'<path d="m3 11 13-5v12L3 14zM16 10h3a2 2 0 0 1 0 4h-3M6 15l2 5h4l-2-6"/>',
+      heart:'<path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.4 4.8 4.8 0 0 1 8.8 2.4Z"/><path d="m9 10 2 2 4-4"/>',
+      smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.4 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+      phone:'<path d="M5 4h4l2 5-2.5 2a15 15 0 0 0 4.5 4.5l2-2.5 5 2v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/>',
+      moon:'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/>',
+      messages:'<path d="M4 5h13a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4l-4 3v-3H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"/><path d="M7 9h7M7 12h5"/>',
+      settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 2.1-2 2-2.2-1.2a8 8 0 0 1-2 .8L14 21h-4l-.5-2.2a8 8 0 0 1-2-.8l-2.2 1.2-2-2 1.2-2.1a8 8 0 0 1-.8-2L1.5 12l.2-2 2.2-.5a8 8 0 0 1 .8-2L3.5 5.4l2-2 2.1 1.2a8 8 0 0 1 2-.8L10 1.5h4l.5 2.3a8 8 0 0 1 2 .8l2.1-1.2 2 2-1.2 2.1a8 8 0 0 1 .8 2l2.3.5v4l-2.3.5a8 8 0 0 1-.8 2Z" transform="translate(1.1 1) scale(.91)"/>',
+      clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+      plus:'<path d="M12 5v14M5 12h14"/>',
+      trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+      up:'<path d="m6 14 6-6 6 6"/>',
+      down:'<path d="m6 10 6 6 6-6"/>',
+      search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
+      download:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+      sparkle:'<path d="m12 2 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8z"/>',
+      close:'<path d="m6 6 12 12M18 6 6 18"/>',
+      chevron:'<path d="m6 9 6 6 6-6"/>',
+      play:'<path d="m8 5 11 7-11 7z"/>'
+    };
+    return '<svg class="tts-icon tts-icon-'+escapeHtml(name)+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.sparkle)+'</svg>';
+  }
   function textPage() {
-    const languageOptions = fishS3LanguageCatalog.map(item =>
-      '<option value="'+escapeHtml(item.code)+'" '+(state.ttsLanguage===item.code?'selected':'')+'>'+escapeHtml(item.name)+'</option>'
-    ).join("");
     const selectedModel=selectedOpenRouterSpeechModel();
     const modelName=publicSpeechModelName(selectedModel)||"S3 Pro";
     const selectedStyle=selectedTtsVoiceStyle();
+    const selectedLanguage=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)||fishS3LanguageCatalog[0];
     return `
       <div class="tts-workspace" id="ttsWorkspace">
-        <div class="tts-config-row">
+        <a class="tts-skip-link" href="#ttsDialogueEditor">Skip to the editor</a>
+        <div class="tts-config-row" aria-label="Speech settings">
           <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Choose voice style">
             <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
             <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Voice style</small></span>
-            <span class="tts-pill-chevron">⌄</span>
+            <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
           </button>
-          <button type="button" class="tts-model-pill" data-action="tts-open-settings">
-            <span class="tts-model-pill-label">Models</span>
+          <button type="button" class="tts-model-pill" data-action="tts-open-settings" aria-label="Choose speech model">
+            <span class="tts-model-pill-label">Model</span>
             <strong id="ttsModelChipName">${escapeHtml(modelName)}</strong>
-            <span class="tts-pill-chevron">⌄</span>
+            <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
           </button>
-          <label class="tts-language-pill"><span>Language</span><select class="tts-language-select" id="ttsLanguage" aria-label="Speech language">${languageOptions}</select><span class="tts-pill-chevron">⌄</span></label>
+          <button type="button" class="tts-language-pill" data-action="tts-open-languages" aria-label="Choose language">
+            <span class="tts-language-pill-label">${escapeHtml(selectedLanguage.name)}</span>
+            <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
+          </button>
         </div>
 
-        <section class="tts-script-section" aria-label="Speech editor">
-          <div class="tts-editor-stack">
-            <div class="tts-editor-backdrop" id="ttsEditorBackdrop" aria-hidden="true">${renderTtsTagBackdrop(state.ttsText)}</div>
-            <textarea class="tts-editor-input" id="ttsText" maxlength="5000" aria-label="Text to speak" spellcheck="false">${escapeHtml(state.ttsText||"")}</textarea>
-            <span class="tts-editor-placeholder" id="ttsEditorPlaceholder" ${state.ttsText?"hidden":""}>Type your text with audio tags like <span>[laughs]</span> to turn into expressive speech…</span>
-          </div>
-          <div class="tts-editor-meta"><span>Use natural language and expressive tags to shape delivery.</span><div class="tts-editor-quick-actions"><button type="button" data-action="clear-text" aria-label="Clear text">⌫</button><button type="button" data-action="sample-text" aria-label="Insert sample text">✦</button></div></div>
-        </section>
+        <div id="ttsDialogueEditor">${renderTtsDialogueEditor()}</div>
 
-        <div class="tts-add-speaker-row"><span></span><button type="button" data-action="tts-add-speaker"><b>＋</b> Add speaker</button><span></span></div>
-        <div id="ttsAdditionalTurns">${renderTtsSpeakerTurns()}</div>
+        <div class="tts-add-speaker-row" id="ttsAddSpeakerRow">
+          <span></span>
+          <button type="button" data-action="tts-add-speaker"><b>${ttsIcon("plus",16)}</b><span>${state.ttsTurns.length?"Add dialogue turn":"Add speaker"}</span></button>
+          <span></span>
+        </div>
 
         <div class="tts-prompt-presets" aria-label="Writing prompts">
-          <button type="button" data-tts-preset="command"><span>♧</span>Command the room</button>
-          <button type="button" data-tts-preset="betrayal"><span>♡</span>Feel the betrayal</button>
-          <button type="button" data-tts-preset="laugh"><span>☻</span>Laugh uncontrollably</button>
-          <button type="button" data-tts-preset="predicament"><span>⌕</span>Direct a predicament</button>
-          <button type="button" data-tts-preset="mystery"><span>☾</span>Narrate a mystery</button>
-          <button type="button" data-tts-preset="overlap"><span>▢</span>Overlap speech</button>
+          <button type="button" data-tts-preset="command">${ttsIcon("megaphone",16)}<span>Command the room</span></button>
+          <button type="button" data-tts-preset="betrayal">${ttsIcon("heart",16)}<span>Feel the betrayal</span></button>
+          <button type="button" data-tts-preset="laugh">${ttsIcon("smile",16)}<span>Laugh uncontrollably</span></button>
+          <button type="button" data-tts-preset="predicament">${ttsIcon("phone",16)}<span>Direct a predicament</span></button>
+          <button type="button" data-tts-preset="mystery">${ttsIcon("moon",16)}<span>Narrate a mystery</span></button>
+          <button type="button" data-tts-preset="overlap">${ttsIcon("messages",16)}<span>Overlap speech</span></button>
         </div>
 
-        <div class="tts-generation-list" id="ttsGenerationList">${renderTtsGenerationCards()}</div>
+        <div class="tts-generation-list" id="ttsGenerationList" ${state.ttsHistory.length?"":"hidden"}>${renderTtsGenerationCards()}</div>
 
-        <div class="tts-bottom-tools">
-          <div class="tts-auto-tag-wrap">
-            <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>☻</span> Auto-tag</button>
-            <button type="button" class="tts-auto-tag-chevron" data-action="tts-auto-tag-menu" aria-label="Auto-tag options">⌄</button>
-            <div class="tts-auto-tag-menu" id="ttsAutoTagMenu" ${state.ttsAutoTagMenuOpen?"":"hidden"}>
-              <button type="button" data-action="tts-auto-tag-mode" data-mode="subtle">Subtle expression</button>
-              <button type="button" data-action="tts-auto-tag-mode" data-mode="balanced">Balanced expression</button>
-              <button type="button" data-action="tts-auto-tag-mode" data-mode="expressive">Expressive performance</button>
+        <div class="tts-dock-stack">
+          <div class="tts-bottom-tools">
+            <div class="tts-auto-tag-wrap">
+              <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>${ttsIcon("sparkle",16)}</span> Auto-tag</button>
+              <button type="button" class="tts-auto-tag-chevron" data-action="tts-auto-tag-menu" aria-label="Auto-tag options" aria-expanded="${state.ttsAutoTagMenuOpen?"true":"false"}">${ttsIcon("chevron",16)}</button>
+              <div class="tts-auto-tag-menu" id="ttsAutoTagMenu" ${state.ttsAutoTagMenuOpen?"":"hidden"}>
+                <button type="button" data-action="tts-auto-tag-mode" data-mode="subtle">Subtle expression</button>
+                <button type="button" data-action="tts-auto-tag-mode" data-mode="balanced">Balanced expression</button>
+                <button type="button" data-action="tts-auto-tag-mode" data-mode="expressive">Expressive performance</button>
+              </div>
+            </div>
+            <div class="tts-bottom-tool-actions">
+              <button type="button" class="tts-icon-button" data-action="tts-open-settings" aria-label="Voice settings" title="Voice settings">${ttsIcon("settings",18)}</button>
+              <button type="button" class="tts-icon-button" data-action="tts-open-history" aria-label="Generation history" title="Generation history">${ttsIcon("clock",18)}</button>
             </div>
           </div>
-          <div class="tts-bottom-tool-actions">
-            <button type="button" class="tts-icon-button" data-action="tts-open-settings" aria-label="Voice settings" title="Voice settings">⚙</button>
-            <button type="button" class="tts-icon-button" data-action="tts-open-history" aria-label="Generation history" title="Generation history">◷</button>
+          <div class="tts-generate-dock">
+            <div class="tts-generate-meta"><span id="ttsOutputStatus" role="status" aria-live="polite" hidden></span><span id="charCount">${getTtsCharacterCount().toLocaleString()} / 5,000</span></div>
+            <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled aria-busy="false">Generate speech <span>${ttsIcon("sparkle",15)}</span></button>
           </div>
-        </div>
-
-        <div class="tts-generate-dock">
-          <div class="tts-generate-meta"><span id="ttsOutputStatus" role="status" aria-live="polite">Your speech will appear here after generation.</span><span id="charCount">${getTtsCharacterCount().toLocaleString()} / 5,000</span></div>
-          <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled>Generate speech <span>✦</span></button>
         </div>
         <div id="ttsOpenRouterControls" hidden></div><p id="ttsOpenRouterCatalogStatus" hidden></p>
       </div>`;
+  }
+
+  function renderTtsDialogueEditor(){
+    if(!state.ttsTurns.length){
+      return '<section class="tts-script-section" aria-label="Speech editor">'+
+        '<div class="tts-editor-stack">'+
+          '<div class="tts-editor-backdrop" id="ttsEditorBackdrop" aria-hidden="true">'+renderTtsTagBackdrop(state.ttsText)+'</div>'+
+          '<textarea class="tts-editor-input" id="ttsText" maxlength="5000" aria-label="Text to speak" spellcheck="false">'+escapeHtml(state.ttsText||"")+'</textarea>'+
+          '<span class="tts-editor-placeholder" id="ttsEditorPlaceholder" '+(state.ttsText?"hidden":"")+'></span>'+
+        '</div>'+
+        '<div class="tts-editor-meta"><span>Type your script. Add a delivery cue such as [whispers] or [laughs].</span>'+
+          '<button type="button" class="tts-clear-button" data-action="clear-text" aria-label="Clear script" title="Clear script" '+(state.ttsText?"":"hidden")+'>'+ttsIcon("trash",15)+'</button>'+
+        '</div>'+
+      '</section>';
+    }
+    return '<div class="tts-dialogue-turns" id="ttsDialogueTurns">'+renderTtsSpeakerTurns()+'</div>';
+  }
+
+  function renderTtsSpeakerTurns(){
+    return state.ttsTurns.map((turn,index)=>{
+      const options=ttsVoiceStyles.filter(style=>style.id!=="natural").map(style=>
+        '<option value="'+escapeHtml(style.id)+'" '+(turn.style===style.id?'selected':'')+'>'+escapeHtml(style.name)+'</option>'
+      ).join("");
+      const speakerNumber=Number(turn.speaker||((index%2)+1));
+      return '<section class="tts-speaker-turn" data-turn-id="'+escapeHtml(turn.id)+'">'+
+        '<div class="tts-speaker-turn-head">'+
+          '<span class="tts-speaker-dot speaker-'+speakerNumber+'"></span><strong>Speaker '+speakerNumber+'</strong>'+
+          '<label class="tts-turn-style-wrap"><span class="sr-only">Delivery style</span><select class="tts-turn-style" data-tts-turn-style aria-label="Speaker '+speakerNumber+' delivery style">'+options+'</select></label>'+
+          '<div class="tts-turn-actions">'+
+            (index>0?'<button type="button" data-action="tts-move-speaker" data-turn-id="'+escapeHtml(turn.id)+'" data-direction="-1" aria-label="Move turn up">'+ttsIcon("up",14)+'</button>':'')+
+            (index<state.ttsTurns.length-1?'<button type="button" data-action="tts-move-speaker" data-turn-id="'+escapeHtml(turn.id)+'" data-direction="1" aria-label="Move turn down">'+ttsIcon("down",14)+'</button>':'')+
+            '<button type="button" data-action="tts-remove-speaker" data-turn-id="'+escapeHtml(turn.id)+'" aria-label="Remove turn">'+ttsIcon("close",15)+'</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="tts-turn-editor-stack"><div class="tts-turn-editor-backdrop" data-tts-turn-backdrop aria-hidden="true">'+renderTtsTagBackdrop(turn.text)+'</div>'+
+        '<textarea class="tts-turn-input" data-tts-turn-text data-turn-id="'+escapeHtml(turn.id)+'" maxlength="5000" aria-label="Speaker '+speakerNumber+' dialogue" placeholder="Write this speaker’s line…">'+escapeHtml(turn.text||"")+'</textarea></div>'+
+      '</section>';
+    }).join("");
+  }
+
+  function renderTtsTagBackdrop(value){
+    const safe=escapeHtml(value||"");
+    return safe.replace(/\[[^\]\n]{1,48}\]/g,tag=>'<span class="tts-inline-tag">'+tag+'</span>').replace(/\n/g,"<br>");
   }
 
   function renderTtsTagBackdrop(value){
@@ -629,13 +706,21 @@
         '<p>'+escapeHtml((item.text||"").slice(0,180))+'</p>'+
         '<div class="tts-wave-player">'+
           '<audio class="tts-wave-audio" preload="metadata" src="'+escapeHtml(item.url)+'"></audio>'+
-          '<button type="button" class="tts-wave-play" data-tts-play aria-label="Play generation">▶</button>'+
-          '<div class="tts-wave-track">'+
-            '<div class="tts-wave-bars" aria-hidden="true">'+bars+'</div>'+
+          '<button type="button" class="tts-wave-play" data-tts-play aria-label="Play generation">'+ttsIcon("play",15)+'</button>'+
+          '<div class="tts-wave-track"><div class="tts-wave-bars" aria-hidden="true">'+bars+'</div>'+
             '<input class="tts-wave-seek" type="range" min="0" max="100" step="0.1" value="0" data-tts-seek aria-label="Seek audio">'+
-            '<span class="tts-wave-time" data-tts-time>0:00</span>'+
+            '<span class="tts-wave-time" data-tts-time>0:00</span></div>'+
+          '<a class="tts-wave-download" href="'+escapeHtml(item.url)+'" download="'+escapeHtml(item.filename||"OpenVoiceLabs-Audio.mp3")+'" aria-label="Download audio" title="Download audio">'+ttsIcon("download",18)+'</a>'+
+        '</div>'+
+        '<div class="tts-generation-actions">'+
+          '<button type="button" class="tts-continue-trigger" data-action="tts-toggle-handoff" data-generation-id="'+escapeHtml(item.id)+'" aria-expanded="false">Continue in… '+ttsIcon("chevron",14)+'</button>'+
+          '<div class="tts-continue-menu" data-generation-menu="'+escapeHtml(item.id)+'" hidden>'+
+            '<button type="button" data-action="tts-handoff" data-target="dubbing" data-generation-id="'+escapeHtml(item.id)+'">Dubbing</button>'+
+            '<button type="button" data-action="tts-handoff" data-target="soundfx" data-generation-id="'+escapeHtml(item.id)+'">Sound effects</button>'+
+            '<button type="button" data-action="tts-handoff" data-target="music" data-generation-id="'+escapeHtml(item.id)+'">Music</button>'+
+            '<button type="button" data-action="tts-handoff" data-target="media" data-generation-id="'+escapeHtml(item.id)+'">Image & video</button>'+
+            '<button type="button" data-action="tts-handoff" data-target="isolator" data-generation-id="'+escapeHtml(item.id)+'">Voice isolator</button>'+
           '</div>'+
-          '<a class="tts-wave-download" href="'+escapeHtml(item.url)+'" download="'+escapeHtml(item.filename||"OpenVoiceLabs-Audio.mp3")+'" aria-label="Download audio" title="Download audio">↓</a>'+
         '</div>'+
       '</article>';
     }).join("");
@@ -682,8 +767,80 @@
       refresh();
     });
   }
+  function composeTtsTurns(){
+    if(state.ttsTurns.length)return state.ttsTurns.map((turn,index)=>({
+      text:String(turn.text||"").trim(),
+      style:turn.style||"natural",
+      speaker:Number(turn.speaker||((index%2)+1))
+    })).filter(turn=>turn.text);
+    const text=String(state.ttsText||"").trim();
+    return text?[{text,style:state.ttsVoiceStyle||"natural",speaker:1}]:[];
+  }
+  function refreshTtsDialogueEditor(focusId=""){
+    const host=$("#ttsDialogueEditor");
+    if(host)host.innerHTML=renderTtsDialogueEditor();
+    const addLabel=$("#ttsAddSpeakerRow button span");
+    if(addLabel)addLabel.textContent=state.ttsTurns.length?"Add dialogue turn":"Add speaker";
+    updateTtsEditor();
+    if(focusId)document.querySelector('[data-tts-turn-text][data-turn-id="'+CSS.escape(focusId)+'"]')?.focus();
+  }
+  function beginTtsDialogue(){
+    if(!state.ttsTurns.length){
+      const firstText=String(state.ttsText||"");
+      state.ttsTurns=[
+        {id:"turn-"+Date.now()+"-1",text:firstText,style:state.ttsVoiceStyle||"natural",speaker:1},
+        {id:"turn-"+Date.now()+"-2",text:"",style:"warm",speaker:2}
+      ];
+      state.ttsText="";
+      return state.ttsTurns[1].id;
+    }
+    if(state.ttsTurns.length>=12){toast("You can add up to 12 dialogue turns.");return "";}
+    const last=state.ttsTurns[state.ttsTurns.length-1];
+    const speaker=Number(last.speaker)===1?2:1;
+    const id="turn-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);
+    state.ttsTurns.push({id,text:"",style:speaker===1?(state.ttsVoiceStyle||"natural"):"warm",speaker});
+    return id;
+  }
+  function moveTtsTurn(id,direction){
+    const from=state.ttsTurns.findIndex(turn=>turn.id===id),to=from+Number(direction);
+    if(from<0||to<0||to>=state.ttsTurns.length)return;
+    const [turn]=state.ttsTurns.splice(from,1);state.ttsTurns.splice(to,0,turn);
+    refreshTtsDialogueEditor();
+  }
+  function showTtsUndoStatus(){
+    const status=$("#ttsOutputStatus");if(!status)return;
+    status.hidden=false;status.replaceChildren(document.createTextNode("Script cleared. "));
+    const undo=document.createElement("button");undo.type="button";undo.className="tts-undo-button";
+    undo.dataset.action="tts-undo-clear";undo.textContent="Undo";status.append(undo);
+  }
+  function selectTtsLanguage(code){
+    const item=fishS3LanguageCatalog.find(language=>language.code===code);if(!item)return;
+    state.ttsLanguage=code;
+    state.ttsRecentLanguages=[code,...(state.ttsRecentLanguages||[]).filter(value=>value!==code)].slice(0,8);
+    try{localStorage.setItem("ovl-tts-recent-languages",JSON.stringify(state.ttsRecentLanguages));}catch(_){}
+    const label=document.querySelector(".tts-language-pill-label");if(label)label.textContent=item.name;
+    closeModal();
+  }
+  function bindTtsViewport(){
+    if(window.__ovlTtsViewportBound)return;
+    window.__ovlTtsViewportBound=true;
+    const editorSelector="#ttsText,[data-tts-turn-text]";
+    const update=()=>{
+      const viewportHeight=window.visualViewport?.height||window.innerHeight;
+      const keyboardLikely=!!document.activeElement?.matches(editorSelector)&&viewportHeight<window.innerHeight*.82;
+      document.body.classList.toggle("tts-keyboard-open",keyboardLikely||!!document.activeElement?.matches(editorSelector));
+    };
+    document.addEventListener("focusin",event=>{if(event.target.matches(editorSelector)){document.body.classList.add("tts-keyboard-open");update();}});
+    document.addEventListener("focusout",event=>{
+      if(event.target.matches(editorSelector))window.setTimeout(()=>{
+        if(!document.activeElement?.matches(editorSelector))document.body.classList.remove("tts-keyboard-open");
+      },120);
+    });
+    window.visualViewport?.addEventListener("resize",update);
+    window.addEventListener("resize",update);
+  }
   function getTtsCharacterCount(){
-    return String(state.ttsText||"").trim().length+(state.ttsTurns||[]).reduce((sum,turn)=>sum+String(turn.text||"").trim().length,0);
+    return composeTtsTurns().reduce((sum,turn)=>sum+turn.text.length,0);
   }
   function updateTtsEditor(){
     const input=$("#ttsText"),backdrop=$("#ttsEditorBackdrop"),placeholder=$("#ttsEditorPlaceholder");
@@ -691,13 +848,23 @@
       if(input.value!==state.ttsText)input.value=state.ttsText||"";
       if(backdrop){backdrop.innerHTML=renderTtsTagBackdrop(input.value);backdrop.scrollTop=input.scrollTop;backdrop.scrollLeft=input.scrollLeft;}
       if(placeholder)placeholder.hidden=!!input.value;
+      const clear=document.querySelector('[data-action="clear-text"]');if(clear)clear.hidden=!input.value;
     }
+    document.querySelectorAll("[data-turn-id]").forEach(card=>{
+      const textarea=card.querySelector("[data-tts-turn-text]"),overlay=card.querySelector("[data-tts-turn-backdrop]");
+      if(textarea&&overlay){overlay.innerHTML=renderTtsTagBackdrop(textarea.value);overlay.scrollTop=textarea.scrollTop;overlay.scrollLeft=textarea.scrollLeft;}
+    });
     const characterCount=getTtsCharacterCount();
     const count=$("#charCount");if(count){count.textContent=characterCount.toLocaleString()+" / 5,000";count.classList.toggle("over-limit",characterCount>5000);}
     const button=$("#ttsGenerateButton");
-    if(button)button.disabled=!(String(state.ttsText||"").trim()||(state.ttsTurns||[]).some(turn=>String(turn.text||"").trim()))||characterCount>5000||state.ttsGenerating;
+    if(button){button.disabled=!composeTtsTurns().length||characterCount>5000||state.ttsGenerating;button.setAttribute("aria-busy",state.ttsGenerating?"true":"false");}
+    const add=$("#ttsAddSpeakerRow span:nth-child(2)");
+    if(add)add.textContent=state.ttsTurns.length?"Add dialogue turn":"Add speaker";
   }
-  function renderTtsHistoryIntoPage(){const list=$("#ttsGenerationList");if(list){list.innerHTML=renderTtsGenerationCards();attachTtsAudioPlayers(list);}}
+  function renderTtsHistoryIntoPage(){
+    const list=$("#ttsGenerationList");
+    if(list){list.innerHTML=renderTtsGenerationCards();list.hidden=!(state.ttsHistory||[]).length;attachTtsAudioPlayers(list);}
+  }
   function renderTtsVoiceStyleList(){
     const tab=state.ttsVoiceTab||"explore",saved=state.ttsSavedVoiceStyles||[],query=String(state.ttsVoiceSearch||"").trim().toLowerCase();
     const source=tab==="myvoices"?ttsVoiceStyles.filter(style=>saved.includes(style.id)):ttsVoiceStyles;
@@ -705,28 +872,59 @@
     if(!filtered.length)return '<div class="tts-empty-history"><strong>'+(tab==="myvoices"?"No saved voices yet":"No matching voices")+'</strong><p>'+(tab==="myvoices"?"Save a voice style to keep it in your collection.":"Try another search.")+'</p></div>';
     return filtered.map(style=>'<button type="button" class="tts-voice-style-option '+(state.ttsVoiceStyle===style.id?"selected":"")+'" data-tts-voice-style="'+escapeHtml(style.id)+'"><span class="tts-voice-style-avatar">'+escapeHtml(style.name==="Auto-select voice"?"◉":style.name.charAt(0))+'</span><span class="tts-voice-style-copy"><strong>'+escapeHtml(style.name)+'</strong><small>'+escapeHtml(style.description)+'</small></span><span class="tts-voice-style-check">'+(state.ttsVoiceStyle===style.id?"✓":"")+'</span></button>').join("");
   }
+  function renderTtsLanguageList(){
+    const query=String(state.ttsLanguageSearch||"").trim().toLowerCase();
+    const recent=(state.ttsRecentLanguages||[]).filter(code=>fishS3LanguageCatalog.some(item=>item.code===code));
+    const quick=recent.slice(0,6).map(code=>fishS3LanguageCatalog.find(item=>item.code===code));
+    const filtered=fishS3LanguageCatalog.filter(item=>!query||(item.name+" "+item.code+" "+(item.tier||"")).toLowerCase().includes(query));
+    const quickMarkup=!query?'<div class="tts-language-quick">'+quick.map(item=>'<button type="button" data-tts-language="'+escapeHtml(item.code)+'" class="'+(state.ttsLanguage===item.code?"active":"")+'">'+escapeHtml(item.name)+'</button>').join("")+'</div>':"";
+    return quickMarkup+'<div class="tts-language-list">'+filtered.map(item=>
+      '<button type="button" class="tts-language-option '+(state.ttsLanguage===item.code?"selected":"")+'" data-tts-language="'+escapeHtml(item.code)+'">'+
+        '<span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.tier||"Available")+'</small></span>'+
+        '<span class="tts-language-code">'+escapeHtml(item.code.toUpperCase())+'</span>'+
+        (state.ttsLanguage===item.code?'<span class="tts-language-check">✓</span>':"")+
+      '</button>'
+    ).join("")+'</div>';
+  }
   function openTtsDrawer(kind="voices"){
     const body=$("#modalBody"),backdrop=$("#modalBackdrop"),modal=$("#modalBackdrop .modal");
     if(!body||!backdrop||!modal)return;
     backdrop.classList.add("tts-sheet-backdrop");modal.classList.add("tts-sheet-modal");
     if(kind==="voices"){
       const tab=state.ttsVoiceTab||"explore";
-      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div><div class="tts-drawer-header"><div><span class="tts-drawer-kicker">VOICE LIBRARY</span><h2>Choose a voice</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div><div class="tts-drawer-tabs"><button type="button" data-tts-voice-tab="explore" class="'+(tab==="explore"?"active":"")+'">≋ &nbsp; Explore</button><button type="button" data-tts-voice-tab="myvoices" class="'+(tab==="myvoices"?"active":"")+'">My Voices</button></div><label class="tts-voice-search"><span>⌕</span><input id="ttsVoiceSearch" type="search" value="'+escapeHtml(state.ttsVoiceSearch||"")+'" placeholder="Start typing to search…"></label><div class="tts-voice-filter-row"><span>Voice styles</span><span>'+(tab==="myvoices"?(state.ttsSavedVoiceStyles||[]).length+" saved":"Explore available styles")+'</span></div><div class="tts-voice-style-list" id="ttsVoiceStyleList">'+renderTtsVoiceStyleList()+'</div><div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-save-voice">＋ Save current voice</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
+      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">VOICE LIBRARY</span><h2>Choose a voice style</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<div class="tts-drawer-tabs"><button type="button" data-tts-voice-tab="explore" class="'+(tab==="explore"?"active":"")+'">Explore</button><button type="button" data-tts-voice-tab="myvoices" class="'+(tab==="myvoices"?"active":"")+'">My Voices</button></div>'+
+        '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsVoiceSearch" type="search" value="'+escapeHtml(state.ttsVoiceSearch||"")+'" placeholder="Search voice styles…"></label>'+
+        '<div class="tts-voice-filter-row"><span>Voice styles</span><span>'+(tab==="myvoices"?(state.ttsSavedVoiceStyles||[]).length+" saved":"Explore delivery styles")+'</span></div>'+
+        '<div class="tts-voice-style-list" id="ttsVoiceStyleList">'+renderTtsVoiceStyleList()+'</div>'+
+        '<div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-save-voice">＋ Save current style</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
       $("#ttsVoiceSearch")?.addEventListener("input",event=>{state.ttsVoiceSearch=event.target.value;const list=$("#ttsVoiceStyleList");if(list)list.innerHTML=renderTtsVoiceStyleList();});
+    }else if(kind==="languages"){
+      body.innerHTML='<div class="tts-drawer-content tts-language-drawer"><div class="tts-drawer-grabber"></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">LANGUAGE</span><h2>Choose a language</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsLanguageSearch" type="search" value="'+escapeHtml(state.ttsLanguageSearch||"")+'" placeholder="Search '+fishS3LanguageCatalog.length+' languages…"></label>'+
+        '<div class="tts-language-results" id="ttsLanguageResults">'+renderTtsLanguageList()+'</div></div>';
+      $("#ttsLanguageSearch")?.addEventListener("input",event=>{state.ttsLanguageSearch=event.target.value;const list=$("#ttsLanguageResults");if(list)list.innerHTML=renderTtsLanguageList();});
     }else if(kind==="history"){
-      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div><div class="tts-drawer-header"><div><span class="tts-drawer-kicker">YOUR WORK</span><h2>Generation history</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div><div class="tts-history-drawer-list">'+(state.ttsHistory.length?renderTtsGenerationCards():'<div class="tts-empty-history"><span>◷</span><strong>No generations yet</strong><p>Your completed audio will appear here.</p></div>')+'</div></div>';
+      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">YOUR WORK</span><h2>Generation history</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<div class="tts-history-drawer-list">'+(state.ttsHistory.length?renderTtsGenerationCards():'<div class="tts-empty-history"><span>'+ttsIcon("clock",25)+'</span><strong>No generations yet</strong><p>Your completed audio will appear here.</p></div>')+'</div></div>';
       attachTtsAudioPlayers($("#modalBody"));
     }else{
-      const languageOptions=fishS3LanguageCatalog.map(item=>'<option value="'+escapeHtml(item.code)+'" '+(item.code===state.ttsLanguage?'selected':'')+'>'+escapeHtml(item.name)+'</option>').join("");
       const model=selectedOpenRouterSpeechModel(),formats=model?.formats?.length?model.formats:["mp3"];
       const formatOptions=formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?'selected':'')+'>'+escapeHtml(format.toUpperCase())+'</option>').join("");
-      const speedRange=model?.speedRange,min=speedRange?Number(speedRange.min):0.5,max=speedRange?Number(speedRange.max):2;
-      const speed=Math.min(max,Math.max(min,Number(state.ttsOpenRouterSpeed||1)));
-      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div><div class="tts-drawer-header"><div><span class="tts-drawer-kicker">PREFERENCES</span><h2>Voice settings</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div><section class="tts-setting-section"><div class="tts-setting-title"><strong>Models</strong><small>Choose the model for this project.</small></div><select class="select tts-drawer-select" id="ttsProvider"></select></section><section class="tts-setting-section"><div class="tts-setting-title"><strong>Language</strong><small>Choose the language for your script.</small></div><select class="select tts-drawer-select" id="ttsLanguageSettings">'+languageOptions+'</select></section>'+(speedRange?'<section class="tts-setting-section"><div class="tts-setting-title"><strong>Speaking speed</strong><span id="ttsSpeedValue">'+speed.toFixed(2)+'×</span></div><input class="range" id="ttsOpenRouterSpeed" type="range" min="'+min+'" max="'+max+'" step="0.05" value="'+speed+'"></section>':'')+'<section class="tts-setting-section"><div class="tts-setting-title"><strong>Output format</strong><small>Choose the downloaded audio format.</small></div><select class="select tts-drawer-select" id="ttsOpenRouterFormat">'+formatOptions+'</select></section><section class="tts-setting-section"><div class="tts-setting-title"><strong>Additional direction</strong><small>Optional guidance for pronunciation and delivery.</small></div><textarea class="textarea tts-direction-input" id="ttsOpenRouterInstructions" rows="3" maxlength="800" placeholder="For example: pronounce names carefully and keep the delivery relaxed…">'+escapeHtml(state.ttsOpenRouterInstructions||"")+'</textarea></section><div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-open-voices">Choose voice style</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
+      body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">PREFERENCES</span><h2>Voice settings</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Models</strong><small>Choose a speech model.</small></div>'+
+          '<label class="tts-model-search"><span>'+ttsIcon("search",17)+'</span><input id="ttsModelSearch" type="search" value="'+escapeHtml(state.ttsModelSearch||"")+'" placeholder="Search models…"></label>'+
+          '<select class="select tts-drawer-select" id="ttsProvider" aria-label="Speech model"></select></section>'+
+        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Output format</strong><small>Audio file format</small></div><select class="select tts-drawer-select" id="ttsOpenRouterFormat">'+formatOptions+'</select></section>'+
+        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Additional direction</strong><small>Optional pronunciation or delivery guidance.</small></div><textarea class="textarea tts-direction-input" id="ttsOpenRouterInstructions" rows="3" maxlength="800" placeholder="For example: pronounce names carefully and keep the delivery relaxed…">'+escapeHtml(state.ttsOpenRouterInstructions||"")+'</textarea></section>'+
+        '<div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-open-voices">Choose voice style</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
       renderOpenRouterModelOptions();
-      $("#ttsLanguageSettings")?.addEventListener("change",event=>{state.ttsLanguage=event.target.value;const language=$("#ttsLanguage");if(language)language.value=state.ttsLanguage;});
-      $("#ttsProvider")?.addEventListener("change",event=>{state.ttsProvider=event.target.value;state.ttsOpenRouterVoice="";updateTtsModelHints();openTtsDrawer("settings");});
-      $("#ttsOpenRouterSpeed")?.addEventListener("input",event=>{state.ttsOpenRouterSpeed=Number(event.target.value);const value=$("#ttsSpeedValue");if(value)value.textContent=state.ttsOpenRouterSpeed.toFixed(2)+"×";});
+      $("#ttsModelSearch")?.addEventListener("input",event=>{state.ttsModelSearch=event.target.value;renderOpenRouterModelOptions();});
+      $("#ttsProvider")?.addEventListener("change",event=>{state.ttsProvider=event.target.value;state.ttsOpenRouterVoice="";updateTtsModelHints();renderOpenRouterModelOptions();});
       $("#ttsOpenRouterFormat")?.addEventListener("change",event=>state.ttsOpenRouterFormat=event.target.value);
       $("#ttsOpenRouterInstructions")?.addEventListener("input",event=>state.ttsOpenRouterInstructions=event.target.value);
     }
@@ -1402,8 +1600,11 @@
     document.body.classList.toggle("auth-screen",state.page==="signin"||state.page==="signup");
     document.body.classList.toggle("workspace-screen",isProtectedPage(state.page));
     const pages={signin:authPage,signup:authPage,home:homePage,apphome:appHomePage,apps:appsPage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
-    const content=(pages[state.page]||homePage)();
+    let content=(pages[state.page]||homePage)();
     const appPage=isProtectedPage(state.page);
+    if(state.ttsHandoffAudioBlob&&["dubbing","changer","transcribe","isolator","music","soundfx","media"].includes(state.page)){
+      content='<section class="tts-handoff-banner"><div class="tts-handoff-icon">'+ttsIcon("waveform",20)+'</div><div class="tts-handoff-copy"><strong>Voiceover attached</strong><span>'+escapeHtml(state.ttsHandoffAudioName||"Generated audio")+' · Ready to use in this workflow</span><audio controls preload="none" src="'+escapeHtml(state.ttsAudioUrl||"")+'"></audio></div><button type="button" data-action="tts-clear-handoff" aria-label="Remove attached audio">'+ttsIcon("close",16)+'</button></section>'+content;
+    }
     $("#pageContent").innerHTML=appPage?appShell(content):content;
     const agentChatLanguage=$("#agentChatLanguage");
     if(agentChatLanguage){agentChatLanguage.innerHTML=ttsLanguageCatalog.map(item=>'<option value="'+item.code+'">'+escapeHtml(item.name)+'</option>').join("");agentChatLanguage.value=state.agentChatLanguage||"en";updateAgentChatVoiceChoices();agentChatLanguage.addEventListener("change",e=>{state.agentChatLanguage=e.target.value;updateAgentChatVoiceChoices();});
@@ -1915,23 +2116,21 @@
   function renderOpenRouterModelOptions(){
     const select=$("#ttsProvider");
     if(!select)return;
-    const models=(state.ttsOpenRouterModels||[])
+    const allModels=(state.ttsOpenRouterModels||[])
       .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")
-      .slice()
-      .sort((a,b)=>publicSpeechModelName(a).localeCompare(publicSpeechModelName(b)));
+      .slice().sort((a,b)=>publicSpeechModelName(a).localeCompare(publicSpeechModelName(b)));
+    const query=String(state.ttsModelSearch||"").trim().toLowerCase();
+    const models=allModels.filter(model=>(publicSpeechModelName(model)+" "+model.id).toLowerCase().includes(query));
     if(!models.length){
-      select.innerHTML='<option value="">No models available</option>';
+      select.innerHTML='<option value="">'+(query?"No matching models":"No models available")+'</option>';
       return;
     }
     const current=state.ttsProvider||"openrouter:fish-audio/s3-pro:free";
-    select.innerHTML=models.map(model=>
-      '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(publicSpeechModelName(model))+'</option>'
-    ).join("");
+    select.innerHTML=models.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(publicSpeechModelName(model))+'</option>').join("");
     if(models.some(model=>"openrouter:"+model.id===current))select.value=current;
-    else{
-      const preferred=models.find(model=>model.id==="fish-audio/s3-pro:free")||models[0];
-      state.ttsProvider="openrouter:"+preferred.id;
-      select.value=state.ttsProvider;
+    else if(!query){
+      const preferred=allModels.find(model=>model.id==="fish-audio/s3-pro:free")||allModels[0];
+      state.ttsProvider="openrouter:"+preferred.id;select.value=state.ttsProvider;
     }
     updateTtsModelHints();
   }
@@ -2033,10 +2232,7 @@
       renderOpenRouterModelOptions();
       const select=$("#ttsProvider");
       if(select&&state.ttsProvider.startsWith("openrouter:"))select.value=state.ttsProvider;
-      const selectableVoiceCount=state.ttsOpenRouterModels.reduce((total,model)=>total+Number(model.voiceCount||model.voices?.length||0),0);
-      if(status)status.textContent=state.ttsOpenRouterModels.length
-        ?state.ttsOpenRouterModels.length+" verified free OpenRouter speech models available · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Paid and unpriced models are excluded."
-        :"No verified free TTS models are currently published. Chatterbox, Svara and IndicF5 remain available.";
+      if(status)status.textContent=state.ttsOpenRouterModels.length?"Speech models are ready.":"Speech models are temporarily unavailable.";
       updateTtsModelHints();
       syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
@@ -2048,9 +2244,7 @@
       state.ttsOpenRouterModels=OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.map(model=>({...model}));
       state.ttsOpenRouterLoaded=false;
       renderOpenRouterModelOptions();
-      if(status)status.textContent=state.ttsOpenRouterModels.length
-        ?"Showing "+state.ttsOpenRouterModels.length+" verified free OpenRouter models. Live catalogue sync failed: "+state.ttsOpenRouterError
-        :state.ttsOpenRouterError;
+      if(status)status.textContent=state.ttsOpenRouterModels.length?"Available speech models are ready.":"Speech models are temporarily unavailable.";
       syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
       updateAgentModelsStatus();
@@ -2075,25 +2269,28 @@
         if(backdrop){backdrop.scrollTop=input.scrollTop;backdrop.scrollLeft=input.scrollLeft;}
       });
     }
-    const language=$("#ttsLanguage");
-    if(language&&!language.dataset.openVoiceBound){
-      language.dataset.openVoiceBound="true";
-      language.addEventListener("change",event=>{state.ttsLanguage=event.target.value;});
-    }
-    const turnWrap=$("#ttsAdditionalTurns");
+    const turnWrap=$("#ttsDialogueEditor");
     if(turnWrap&&!turnWrap.dataset.openVoiceBound){
       turnWrap.dataset.openVoiceBound="true";
       turnWrap.addEventListener("input",event=>{
-        const block=event.target.closest("[data-turn-id]");
-        if(!block)return;
-        const turn=state.ttsTurns.find(item=>item.id===block.dataset.turnId);
+        const card=event.target.closest("[data-turn-id]");
+        if(event.target.id==="ttsText"){state.ttsText=event.target.value;updateTtsEditor();return;}
+        if(!card)return;
+        const turn=state.ttsTurns.find(item=>item.id===card.dataset.turnId);
         if(turn&&event.target.matches("[data-tts-turn-text]"))turn.text=event.target.value;
+        const overlay=card.querySelector("[data-tts-turn-backdrop]");
+        if(overlay){overlay.innerHTML=renderTtsTagBackdrop(event.target.value);overlay.scrollTop=event.target.scrollTop;overlay.scrollLeft=event.target.scrollLeft;}
         updateTtsEditor();
       });
+      turnWrap.addEventListener("scroll",event=>{
+        const textarea=event.target.closest("[data-tts-turn-text]");
+        if(!textarea)return;
+        const overlay=textarea.parentElement.querySelector("[data-tts-turn-backdrop]");
+        if(overlay){overlay.scrollTop=textarea.scrollTop;overlay.scrollLeft=textarea.scrollLeft;}
+      },true);
       turnWrap.addEventListener("change",event=>{
-        const block=event.target.closest("[data-turn-id]");
-        if(!block)return;
-        const turn=state.ttsTurns.find(item=>item.id===block.dataset.turnId);
+        const card=event.target.closest("[data-turn-id]");
+        const turn=card&&state.ttsTurns.find(item=>item.id===card.dataset.turnId);
         if(turn&&event.target.matches("[data-tts-turn-style]"))turn.style=event.target.value;
       });
     }
@@ -2104,12 +2301,19 @@
     loadOpenRouterSpeechModels();
   }
   function bindDubbingPage(){
-    const f=$("#dubFile");f?.addEventListener("change",()=>{state.dubbingFile=f.files?.[0]?.name||"";render()});
+    const f=$("#dubFile");
+    if(f&&state.dubbingFileObject){
+      try{const transfer=new DataTransfer();transfer.items.add(state.dubbingFileObject);f.files=transfer.files;}catch(_){}
+      const name=f.closest("label")?.querySelector("strong");if(name)name.textContent=state.dubbingFileObject.name;
+    }
+    f?.addEventListener("change",()=>{state.dubbingFileObject=f.files?.[0]||null;state.dubbingFile=f.files?.[0]?.name||"";});
     $("#sourceLanguage")?.addEventListener("change",e=>state.sourceLang=e.target.value);
     $("#targetLanguage")?.addEventListener("change",e=>state.targetLang=e.target.value);
   }
   function bindUploadPage(){
-    const f=$("#toolFile");f?.addEventListener("change",()=>{state.toolFile=f.files?.[0]||null;$("#toolFileName").textContent=state.toolFile?.name||"Upload audio to process"});
+    const f=$("#toolFile");
+    if(f&&state.toolFile){try{const transfer=new DataTransfer();transfer.items.add(state.toolFile);f.files=transfer.files;}catch(_){}const name=$("#toolFileName");if(name)name.textContent=state.toolFile.name;}
+    f?.addEventListener("change",()=>{state.toolFile=f.files?.[0]||null;$("#toolFileName").textContent=state.toolFile?.name||"Upload audio to process"});
     const dz=$(".dropzone");dz?.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("dragover")});
     dz?.addEventListener("dragleave",()=>dz.classList.remove("dragover"));
     dz?.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("dragover");const file=e.dataTransfer.files?.[0];if(file){state.toolFile=file;$("#toolFileName").textContent=file.name}});
@@ -2146,7 +2350,7 @@
       responseFormat:state.ttsOpenRouterFormat||"mp3",
       speed:Number(state.ttsOpenRouterSpeed||1),
       instructions:buildTtsInstructions(state.ttsVoiceStyle,extra),
-      turns,
+      turns:turns.length>1?turns:[],
       exaggeration:0.5,
       pace:0.5,
       temperature:0.8,
@@ -2166,18 +2370,18 @@
     state.ttsGenerating=true;
     updateTtsEditor();
     if(button){button.disabled=true;button.innerHTML='Creating audio <span class="tts-button-spinner"></span>';}
-    if(status)status.textContent="Creating your audio…";
+    if(status){status.hidden=false;status.textContent="Creating your audio…";}
     try{
       const blob=await openVoiceAudio(text,options);
       const nextUrl=URL.createObjectURL(blob);
       state.ttsAudioUrl=nextUrl;
       const audioExtension=blob.type.includes("mpeg")?"mp3":blob.type.includes("wav")?"wav":blob.type.includes("pcm")?"pcm":"mp3";
-      const item={id:"tts-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),text,url:nextUrl,filename:"OpenVoiceLabs-Audio."+audioExtension,createdAt:new Date().toISOString()};
+      const item={id:"tts-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),text,blob,url:nextUrl,filename:"OpenVoiceLabs-Audio."+audioExtension,createdAt:new Date().toISOString()};
       state.ttsHistory.unshift(item);
       renderTtsHistoryIntoPage();
       const player=$("#ttsGenerationList article:first-child audio");
       if(autoPlay&&player){try{await player.play();}catch(_){toast("Your audio is ready. Press play to listen.");}}
-      if(status)status.textContent="Your audio is ready.";
+      if(status){status.hidden=false;status.textContent="Your audio is ready.";} 
       toast("Speech generated successfully.");
     }catch(error){
       const raw=String(error?.message||"");
@@ -2534,20 +2738,44 @@ async function sendAgentChat(event){
       case "tts-open-voices":openTtsDrawer("voices");break;
       case "tts-open-settings":openTtsDrawer("settings");break;
       case "tts-open-history":openTtsDrawer("history");break;
+      case "tts-open-languages":openTtsDrawer("languages");break;
       case "tts-save-voice":saveTtsVoiceStyle();break;
       case "tts-add-speaker":{
-        if(state.ttsTurns.length>=5){toast("You can add up to five speakers.");break;}
-        const id="speaker-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);
-        state.ttsTurns.push({id,text:"",style:"warm"});
-        const wrap=$("#ttsAdditionalTurns");if(wrap)wrap.innerHTML=renderTtsSpeakerTurns();
-        updateTtsEditor();
-        wrap?.querySelector("[data-tts-turn-text]:last-child")?.focus();
-        break;
+        const focusId=beginTtsDialogue();if(focusId)refreshTtsDialogueEditor(focusId);break;
       }
       case "tts-remove-speaker":{
         state.ttsTurns=state.ttsTurns.filter(turn=>turn.id!==el.dataset.turnId);
-        const wrap=$("#ttsAdditionalTurns");if(wrap)wrap.innerHTML=renderTtsSpeakerTurns();
-        updateTtsEditor();break;
+        if(!state.ttsTurns.length)state.ttsText="";
+        refreshTtsDialogueEditor();break;
+      }
+      case "tts-move-speaker":moveTtsTurn(el.dataset.turnId,el.dataset.direction);break;
+      case "tts-undo-clear":{
+        if(state.ttsUndoText!==null){state.ttsText=state.ttsUndoText;state.ttsUndoText=null;updateTtsEditor();const status=$("#ttsOutputStatus");if(status){status.hidden=true;status.textContent="";}$("#ttsText")?.focus();}
+        break;
+      }
+      case "tts-toggle-handoff":{
+        const menu=document.querySelector('[data-generation-menu="'+CSS.escape(el.dataset.generationId)+'"]');
+        if(menu){menu.hidden=!menu.hidden;el.setAttribute("aria-expanded",menu.hidden?"false":"true");}
+        break;
+      }
+      case "tts-handoff":{
+        const item=state.ttsHistory.find(entry=>entry.id===el.dataset.generationId);
+        if(!item?.blob){toast("This audio is no longer available in the current session.");break;}
+        state.ttsHandoffAudioBlob=item.blob;
+        state.ttsHandoffAudioName=item.filename||"OpenVoiceLabs-Voiceover.mp3";
+        state.ttsHandoffTarget=el.dataset.target||"dubbing";
+        const file=new File([item.blob],state.ttsHandoffAudioName,{type:item.blob.type||"audio/mpeg"});
+        if(["dubbing"].includes(state.ttsHandoffTarget)){state.dubbingFile=file.name;state.dubbingFileObject=file;}
+        else if(["changer","transcribe","isolator"].includes(state.ttsHandoffTarget)){state.toolFile=file;}
+        navigate(state.ttsHandoffTarget);
+        toast("Generated audio attached to "+(pageNames[state.ttsHandoffTarget]||"the next tool")+".");
+        break;
+      }
+      case "tts-clear-handoff":{
+        state.ttsHandoffAudioBlob=null;state.ttsHandoffAudioName="";state.ttsHandoffTarget="";state.dubbingFileObject=null;
+        if(["changer","transcribe","isolator"].includes(state.page))state.toolFile=null;
+        if(state.page==="dubbing"){state.dubbingFile="";}
+        render();break;
       }
       case "tts-auto-tag":autoTagTtsText();break;
       case "tts-auto-tag-menu":{
@@ -2561,7 +2789,12 @@ async function sendAgentChat(event){
         const menu=$("#ttsAutoTagMenu");if(menu)menu.hidden=true;
         autoTagTtsText();break;
       }
-      case "clear-text":state.ttsText="";if($("#ttsText"))$("#ttsText").value="";updateTtsEditor();break;
+      case "clear-text":{
+        state.ttsUndoText=state.ttsText;
+        state.ttsText="";
+        if($("#ttsText"))$("#ttsText").value="";
+        updateTtsEditor();showTtsUndoStatus();break;
+      }
       case "sample-text":state.ttsText="Every great story deserves to be heard. Let your ideas travel further with a voice that feels clear, expressive and natural.";updateTtsEditor();$("#ttsText")?.focus();break;
       case "dub-next":
         if(state.dubStep===1&&!state.dubbingFile){toast("Choose an audio or video file first.");break}
@@ -2682,6 +2915,8 @@ async function sendAgentChat(event){
     if(tab){const parent=tab.closest(".workspace-tabs");parent?.querySelectorAll(".workspace-tab").forEach(x=>x.classList.toggle("active",x===tab));toast(tab.dataset.tab==="create"?"Create workspace selected":tab.dataset.tab==="history"?"History will appear when projects are connected":"Workspace settings selected");return}
     const voiceTab=e.target.closest("[data-tts-voice-tab]");
     if(voiceTab){state.ttsVoiceTab=voiceTab.dataset.ttsVoiceTab;state.ttsVoiceSearch="";openTtsDrawer("voices");return;}
+    const languageChoice=e.target.closest("[data-tts-language]");
+    if(languageChoice){selectTtsLanguage(languageChoice.dataset.ttsLanguage);return;}
     const voiceStyle=e.target.closest("[data-tts-voice-style]");
     if(voiceStyle){
       state.ttsVoiceStyle=voiceStyle.dataset.ttsVoiceStyle;
@@ -2700,8 +2935,12 @@ async function sendAgentChat(event){
         mystery:"[softly] At the end of the hallway, a light was still glowing. Nobody had lived in that house for years.",
         overlap:"[urgent] We need to leave before they come back. [calm but firm] Not until we find what we came for."
       };
-      state.ttsText=samples[promptPreset.dataset.ttsPreset]||"";
-      updateTtsEditor();$("#ttsText")?.focus();return;
+      const sample=samples[promptPreset.dataset.ttsPreset]||"";
+      if(state.ttsTurns.length){state.ttsTurns=[];state.ttsText=sample;refreshTtsDialogueEditor();}
+      else{state.ttsText=sample;updateTtsEditor();}
+      $("#ttsText")?.focus({preventScroll:true});
+      $("#ttsDialogueEditor")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+      return;
     }
     const action=e.target.closest("[data-action]");
     if(action){e.preventDefault();handleAction(action.dataset.action,action);return}
@@ -2732,7 +2971,10 @@ async function sendAgentChat(event){
   try{
     const saved=JSON.parse(localStorage.getItem("ovl-tts-saved-voice-styles")||"[]");
     if(Array.isArray(saved))state.ttsSavedVoiceStyles=saved.filter(id=>ttsVoiceStyles.some(style=>style.id===id));
+    const recent=JSON.parse(localStorage.getItem("ovl-tts-recent-languages")||"[]");
+    if(Array.isArray(recent))state.ttsRecentLanguages=recent.filter(code=>fishS3LanguageCatalog.some(item=>item.code===code)).slice(0,8);
   }catch(_){}
+  bindTtsViewport();
   render();
   initFirebaseAuth();
   window.addEventListener("popstate", () => {
