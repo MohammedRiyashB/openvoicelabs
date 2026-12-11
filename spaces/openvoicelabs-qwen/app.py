@@ -1,6 +1,6 @@
 import os, tempfile, threading
-import gradio as gr
 import spaces
+import gradio as gr
 import numpy as np
 import soundfile as sf
 import torch
@@ -9,24 +9,14 @@ from qwen_tts import Qwen3TTSModel
 MODEL_ID = os.getenv("QWEN_TTS_MODEL", "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice")
 DEVICE = "cuda:0" if torch.cuda.is_available() else "cpu"
 DTYPE = torch.bfloat16 if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else (torch.float16 if torch.cuda.is_available() else torch.float32)
-_lock = threading.Lock()
-_model = None
+_model = Qwen3TTSModel.from_pretrained(MODEL_ID, dtype=DTYPE).to("cuda")
 
-def get_model():
-    global _model
-    if _model is None:
-        with _lock:
-            if _model is None:
-                kwargs = {"device_map": DEVICE, "dtype": DTYPE}
-                _model = Qwen3TTSModel.from_pretrained(MODEL_ID, **kwargs)
-    return _model
-
-@spaces.GPU(duration=180)
+@spaces.GPU(duration=60)
 def generate_qwen(text, language="English", speaker="Ryan", instruction=""):
     text=(text or "").strip()
     if not text: raise gr.Error("Enter text first.")
     if len(text)>1200: raise gr.Error("Maximum 1200 characters per request.")
-    model=get_model()
+    model=_model
     wavs,sr=model.generate_custom_voice(text=text,language=language,speaker=speaker,instruct=(instruction or None))
     fd,path=tempfile.mkstemp(suffix=".wav"); os.close(fd)
     sf.write(path,np.asarray(wavs[0]).squeeze(),int(sr))
