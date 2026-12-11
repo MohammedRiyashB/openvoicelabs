@@ -156,7 +156,7 @@ jobs:
           if (!backend.includes('/api/v1/tts/auto-tag') ||
               !backend.includes('requestFreeOpenRouterText([') ||
               !backend.includes('https://openrouter.ai/api/v1/chat/completions') ||
-              !backend.includes('requestedTurns.map(turn => ({') ||
+              !backend.includes('requestedTurns.map((turn) => ({') ||
               !backend.includes('requestedTurns.length > 1')) {
             fail("Auto-tag and structured multi-speaker speech requests must be connected to the authenticated backend.");
           }
