@@ -51,11 +51,27 @@ The updated notebook adds runtime gates for:
 
 GitHub CI remains a static code/contract test. The GPU/audio gates pass only after an actual Colab run.
 
+### 5. Additional import-time dependencies found by tracing the full import tree
+
+The pinned `TTS.utils.audio` module imports `pyworld` at module import time. The pinned `TTS.tts.utils.text.phonemizers` package imports the Japanese phonemizer module, which imports `MeCab` and `num2words` even though this Tamil checkpoint does not use Japanese phonemization. The previous runtime list omitted these packages, so the first Synthesizer import could still fail before checkpoint loading.
+
+The updated runtime dependency list now includes:
+- `pyworld==0.2.10` (the pinned upstream TTS requirements explicitly keep this version for Python 3.10 compatibility),
+- `mecab-python3==1.0.5`,
+- `unidic-lite==1.0.8`,
+- `num2words`.
+
+The isolated-environment smoke test explicitly imports `pyworld`, `MeCab`, and `num2words` before the checkpoint-download stage. The notebook contract test now protects these required imports and pins.
+
+### 6. PyTorch index resolution
+
+The CUDA PyTorch install now keeps PyPI as the default package index and adds the official CUDA 11.8 wheel index as an extra index. This lets uv resolve the pinned PyTorch CUDA builds while still finding their ordinary Python dependencies from PyPI. The package pair remains Torch 2.0.1 / TorchAudio 2.0.2, as required by the legacy baseline stack.
+
 ### 5. Dependency cleanup
 
 The TTS fork requires Python <3.11. The notebook preserves Colab's system PyTorch and installs the legacy stack in its own Python 3.10 environment. It uses matching Torch 2.0.1 / TorchAudio 2.0.2 CUDA 11.8 wheels. torchvision was removed because the baseline inference code does not import or use it. tensorboardX is pinned to 2.5.1 alongside protobuf 3.19.6 to respect the pinned Trainer requirement protobuf <3.20. Training-only optional dependencies are not installed for this inference-only notebook.
 
-### 6. Checkpoint reuse and file validation
+### 7. Checkpoint reuse and file validation
 
 The notebook checks the exact expected Tamil archive size, keeps the archive if already valid, checks ZIP paths before extraction, and skips extraction when all five required non-empty model/config files are already present. It validates the speaker file before model construction.
 
