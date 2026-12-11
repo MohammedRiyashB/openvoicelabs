@@ -101,10 +101,11 @@ def prepare_student():
 
 def verify_release(checkpoint):
     cp = Path(checkpoint)
-    required = [cp / "config.json", cp / "model.safetensors",
-        ART / "dataset_manifest.json", ART / "training_report.json",
+    required = [cp / "config.json", ART / "dataset_manifest.json", ART / "training_report.json",
         ART / "evaluation_report.json", ART / "inference_smoke_test.json", ART / "provenance.json"]
     missing = [str(p) for p in required if not p.exists()]
+    if not cp.exists() or not any(p.is_file() and p.suffix in {".safetensors", ".bin"} for p in cp.rglob("*")):
+        missing.append(str(cp) + " (no model weight file)")
     if missing:
         status("RELEASE", "BLOCKED", {"missing": missing})
         raise SystemExit("RELEASE BLOCKED; missing: " + ", ".join(missing))
