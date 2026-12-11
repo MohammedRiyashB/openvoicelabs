@@ -135,10 +135,19 @@ jobs:
               !ttsPage.includes('id="ttsModelChipName"')) {
             fail("The TTS model selector must stay inside the unified Models settings flow, without a separate discovery panel.");
           }
-          for (const feature of ["tts-voice-pill", "tts-editor-backdrop", "ttsAdditionalTurns",
-                                 "tts-prompt-presets", "tts-auto-tag", "tts-open-history",
-                                 "tts-generate-dock"]) {
-            if (!ttsPage.includes(feature)) fail("The TTS workspace is missing " + feature + ".");
+          for (const feature of ["tts-voice-pill", "tts-editor-backdrop", "ttsDialogueEditor",
+                                 "data-tts-turn-text", "tts-prompt-presets", "tts-auto-tag",
+                                 "tts-open-history", "tts-generate-dock", "tts-dock-stack",
+                                 "tts-open-languages", "tts-language-results", "ttsModelSearch"]) {
+            if (!app.includes(feature)) fail("The TTS workspace is missing " + feature + ".");
+          }
+          for (const interaction of ["beginTtsDialogue()", "moveTtsTurn(", "selectTtsLanguage(",
+                                      "tts-undo-clear", "tts-handoff", "tts-toggle-handoff",
+                                      "bindTtsViewport()"]) {
+            if (!app.includes(interaction)) fail("The TTS workspace interaction is missing " + interaction + ".");
+          }
+          if (!html.includes("interactive-widget=resizes-content")) {
+            fail("The mobile workspace must use a keyboard-aware dynamic viewport.");
           }
           for (const internalLabel of ["Chatterbox", "IndicF5", "Svara", "verified $0", "pricing"]) {
             if (ttsPage.includes(internalLabel)) fail("Internal provider or pricing copy leaked into the TTS page: " + internalLabel + ".");
