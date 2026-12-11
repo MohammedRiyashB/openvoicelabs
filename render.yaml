@@ -31,3 +31,5 @@ services:
         value: kenpath/svara-tts
       - key: HF_TOKEN
         sync: false
+      - key: KAGGLE_WORKER_TOKEN
+        sync: false
