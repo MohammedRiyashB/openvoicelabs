@@ -178,6 +178,7 @@ async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
         isFree: true
       };
     })
+    .filter((model) => model.isFree === true)
     .sort((a, b) => a.name.localeCompare(b.name));
 
   openRouterSpeechCache = {
