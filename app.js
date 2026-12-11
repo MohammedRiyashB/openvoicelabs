@@ -713,9 +713,9 @@
             </div>
           </div>
           <div class="tts-generate-dock">
-            <div class="tts-generate-meta"><span class="tts-classic-model-lockup" data-model="fish-audio/s3-pro:free"><i></i><b>Fish Audio S3 Pro</b><small>Auto-selected</small></span><span id="ttsOutputStatus" role="status" aria-live="polite" hidden></span></div>
             <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled aria-busy="false">Generate speech <span>${ttsIcon("sparkle",15)}</span></button>
           </div>
+          <div class="tts-output-status" id="ttsOutputStatus" role="status" aria-live="polite" hidden></div>
         </div>
         <select id="ttsProvider" hidden aria-hidden="true" tabindex="-1"></select>
         <div id="ttsOpenRouterControls" hidden></div><p id="ttsOpenRouterCatalogStatus" hidden></p>
@@ -1344,8 +1344,8 @@
     return `
       ${pageHeading(cfg.k,cfg.t,cfg.d)}
       <div class="tool-layout">
-        <section class="editor-panel"><div class="editor-title"><h3>Start with a recording</h3><small>Private workspace</small></div>
-          <label class="dropzone" for="toolFile"><span class="upload-icon">${cfg.icon}</span><strong id="toolFileName">${cfg.title}</strong><small>Drag and drop or <u>browse files</u><br>${cfg.hint}</small><input id="toolFile" type="file" accept="audio/*,video/*"></label>
+        <section class="editor-panel ${type==="transcribe"?"speech-recognition-panel":""}"><div class="editor-title"><h3>Start with a recording</h3><small>Private workspace</small></div>
+          <label class="dropzone ${type==="transcribe"?"speech-recognition-dropzone":""}" for="toolFile"><span class="upload-icon" aria-hidden="true">${type==="transcribe"?ttsIcon("captions",25):cfg.icon}</span><strong id="toolFileName">${cfg.title}</strong><small>Drag and drop or <u>browse files</u><br>${cfg.hint}</small><input id="toolFile" type="file" accept="audio/*,video/*"></label>
           ${type==="changer"?'<div class="field-label">Target voice</div><button class="voice-select" data-action="choose-voice"><span class="voice-avatar">A</span><span class="voice-meta"><strong>Bright sample</strong><small>Friendly presenter · Indian</small></span><span>⌄</span></button>':""}
           ${type==="transcribe"?'<div class="field-row"><div><div class="field-label">Language</div><select class="select"><option>Auto detect</option><option>Tamil</option><option>English</option><option>Hindi</option></select></div><div><div class="field-label">Speaker labels</div><select class="select"><option>Detect speakers</option><option>Off</option></select></div></div>':""}
           ${type==="isolator"?'<div class="setting-row"><div><strong>Remove background noise</strong><small>Reduce room tone and hiss</small></div><button class="toggle on" data-toggle="noiseRemoval"></button></div><div class="setting-row"><div><strong>Keep speech natural</strong><small>Preserve vocal texture</small></div><button class="toggle on" data-toggle="naturalVoice"></button></div>':""}
@@ -2018,6 +2018,7 @@
     document.body.classList.toggle("auth-screen",state.page==="signin"||state.page==="signup");
     document.body.classList.toggle("workspace-screen",isProtectedPage(state.page));
     document.body.classList.toggle("workspace-home-screen",state.page==="apphome");
+    document.body.classList.toggle("speech-recognition-screen",state.page==="transcribe");
     const pages={signin:authPage,signup:authPage,home:homePage,apphome:appHomePage,apps:appsPage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
     let content=(pages[state.page]||homePage)();
     const appPage=isProtectedPage(state.page);
