@@ -631,3 +631,30 @@ body.auth-screen #pageContent{outline:0}
   outline:3px solid #7654d5;
   outline-offset:3px;
 }
+
+
+/* The capability section is dark; keep its eyebrow and every card label readable. */
+.neo-brutal-home .capability-section .capability-heading .marketing-eyebrow.light{
+  color:#e8f7a2!important;
+  -webkit-text-fill-color:#e8f7a2!important;
+}
+.neo-brutal-home .capability-section .capability-heading .marketing-eyebrow.light i{
+  background:#e8f7a2!important;
+  border-color:#e8f7a2!important;
+}
+.neo-brutal-home .capability-section .capability-card h3,
+.neo-brutal-home .capability-section .capability-card p{
+  color:#171714!important;
+  -webkit-text-fill-color:#171714!important;
+  opacity:1!important;
+}
+.neo-brutal-home .capability-section .capability-card .capability-kicker{
+  color:#4a378d!important;
+  -webkit-text-fill-color:#4a378d!important;
+  background:#fffdf8!important;
+}
+.neo-brutal-home .capability-section .capability-card>button{
+  color:#e8f7a2!important;
+  -webkit-text-fill-color:#e8f7a2!important;
+  background:#171714!important;
+}
