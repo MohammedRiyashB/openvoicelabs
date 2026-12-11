@@ -576,7 +576,7 @@
       <div class="tts-workspace" id="ttsWorkspace">
         <a class="tts-skip-link" href="#ttsDialogueEditor">Skip to the editor</a>
         <div class="tts-config-row" aria-label="Voice selection">
-          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Choose voice" aria-haspopup="dialog" title="Explore voices and saved voice styles">
+          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Auto-select voice. Explore voice styles." aria-haspopup="dialog" title="Explore voice styles. Language is detected automatically.">
             <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
             <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Explore voices</small></span>
             <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
@@ -928,7 +928,7 @@
       const tab=state.ttsVoiceTab||"explore";
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
         '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">VOICE LIBRARY</span><h2>Explore voices</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
-        '<p class="tts-auto-language-note">Your script language is detected automatically.</p>'+
+        '<p class="tts-auto-language-note">S3 Pro automatically detects your script language across all 68 supported languages. No language selection is needed.</p>'+
         '<div class="tts-drawer-tabs"><button type="button" data-tts-voice-tab="explore" class="'+(tab==="explore"?"active":"")+'">Explore</button><button type="button" data-tts-voice-tab="myvoices" class="'+(tab==="myvoices"?"active":"")+'">My Voices</button></div>'+
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsVoiceSearch" type="search" value="'+escapeHtml(state.ttsVoiceSearch||"")+'" placeholder="Search voice styles…"></label>'+
         '<div class="tts-voice-filter-row"><span>Voice styles</span><span>'+(tab==="myvoices"?(state.ttsSavedVoiceStyles||[]).length+" saved":"Explore delivery styles")+'</span></div>'+
@@ -938,7 +938,7 @@
     }else if(kind==="languages"){
       body.innerHTML='<div class="tts-drawer-content tts-language-drawer"><div class="tts-drawer-grabber"></div>'+
         '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">LANGUAGE</span><h2>Choose a language</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
-        '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsLanguageSearch" type="search" value="'+escapeHtml(state.ttsLanguageSearch||"")+'" placeholder="Search '+fishS3LanguageCatalog.length+' languages…"></label>'+
+        '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsLanguageSearch" type="search" value="'+escapeHtml(state.ttsLanguageSearch||"")+'" placeholder="Search '+fishS3LanguageCatalog.filter(item=>item.code!=="auto").length+' languages…"></label>'+
         '<div class="tts-language-results" id="ttsLanguageResults">'+renderTtsLanguageList()+'</div></div>';
       $("#ttsLanguageSearch")?.addEventListener("input",event=>{state.ttsLanguageSearch=event.target.value;const list=$("#ttsLanguageResults");if(list)list.innerHTML=renderTtsLanguageList();});
     }else if(kind==="history"){
@@ -970,7 +970,9 @@
   }
   function buildTtsInstructions(styleId,extra="",speakerNumber=null){
     const style=selectedTtsVoiceStyle(styleId),language=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"";
-    const languageDirection=language&&state.ttsLanguage!=="auto"?"Speak in "+language+".":"";
+    const languageDirection=state.ttsLanguage==="auto"
+      ?"Detect the language used in the script and speak naturally in that same language. Do not translate the text."
+      :language?"Speak in "+language+".":"";
     const speakerDirection=speakerNumber
       ?"This is Speaker "+speakerNumber+" in an ordered dialogue. Keep this speaker's delivery consistent within their turns and clearly distinct in performance from the other speaker."
       :"";
