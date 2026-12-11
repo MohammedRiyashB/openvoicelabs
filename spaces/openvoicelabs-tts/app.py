@@ -13,7 +13,8 @@ try:
     import chatterbox.mtl_tts  # noqa: F401
 except ImportError:
     subprocess.check_call([
-        sys.executable, "-m", "pip", "install", "--no-deps", "chatterbox-tts==0.1.7"
+        sys.executable, "-m", "pip", "install", "--no-deps",
+        "git+https://github.com/resemble-ai/chatterbox.git@master"
     ])
 
 import torch
