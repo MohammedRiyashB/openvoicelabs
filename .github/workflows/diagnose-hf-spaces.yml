@@ -1,12 +1,7 @@
-name: Diagnose Hugging Face Space build and runtime logs
+name: Diagnose configured Hugging Face Spaces
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "diagnostics/trigger-space-logs.txt"
-      - ".github/workflows/diagnose-hf-spaces.yml"
 
 permissions:
   contents: read
@@ -16,23 +11,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Hugging Face CLI
-        run: python -m pip install --upgrade huggingface_hub
-      - name: Read both Space build and runtime logs
+      - name: Check configured Space IDs
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_TTS: ${{ vars.HF_SPACE_TTS }}
+          HF_SPACE_QWEN: ${{ vars.HF_SPACE_QWEN }}
         run: |
-          set +e
-          hf auth login --token "$HF_TOKEN"
-          echo "========== TTS BUILD LOG =========="
-          hf spaces logs Earthaioa/OpenVoiceLabs-TTS --build --tail 500
-          echo "========== TTS RUNTIME LOG =========="
-          hf spaces logs Earthaioa/OpenVoiceLabs-TTS --tail 500
-          echo "========== QWEN BUILD LOG =========="
-          hf spaces logs Earthaioa/OpenVoiceLabs-Qwen --build --tail 500
-          echo "========== QWEN RUNTIME LOG =========="
-          hf spaces logs Earthaioa/OpenVoiceLabs-Qwen --tail 500
+          python -m pip install --upgrade huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          configured = {
+              "Chatterbox reference": os.getenv("HF_SPACE_TTS", "").strip(),
+              "Qwen reference": os.getenv("HF_SPACE_QWEN", "").strip(),
+          }
+          configured = {k: v for k, v in configured.items() if v}
+          if not configured:
+              print("No HF_SPACE_TTS / HF_SPACE_QWEN repository variables are configured.")
+              print("No live Hugging Face Spaces are registered for this project.")
+              raise SystemExit(0)
+
+          api = HfApi(token=os.getenv("HF_TOKEN", "").strip())
+          for label, repo in configured.items():
+              try:
+                  info = api.space_info(repo)
+                  print(f"FOUND {label}: {repo}; sdk={getattr(info, 'sdk', 'unknown')}")
+              except Exception as exc:
+                  print(f"MISSING/INACCESSIBLE {label}: {repo}; {type(exc).__name__}: {exc}")
+                  raise SystemExit(2)
+          PY
