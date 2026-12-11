@@ -1134,7 +1134,7 @@
         '<div class="tts-history-drawer-list">'+(state.ttsHistory.length?renderTtsGenerationCards():'<div class="tts-empty-history"><span>'+ttsIcon("clock",25)+'</span><strong>No generations yet</strong><p>Your completed audio will appear here.</p></div>')+'</div></div>';
       attachTtsAudioPlayers($("#modalBody"));
     }else{
-      const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free");
+      const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s2.1-pro-free:free");
       const formats=model?.formats?.length?model.formats:["mp3"];
       const formatOptions=formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?'selected':'')+'>'+escapeHtml(format.toUpperCase())+'</option>').join("");
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
@@ -2739,7 +2739,7 @@
   }
 
   function currentTtsSettings(){
-    const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free");
+    const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s2.1-pro-free:free");
     const extra=String(state.ttsOpenRouterInstructions||"").trim();
     const sourceTurns=composeTtsTurns();
     const turns=sourceTurns.map(turn=>({
