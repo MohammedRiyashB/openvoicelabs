@@ -10,8 +10,8 @@
       voices: [],
       voiceMode: "prompt",
       voiceCount: 0,
-      formats: ["mp3", "pcm"],
-      speedRange: { min: 0.5, max: 2 },
+      formats: ["mp3"],
+      speedRange: null,
       supportsInstructions: true,
       languages: [],
       languageCount: 0,
@@ -27,8 +27,8 @@
       voices: [],
       voiceMode: "prompt",
       voiceCount: 0,
-      formats: ["mp3", "pcm"],
-      speedRange: { min: 0.5, max: 2 },
+      formats: ["mp3"],
+      speedRange: null,
       supportsInstructions: true,
       languages: [],
       languageCount: 0,
@@ -598,7 +598,7 @@
 
   function renderTtsTagBackdrop(value){
     const safe=escapeHtml(value||"");
-    return safe.replace(/\\[[^\\]\\n]{1,48}\\]/g,tag=>'<span class="tts-inline-tag">'+tag+'</span>').replace(/\\n/g,"<br>");
+    return safe.replace(/\[[^\]\n]{1,48}\]/g,tag=>'<span class="tts-inline-tag">'+tag+'</span>').replace(/\n/g,"<br>");
   }
   function selectedTtsVoiceStyle(id){
     return ttsVoiceStyles.find(style=>style.id===(id||state.ttsVoiceStyle))||ttsVoiceStyles[0];
@@ -1841,9 +1841,9 @@
   }
   function publicSpeechModelName(model){
     return String(model?.name||model?.id||"")
-      .replace(/^Fish Audio:\\s*/i,"")
-      .replace(/\\s*\\(free\\)\\s*$/i,"")
-      .replace(/\\s+Free$/i,"")
+      .replace(/^Fish Audio:\s*/i,"")
+      .replace(/\s*\(free\)\s*$/i,"")
+      .replace(/\s+Free$/i,"")
       .trim();
   }
   function renderOpenRouterModelOptions(){
@@ -2460,7 +2460,7 @@ async function sendAgentChat(event){
         const turns=composeTtsTurns();
         if(!turns.length){toast("Write your script before generating.");$("#ttsText")?.focus();break;}
         const payload=currentTtsSettings();
-        const script=turns.map((turn,index)=>"Speaker "+(index+1)+": "+turn.text).join("\\n\\n");
+        const script=turns.map((turn,index)=>"Speaker "+(index+1)+": "+turn.text).join("\n\n");
         generateTtsSpeech(script,{settings:payload});
         break;
       }
