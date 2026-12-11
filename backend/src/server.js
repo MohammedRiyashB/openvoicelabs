@@ -1029,8 +1029,8 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
     });
     try {
       const catalog = await fetchOpenRouterSpeechCatalog();
-      const modelId = typeof req.body?.model === "string" ? req.body.model.trim() : "";
-      const selectedModel = catalog.models.find((item) => item.id === modelId && item.isFree === true);
+      const modelId = "fish-audio/s3-pro:free";
+      const selectedModel = catalog.models.find((item) => item.id === modelId && item.isFree === true && item.pricingStatus === "free");
       if (!selectedModel) return res.status(400).json({
         error: "unknown_speech_model", message: "Choose a current OpenRouter text-to-speech model from the model list."
       });
