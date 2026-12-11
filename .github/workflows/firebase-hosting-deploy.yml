@@ -146,6 +146,15 @@ jobs:
                                       "bindTtsViewport()"]) {
             if (!app.includes(interaction)) fail("The TTS workspace interaction is missing " + interaction + ".");
           }
+          const compactLanguageCss = css.slice(css.lastIndexOf("/* Keep the selected TTS language visible on compact screens. */"));
+          if (css.includes(".tts-language-pill>span:first-child{display:none}") ||
+              css.includes("#ttsWorkspace .tts-language-pill>span:first-child{display:none}") ||
+              !compactLanguageCss.includes(".tts-language-pill-label") ||
+              !compactLanguageCss.includes("display:block") ||
+              !compactLanguageCss.includes("text-overflow:ellipsis")) {
+            fail("The selected TTS language must remain visible and truncate cleanly on narrow mobile screens.");
+          }
+
           if (!html.includes("interactive-widget=resizes-content")) {
             fail("The mobile workspace must use a keyboard-aware dynamic viewport.");
           }
