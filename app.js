@@ -704,7 +704,7 @@
         <div class="tts-add-speaker-row" id="ttsAddSpeakerRow"><span></span><button type="button" data-action="tts-add-speaker"><b>${ttsIcon("plus",15)}</b><span>${state.ttsTurns.length?"Add dialogue turn":"Turn this into a dialogue"}</span></button><span></span></div>
         <div class="tts-prompt-presets" id="ttsPromptPresets" aria-label="Writing prompts" aria-busy="${state.ttsPromptGenerating?"true":"false"}">${renderTtsPromptPresetButtons()}</div>
         <div class="tts-generation-list" id="ttsGenerationList" ${state.ttsHistory.length?"":"hidden"}>${renderTtsGenerationCards()}</div>
-        <div class="tts-classic-dock">
+        <div class="tts-classic-dock tts-dock-stack">
           <div class="tts-bottom-tools">
             <div class="tts-auto-tag-wrap">
               <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>${ttsIcon("sparkle",15)}</span> Auto-tag emotion</button>
