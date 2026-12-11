@@ -540,7 +540,25 @@
           '<div class="ovl-prompt-tools">' +
             '<div class="ovl-prompt-left"><button class="ovl-add-file" type="button" data-action="home-attach" aria-label="Attach a file">+</button><span class="ovl-prompt-file-name" id="homeFileName"></span></div>' +
             '<div class="ovl-prompt-right">' +
-              '<label class="ovl-mode-select"><span class="sr-only">Creation type</span><select id="homePromptTool"><option value="text">Speech</option><option value="music">Music</option><option value="clone">Voice Clone</option><option value="image">Image</option><option value="video">Video</option><option value="dubbing">Dubbing</option><option value="agents">Avatar / Agent</option></select></label>' +
+              '<div class="ovl-mode-select" data-home-mode-select>' +
+                '<span class="sr-only" id="homePromptModeDescription">Choose what you want to create</span>' +
+                '<button type="button" class="ovl-mode-trigger" data-home-mode-toggle aria-haspopup="menu" aria-expanded="false" aria-controls="homePromptModeMenu" aria-describedby="homePromptModeDescription">' +
+                  '<span class="ovl-mode-trigger-icon" id="homePromptModeIcon">'+ttsIcon("waveform",17)+'</span><span class="ovl-mode-trigger-label" id="homePromptModeLabel">Speech</span><span class="ovl-mode-trigger-chevron" aria-hidden="true">⌄</span>' +
+                '</button>' +
+                '<select id="homePromptTool" class="ovl-home-mode-source" data-compact-select="true" tabindex="-1" aria-hidden="true">' +
+                  '<option value="text">Speech</option><option value="music">Music</option><option value="clone">Voice Clone</option><option value="image">Image</option><option value="video">Video</option><option value="dubbing">Dubbing</option><option value="agents">Avatar / Agent</option>' +
+                '</select>' +
+                '<div class="ovl-home-mode-menu" id="homePromptModeMenu" role="menu" aria-label="Choose creation type" hidden>' +
+                  '<div class="ovl-home-mode-menu-heading"><span>CREATE WITH OPENVOICE</span><small>CHOOSE A MODE</small></div>' +
+                  '<button type="button" role="menuitemradio" aria-checked="true" class="is-selected" data-home-tool-option="text"><span class="ovl-home-mode-item-icon is-lilac">'+ttsIcon("waveform",18)+'</span><span class="ovl-home-mode-item-copy"><b>Speech</b><small>Natural, expressive voice</small></span><span class="ovl-home-mode-check">✓</span></button>' +
+                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="music"><span class="ovl-home-mode-item-icon is-mint">'+ttsIcon("music",18)+'</span><span class="ovl-home-mode-item-copy"><b>Music</b><small>Create a soundtrack or track</small></span><span class="ovl-home-mode-check">✓</span></button>' +
+                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="clone"><span class="ovl-home-mode-item-icon is-blue">'+ttsIcon("clone",18)+'</span><span class="ovl-home-mode-item-copy"><b>Voice Clone</b><small>Build a voice from a sample</small></span><span class="ovl-home-mode-check">✓</span></button>' +
+                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="image"><span class="ovl-home-mode-item-icon is-coral">'+ttsIcon("image",18)+'</span><span class="ovl-home-mode-item-copy"><b>Image</b><small>Generate a visual concept</small></span><span class="ovl-home-mode-check">✓</span></button>' +
+                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="video"><span class="ovl-home-mode-item-icon is-lilac">'+ttsIcon("video",18)+'</span><span class="ovl-home-mode-item-copy"><b>Video</b><small>Shape a moving scene</small></span><span class="ovl-home-mode-check">✓</span></button>' +
+                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="dubbing"><span class="ovl-home-mode-item-icon is-blue">'+ttsIcon("captions",18)+'</span><span class="ovl-home-mode-item-copy"><b>Dubbing</b><small>Adapt speech across languages</small></span><span class="ovl-home-mode-check">✓</span></button>' +
+                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="agents"><span class="ovl-home-mode-item-icon is-mint">'+ttsIcon("messages",18)+'</span><span class="ovl-home-mode-item-copy"><b>Avatar / Agent</b><small>Build a talking assistant</small></span><span class="ovl-home-mode-check">✓</span></button>' +
+                '</div>' +
+              '</div>' +
               '<button class="ovl-mic-button" type="button" data-action="home-voice" aria-label="Dictate prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path></svg></button>' +
               '<button class="ovl-send-button" type="submit" aria-label="Start creating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></button>' +
             '</div>' +
@@ -1935,7 +1953,12 @@
   document.addEventListener("pointerdown",event=>{
     if(openCompactSelect&&!event.target.closest(".ovl-compact-select"))closeCompactSelect();
   });
-  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCompactSelect()});
+  document.addEventListener("keydown",event=>{
+    if(event.key!=="Escape")return;
+    closeCompactSelect();
+    const menu=$("#homePromptModeMenu");
+    if(menu&&!menu.hidden){menu.hidden=true;$("[data-home-mode-toggle]")?.setAttribute("aria-expanded","false");}
+  });
   let neoMotionObserver = null;
   function initNeoMotion() {
     const roots = [document.querySelector(".neo-brutal-home"), document.querySelector("body.workspace-home-screen")].filter(Boolean);
@@ -3391,6 +3414,46 @@ async function sendAgentChat(event){
     }
   }
   document.addEventListener("click",e=>{
+    const homeModeMenu=$("#homePromptModeMenu");
+    const homeModeWrap=e.target.closest("[data-home-mode-select]");
+    if(homeModeMenu&&!homeModeWrap){
+      homeModeMenu.hidden=true;
+      $("[data-home-mode-toggle]")?.setAttribute("aria-expanded","false");
+    }
+    const homeModeToggle=e.target.closest("[data-home-mode-toggle]");
+    if(homeModeToggle){
+      e.preventDefault();
+      const menu=$("#homePromptModeMenu");
+      if(menu){menu.hidden=!menu.hidden;homeModeToggle.setAttribute("aria-expanded",String(!menu.hidden));}
+      return;
+    }
+    const homeModeChoice=e.target.closest("[data-home-tool-option]");
+    if(homeModeChoice){
+      const value=homeModeChoice.dataset.homeToolOption||"text";
+      const select=$("#homePromptTool");
+      const options={
+        text:{label:"Speech",icon:"waveform"},
+        music:{label:"Music",icon:"music"},
+        clone:{label:"Voice Clone",icon:"clone"},
+        image:{label:"Image",icon:"image"},
+        video:{label:"Video",icon:"video"},
+        dubbing:{label:"Dubbing",icon:"captions"},
+        agents:{label:"Avatar / Agent",icon:"messages"}
+      };
+      const chosen=options[value]||options.text;
+      if(select){select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));}
+      const label=$("#homePromptModeLabel"),icon=$("#homePromptModeIcon"),menu=$("#homePromptModeMenu");
+      if(label)label.textContent=chosen.label;
+      if(icon)icon.innerHTML=ttsIcon(chosen.icon,17);
+      document.querySelectorAll("[data-home-tool-option]").forEach(option=>{
+        const active=option.dataset.homeToolOption===value;
+        option.classList.toggle("is-selected",active);
+        option.setAttribute("aria-checked",active?"true":"false");
+      });
+      if(menu)menu.hidden=true;
+      $("[data-home-mode-toggle]")?.setAttribute("aria-expanded","false");
+      return;
+    }
     const autoTagMenu=$("#ttsAutoTagMenu");
     if(autoTagMenu&&!e.target.closest(".tts-auto-tag-wrap")){
       autoTagMenu.hidden=true;
