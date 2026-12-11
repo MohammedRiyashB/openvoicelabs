@@ -112,10 +112,20 @@ jobs:
             fail("The speech model catalogue must only return models that pass the server's free-model eligibility check.");
           }
           if (!backend.includes('/api/v1/tts/auto-tag') ||
+              !backend.includes('requestFreeOpenRouterText([') ||
               !backend.includes('https://openrouter.ai/api/v1/chat/completions') ||
               !backend.includes('requestedTurns.map(turn => ({') ||
               !backend.includes('requestedTurns.length > 1')) {
             fail("Auto-tag and structured multi-speaker speech requests must be connected to the authenticated backend.");
+          }
+          if (!backend.includes('app.post("/api/v1/tts/prompt"') ||
+              !backend.includes("const TTS_PROMPT_PRESETS =") ||
+              !backend.includes('const candidates = [...new Set(["openrouter/free"') ||
+              !app.includes("async function generateTtsPrompt(") ||
+              !app.includes("shuffleTtsPromptPresetIds()") ||
+              !app.includes('presetId==="overlap"') ||
+              !app.includes("speaker:index+1")) {
+            fail("TTS prompt cards must generate shuffled fresh scripts through free OpenRouter models, including two-speaker dialogue.");
           }
           for (const id of ["ttsOpenRouterVoiceSearch",
                             "agentChatModel", "agentSpeechModel", "agentSpeechModelOptions",
@@ -200,9 +210,17 @@ jobs:
             fail("Auto-tag and Generate must be locked against overlapping requests.");
           }
           if (!app.includes("async function extractTtsWaveformPeaks") ||
-              !app.includes("item.peaks=peaks") ||
+              !app.includes("item.peaks=await extractTtsWaveformPeaks(blob)") ||
+              !app.includes("item.waveformUnavailable=!item.peaks") ||
+              !app.includes('class="tts-wave-pending"') ||
               !app.includes("state.ttsHistory.splice(12)")) {
-            fail("Generated audio must have an actual decoded waveform and bounded in-session history.");
+            fail("Generated audio must render decoded signal peaks, show a pending state and keep bounded history.");
+          }
+          if (!app.includes("enhanceCompactSelects(host)") ||
+              !css.includes("#ttsWorkspace .tts-continue-menu{") ||
+              !css.includes("position:static;z-index:auto;display:grid") ||
+              !css.includes("#ttsWorkspace .tts-wave-bars i.tts-wave-pending")) {
+            fail("Dynamic speaker selectors, inline handoff menu and real-waveform pending state must use the shared responsive UI.");
           }
           if (!app.includes('const textarea=event.target.closest("[data-tts-turn-text]")') ||
               !app.includes('textarea.parentElement.querySelector("[data-tts-turn-backdrop]")') ||
@@ -331,8 +349,10 @@ jobs:
             fail("Apple and SSO authentication handlers must be absent.");
           }
           if (!app.includes("if(!signedInUser||authNavigationStarted)return;") ||
-              !app.includes('window.location.replace(routePaths.apphome || "/home/apps/")')) {
-            fail("Authenticated navigation must be guarded and target the Home app route.");
+              !app.includes('sessionStorage.getItem("ovl-pending-auth-route")') ||
+              !app.includes('window.location.replace(routePaths[destination]||routePaths.apphome||"/home/apps/")') ||
+              !app.includes("authBootWatchdog") || !app.includes('window.addEventListener("pageshow"')) {
+            fail("Authenticated navigation must restore direct protected routes after Firebase session loading.");
           }
           if (!html.includes("/__/firebase/8.10.1/firebase-auth.js") ||
               html.indexOf("/__/firebase/init.js") > html.indexOf("/app.js?")) {
