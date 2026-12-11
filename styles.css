@@ -3181,3 +3181,178 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
 @media(prefers-reduced-motion:reduce){
   #ttsWorkspace *{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* TTS precision pass — reduce oversized spacing and keep every control aligned */
+#ttsWorkspace.tts-workspace{
+  width:min(100%,860px);
+}
+body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
+  padding:18px clamp(16px,3vw,34px) 22px;
+}
+#ttsWorkspace .tts-config-row{
+  grid-template-columns:minmax(0,1.35fr) minmax(130px,.78fr) minmax(145px,.82fr);
+  gap:7px;
+  margin-bottom:13px;
+}
+#ttsWorkspace .tts-voice-pill,
+#ttsWorkspace .tts-model-pill,
+#ttsWorkspace .tts-language-pill{
+  min-height:39px;
+  border-radius:10px;
+  padding:4px 9px;
+}
+#ttsWorkspace .tts-voice-avatar{width:27px;height:27px;flex-basis:27px}
+#ttsWorkspace .tts-editor-stack{
+  min-height:clamp(125px,17vh,164px);
+  max-height:34vh;
+}
+#ttsWorkspace .tts-editor-backdrop,
+#ttsWorkspace .tts-editor-input,
+#ttsWorkspace .tts-editor-placeholder{
+  font-size:clamp(19px,2.05vw,22px);
+  line-height:1.46;
+  letter-spacing:-.38px;
+}
+#ttsWorkspace .tts-editor-meta{
+  min-height:26px;
+  padding:1px 0 4px;
+}
+#ttsWorkspace .tts-add-speaker-row{
+  margin:6px 0 9px;
+}
+#ttsWorkspace .tts-add-speaker-row button{
+  min-height:32px;
+  padding:5px 10px;
+}
+#ttsWorkspace .tts-prompt-presets{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  margin:13px 0 12px;
+}
+#ttsWorkspace .tts-prompt-presets button{
+  min-width:0;
+  min-height:35px;
+  justify-content:flex-start;
+  overflow:hidden;
+  padding:6px 9px;
+  font-size:10px;
+  white-space:nowrap;
+}
+#ttsWorkspace .tts-prompt-presets button span{flex:0 0 auto}
+#ttsWorkspace .tts-prompt-presets button{ text-overflow:ellipsis; }
+#ttsWorkspace .tts-generation-card{padding:10px 11px}
+#ttsWorkspace .tts-generation-head strong{font-size:11px}
+#ttsWorkspace .tts-wave-player{gap:8px;margin-top:6px}
+#ttsWorkspace .tts-wave-play{width:36px;height:36px;flex-basis:36px}
+#ttsWorkspace .tts-wave-track{height:42px}
+#ttsWorkspace .tts-wave-bars{height:29px}
+#ttsWorkspace .tts-wave-seek{height:29px}
+#ttsWorkspace .tts-wave-download{width:31px;height:31px;flex-basis:31px}
+#ttsWorkspace .tts-bottom-tools{
+  margin:11px 0 7px;
+  align-items:center;
+}
+#ttsWorkspace .tts-auto-tag-wrap,
+#ttsWorkspace .tts-auto-tag-button,
+#ttsWorkspace .tts-auto-tag-chevron{
+  min-height:38px;
+}
+#ttsWorkspace .tts-icon-button{
+  width:38px;height:38px;
+  border-radius:10px;
+}
+#ttsWorkspace .tts-generate-dock{
+  padding-top:8px;
+}
+#ttsWorkspace .tts-generate-meta{
+  margin-bottom:6px;
+}
+#ttsWorkspace .tts-generate-button{
+  min-height:46px;
+  border-radius:10px;
+  font-size:12px;
+}
+#ttsWorkspace .tts-speaker-turn{
+  padding:10px 11px 8px;
+}
+#ttsWorkspace .tts-turn-input{
+  min-height:60px;
+  font-size:15px!important;
+}
+#ttsWorkspace .tts-turn-style{
+  min-height:31px;
+  font-size:9px!important;
+}
+#ttsWorkspace .tts-drawer-content{
+  padding:10px 19px 17px;
+}
+#ttsWorkspace .tts-drawer-header h2{font-size:20px}
+#ttsWorkspace .tts-drawer-tabs button{min-height:44px}
+#ttsWorkspace .tts-voice-search{height:44px}
+#ttsWorkspace .tts-voice-style-option{padding:9px 2px}
+#ttsWorkspace .tts-voice-style-avatar{width:37px;height:37px;flex-basis:37px}
+#ttsWorkspace .tts-setting-section{padding:10px 0}
+#ttsWorkspace .tts-drawer-select{min-height:42px}
+#ttsWorkspace .tts-direction-input{min-height:72px}
+
+@media(max-width:900px){
+  body.workspace-screen .ovl-page-content:has(#ttsWorkspace){padding:16px 17px 20px}
+  #ttsWorkspace .tts-config-row{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+  #ttsWorkspace .tts-voice-pill{grid-column:1/-1}
+  #ttsWorkspace .tts-prompt-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  body.workspace-screen .ovl-page-content:has(#ttsWorkspace){padding:13px 14px 15px}
+  #ttsWorkspace .tts-config-row{gap:6px;margin-bottom:12px}
+  #ttsWorkspace .tts-voice-pill{min-height:40px}
+  #ttsWorkspace .tts-model-pill,
+  #ttsWorkspace .tts-language-pill{min-height:37px;padding:4px 7px}
+  #ttsWorkspace .tts-editor-stack{
+    min-height:clamp(116px,16svh,145px);
+    max-height:30svh;
+  }
+  #ttsWorkspace .tts-editor-backdrop,
+  #ttsWorkspace .tts-editor-input,
+  #ttsWorkspace .tts-editor-placeholder{
+    font-size:clamp(18px,5vw,21px);
+    line-height:1.44;
+  }
+  #ttsWorkspace .tts-editor-meta{font-size:8px}
+  #ttsWorkspace .tts-add-speaker-row{margin:5px 0 8px}
+  #ttsWorkspace .tts-prompt-presets{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    margin:12px 0 10px;
+  }
+  #ttsWorkspace .tts-prompt-presets button{
+    min-height:34px;
+    padding:6px 8px;
+    font-size:9.5px;
+  }
+  #ttsWorkspace .tts-auto-tag-wrap,
+  #ttsWorkspace .tts-auto-tag-button,
+  #ttsWorkspace .tts-auto-tag-chevron{min-height:37px}
+  #ttsWorkspace .tts-icon-button{width:36px;height:36px}
+  #ttsWorkspace .tts-generate-button{min-height:44px}
+  #ttsWorkspace .tts-drawer-content{
+    padding:9px 15px max(12px,env(safe-area-inset-bottom));
+  }
+  #ttsWorkspace .tts-drawer-tabs{margin-inline:-15px}
+  #modalBackdrop.tts-sheet-backdrop .modal.tts-sheet-modal{
+    width:100%;
+    max-height:82dvh;
+    border-radius:18px 18px 0 0;
+  }
+}
+@media(max-width:380px){
+  body.workspace-screen .ovl-page-content:has(#ttsWorkspace){padding-inline:11px}
+  #ttsWorkspace .tts-editor-stack{min-height:112px}
+  #ttsWorkspace .tts-language-select{max-width:100px}
+  #ttsWorkspace .tts-prompt-presets button{font-size:9px;padding-inline:7px}
+  #ttsWorkspace .tts-auto-tag-button{padding-inline:9px;font-size:10px}
+  #ttsWorkspace .tts-icon-button{width:34px;height:34px}
+}
