@@ -3356,3 +3356,595 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
   #ttsWorkspace .tts-auto-tag-button{padding-inline:9px;font-size:10px}
   #ttsWorkspace .tts-icon-button{width:34px;height:34px}
 }
+
+
+/* OpenVoiceLabs TTS — final reference-led responsive workspace */
+body.workspace-screen .ovl-app-stage{
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+body.workspace-screen .ovl-topbar{
+  height:56px;
+  min-height:56px;
+  flex:0 0 56px;
+  padding-inline:clamp(14px,2.5vw,28px);
+  z-index:30;
+}
+body.workspace-screen .ovl-current-page{
+  font-size:16px;
+  font-weight:550;
+  letter-spacing:-.18px;
+}
+body.workspace-screen .ovl-top-avatar{
+  width:32px;height:32px;
+  border:1px solid #e8e8e8;
+  outline:0;
+  box-shadow:none;
+  font-size:11px;
+}
+body.workspace-screen .ovl-notify-button{width:34px;height:34px}
+body.workspace-screen .ovl-nav-icon{
+  width:22px;height:22px;
+  display:grid;place-items:center;
+}
+body.workspace-screen .ovl-nav-icon svg{
+  width:17px;height:17px;
+  stroke-width:1.55;
+}
+body.workspace-screen .ovl-sidebar{
+  transition:transform 240ms cubic-bezier(.16,1,.3,1);
+  will-change:transform;
+}
+body.workspace-screen .ovl-sidebar-scrim{
+  transition:opacity 180ms ease;
+}
+
+body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
+  width:100%;
+  max-width:none;
+  height:calc(100dvh - 56px);
+  min-height:0;
+  flex:1 1 auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:12px clamp(13px,2.7vw,34px) max(10px,env(safe-area-inset-bottom));
+  scrollbar-width:thin;
+  scrollbar-color:#dedede transparent;
+}
+#ttsWorkspace.tts-workspace{
+  width:min(100%,880px);
+  min-width:0;
+  min-height:100%;
+  margin:0 auto;
+  padding:0 0 4px;
+  display:flex;
+  flex-direction:column;
+  color:#171717;
+}
+#ttsWorkspace,
+#ttsWorkspace *{box-sizing:border-box}
+#ttsWorkspace .tts-skip-link{
+  position:absolute;left:-9999px;top:auto;
+  width:1px;height:1px;overflow:hidden;
+}
+#ttsWorkspace .tts-skip-link:focus{
+  position:static;width:auto;height:auto;
+  align-self:flex-start;margin:0 0 8px;padding:7px 10px;
+  border-radius:8px;background:#f4f4f4;color:#171717;
+  font-size:11px;
+}
+.tts-skip-app-link{
+  position:absolute;left:-9999px;top:auto;
+  width:1px;height:1px;overflow:hidden;
+}
+.tts-skip-app-link:focus{
+  position:fixed;z-index:1000;left:12px;top:8px;
+  width:auto;height:auto;padding:9px 12px;
+  border-radius:9px;background:#171717;color:#fff;
+  font-size:12px;
+}
+
+#ttsWorkspace .tts-config-row{
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,.78fr) minmax(0,.86fr);
+  align-items:stretch;
+  gap:7px;
+  margin:0 0 12px;
+}
+#ttsWorkspace .tts-voice-pill,
+#ttsWorkspace .tts-model-pill,
+#ttsWorkspace .tts-language-pill{
+  min-width:0;width:100%;height:40px;min-height:40px;
+  display:flex;align-items:center;gap:7px;
+  padding:4px 9px;
+  border:1px solid #e5e5e5;border-radius:10px;
+  background:#fff;color:#191919;
+  box-shadow:none;
+  font:500 11px/1.2 Inter,"DM Sans",sans-serif;
+  overflow:hidden;
+}
+#ttsWorkspace .tts-voice-pill{justify-content:flex-start;text-align:left}
+#ttsWorkspace .tts-voice-avatar{
+  flex:0 0 27px;width:27px;height:27px;
+  display:grid;place-items:center;border-radius:50%;
+  background:#f0f0f0;color:#303030;font-size:11px;font-weight:650;
+}
+#ttsWorkspace .tts-voice-pill-copy{
+  flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;
+}
+#ttsWorkspace .tts-voice-pill-copy strong{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11px;font-weight:650;line-height:1.25;
+}
+#ttsWorkspace .tts-voice-pill-copy small{font-size:8px;line-height:1.2;color:#929292}
+#ttsWorkspace .tts-model-pill{justify-content:space-between}
+#ttsWorkspace .tts-model-pill-label{
+  color:#8d8d8d;font-size:8px;white-space:nowrap;
+}
+#ttsWorkspace .tts-model-pill strong{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:10px;font-weight:650;
+}
+#ttsWorkspace .tts-language-pill{
+  justify-content:space-between;
+  text-align:left;
+  cursor:pointer;
+}
+#ttsWorkspace .tts-language-pill-label{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  color:#252525;font-size:10px;font-weight:600;white-space:nowrap;
+}
+#ttsWorkspace .tts-pill-chevron{
+  flex:0 0 14px;width:14px;height:16px;
+  display:grid;place-items:center;color:#777;
+}
+#ttsWorkspace .tts-pill-chevron svg{width:13px;height:13px;stroke-width:1.6}
+#ttsWorkspace .tts-voice-pill:hover,
+#ttsWorkspace .tts-model-pill:hover,
+#ttsWorkspace .tts-language-pill:hover{
+  background:#fafafa;border-color:#d2d2d2;
+}
+#ttsWorkspace .tts-voice-pill:focus-visible,
+#ttsWorkspace .tts-model-pill:focus-visible,
+#ttsWorkspace .tts-language-pill:focus-visible,
+#ttsWorkspace button:focus-visible{
+  outline:2px solid #a79adf;outline-offset:2px;
+}
+
+#ttsWorkspace .tts-script-section{margin:0}
+#ttsWorkspace .tts-editor-stack{
+  position:relative;width:100%;
+  min-height:clamp(122px,17vh,165px);
+  max-height:33vh;
+  overflow:hidden;
+}
+#ttsWorkspace .tts-editor-backdrop,
+#ttsWorkspace .tts-editor-input,
+#ttsWorkspace .tts-editor-placeholder{
+  position:absolute;inset:0;width:100%;height:100%;
+  box-sizing:border-box;margin:0;padding:0;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  font-family:Inter,"DM Sans",sans-serif;
+  font-size:clamp(17px,2vw,20px);
+  font-weight:400;line-height:1.48;letter-spacing:-.25px;
+  white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;
+}
+#ttsWorkspace .tts-editor-backdrop{
+  z-index:1;overflow:hidden;color:#181818;pointer-events:none;
+}
+#ttsWorkspace .tts-editor-input{
+  z-index:2;resize:none;overflow:auto;
+  color:transparent!important;-webkit-text-fill-color:transparent;
+  caret-color:#171717;outline:0!important;text-shadow:none!important;
+  scrollbar-width:none;
+}
+#ttsWorkspace .tts-editor-input::-webkit-scrollbar{display:none}
+#ttsWorkspace .tts-editor-input::selection{background:#bbc9f455}
+#ttsWorkspace .tts-editor-placeholder{
+  z-index:3;height:auto;min-height:42px;
+  color:#9b9b9b;pointer-events:none;
+}
+#ttsWorkspace .tts-editor-placeholder[hidden]{display:none}
+#ttsWorkspace .tts-editor-placeholder span,
+#ttsWorkspace .tts-inline-tag{
+  display:inline;padding:0 4px;
+  border:1px solid #dedede;border-radius:5px;
+  background:#f7f7f7;color:#727272;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+#ttsWorkspace .tts-editor-meta{
+  min-height:20px;display:flex;align-items:center;justify-content:flex-end;
+  padding:1px 0 3px;
+}
+#ttsWorkspace .tts-clear-button{
+  width:27px;height:25px;display:grid;place-items:center;
+  border:0;border-radius:7px;background:transparent;color:#8a8a8a;
+  opacity:.8;transition:opacity .15s,background .15s;
+}
+#ttsWorkspace .tts-clear-button:hover{opacity:1;background:#f3f3f3;color:#222}
+#ttsWorkspace .tts-clear-button[hidden]{display:none}
+
+#ttsWorkspace .tts-add-speaker-row{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  gap:12px;margin:5px 0 8px;
+}
+#ttsWorkspace .tts-add-speaker-row>span{height:1px;background:#eeeeee}
+#ttsWorkspace .tts-add-speaker-row button{
+  min-height:31px;display:flex;align-items:center;gap:7px;
+  padding:4px 10px;border:0;border-radius:9px;
+  background:transparent;color:#242424;
+  font:550 11px/1.2 Inter,sans-serif;
+}
+#ttsWorkspace .tts-add-speaker-row button:hover{background:#f6f6f6}
+#ttsWorkspace .tts-add-speaker-row button svg{width:15px;height:15px;stroke-width:1.6}
+
+#ttsWorkspace .tts-prompt-presets{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;margin:13px 0 10px;
+}
+#ttsWorkspace .tts-prompt-presets button{
+  min-width:0;min-height:34px;
+  display:flex;align-items:center;justify-content:flex-start;gap:7px;
+  overflow:hidden;padding:6px 9px;
+  border:1px solid #e5e5e5;border-radius:9px;
+  background:#fff;color:#222;
+  font:500 10px/1.2 Inter,sans-serif;
+  white-space:nowrap;text-overflow:ellipsis;
+  transition:transform 150ms ease,border-color 150ms ease,background-color 150ms ease;
+}
+#ttsWorkspace .tts-prompt-presets button span{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;
+}
+#ttsWorkspace .tts-prompt-presets button svg{
+  flex:0 0 15px;width:15px;height:15px;
+  stroke-width:1.55;color:#353535;
+}
+#ttsWorkspace .tts-prompt-presets button:hover{background:#fafafa;border-color:#cecece}
+#ttsWorkspace .tts-prompt-presets button:active{transform:scale(.98)}
+#ttsWorkspace .tts-prompt-presets button:focus-visible{
+  outline:2px solid #a79adf;outline-offset:2px;
+}
+
+#ttsWorkspace .tts-dialogue-turns{display:grid;gap:8px;margin:4px 0 8px}
+#ttsWorkspace .tts-speaker-turn{
+  min-width:0;margin:0;padding:9px 11px 8px;
+  border:1px solid #e7e7e7;border-radius:12px;
+  background:#fff;transition:border-color 150ms ease,box-shadow 150ms ease;
+}
+#ttsWorkspace .tts-speaker-turn:focus-within{
+  border-color:#bdb4e9;box-shadow:0 0 0 2px #8978ce12;
+}
+#ttsWorkspace .tts-speaker-turn-head{
+  display:flex;align-items:center;gap:7px;min-width:0;margin:0 0 5px;
+}
+#ttsWorkspace .tts-speaker-turn-head strong{font-size:10px;font-weight:650;white-space:nowrap}
+#ttsWorkspace .tts-speaker-dot{
+  width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#242424;
+}
+#ttsWorkspace .tts-speaker-dot.speaker-2{background:#7a83a7}
+#ttsWorkspace .tts-turn-style-wrap{flex:1;min-width:0;display:flex;justify-content:flex-end}
+#ttsWorkspace .tts-turn-style{
+  width:auto;max-width:min(190px,100%);min-width:0;
+  min-height:29px;padding:4px 26px 4px 9px!important;
+  border:1px solid #e9e9e9!important;border-radius:8px!important;
+  background:#fff!important;box-shadow:none!important;
+  font-size:9px!important;color:#464646!important;
+}
+#ttsWorkspace .tts-turn-actions{display:flex;align-items:center;gap:2px}
+#ttsWorkspace .tts-turn-actions button{
+  width:27px;height:27px;display:grid;place-items:center;
+  padding:0;border:0;border-radius:7px;
+  background:transparent;color:#7c7c7c;
+}
+#ttsWorkspace .tts-turn-actions button:hover{background:#f3f3f3;color:#222}
+#ttsWorkspace .tts-turn-editor-stack{
+  position:relative;width:100%;min-height:58px;overflow:hidden;
+}
+#ttsWorkspace .tts-turn-editor-backdrop,
+#ttsWorkspace .tts-turn-input{
+  position:absolute;inset:0;width:100%;height:100%;
+  margin:0;padding:3px 0;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  font:400 15px/1.48 Inter,"DM Sans",sans-serif;
+  letter-spacing:-.15px;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+#ttsWorkspace .tts-turn-editor-backdrop{z-index:1;color:#191919;pointer-events:none;overflow:hidden}
+#ttsWorkspace .tts-turn-input{
+  z-index:2;resize:vertical;min-height:58px;overflow:auto;
+  color:transparent!important;-webkit-text-fill-color:transparent;
+  caret-color:#181818;outline:0!important;scrollbar-width:none;
+}
+#ttsWorkspace .tts-turn-input::selection{background:#bbc9f455}
+#ttsWorkspace .tts-turn-input::placeholder{color:transparent}
+#ttsWorkspace .tts-turn-editor-backdrop:empty:before{
+  content:"Write dialogue with tags such as [whispers] or [laughs]…";
+  color:#9b9b9b;
+}
+#ttsWorkspace .tts-speaker-turn:focus-within .tts-turn-editor-backdrop:empty:before{content:""}
+#ttsWorkspace .tts-generation-list{display:grid;gap:9px;margin:12px 0 10px}
+#ttsWorkspace .tts-generation-list[hidden]{display:none!important}
+#ttsWorkspace .tts-generation-card{
+  padding:10px 11px;border:1px solid #e6e6e6;border-radius:13px;background:#fff;
+}
+#ttsWorkspace .tts-generation-head{margin-bottom:6px}
+#ttsWorkspace .tts-generation-head strong{font-size:10px}
+#ttsWorkspace .tts-generation-head span{font-size:9px}
+#ttsWorkspace .tts-generation-card>p{margin:0 0 7px;font-size:10px;line-height:1.4}
+#ttsWorkspace .tts-wave-player{display:flex;align-items:center;gap:8px;margin:6px 0}
+#ttsWorkspace .tts-wave-play{
+  width:34px;height:34px;flex:0 0 34px;
+  display:grid;place-items:center;border:0;border-radius:50%;
+  background:#171717;color:#fff;
+}
+#ttsWorkspace .tts-wave-play svg{width:14px;height:14px;fill:currentColor;stroke-width:0}
+#ttsWorkspace .tts-wave-track{height:40px}
+#ttsWorkspace .tts-wave-bars{height:28px}
+#ttsWorkspace .tts-wave-seek{height:28px}
+#ttsWorkspace .tts-wave-download{width:29px;height:29px;flex:0 0 29px}
+#ttsWorkspace .tts-generation-actions{
+  position:relative;display:flex;justify-content:flex-end;align-items:center;
+  margin-top:5px;
+}
+#ttsWorkspace .tts-continue-trigger{
+  min-height:30px;display:inline-flex;align-items:center;gap:5px;
+  padding:5px 8px;border:1px solid #e6e6e6;border-radius:8px;
+  background:#fff;color:#313131;font:550 10px Inter,sans-serif;
+}
+#ttsWorkspace .tts-continue-trigger:hover{background:#f8f8f8}
+#ttsWorkspace .tts-continue-trigger svg{width:12px;height:12px}
+#ttsWorkspace .tts-continue-menu{
+  position:absolute;z-index:20;right:0;top:calc(100% + 5px);
+  width:168px;padding:5px;border:1px solid #e8e8e8;border-radius:11px;
+  background:#fff;box-shadow:0 12px 30px #00000017;
+}
+#ttsWorkspace .tts-continue-menu[hidden]{display:none}
+#ttsWorkspace .tts-continue-menu button{
+  width:100%;padding:9px 10px;border:0;border-radius:7px;
+  background:#fff;text-align:left;color:#333;font:500 11px Inter,sans-serif;
+}
+#ttsWorkspace .tts-continue-menu button:hover{background:#f4f4f4}
+
+#ttsWorkspace .tts-dock-stack{
+  position:sticky;bottom:0;z-index:25;
+  margin-top:auto;padding:7px 0 max(5px,env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.965);
+  border-top:1px solid #ededed;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+#ttsWorkspace .tts-bottom-tools{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin:0 0 7px;padding:0;
+}
+#ttsWorkspace .tts-auto-tag-wrap{
+  min-height:37px;display:inline-flex;align-items:center;
+  border:1px solid #e5e5e5;border-radius:10px;background:#fff;
+}
+#ttsWorkspace .tts-auto-tag-button,
+#ttsWorkspace .tts-auto-tag-chevron{min-height:35px}
+#ttsWorkspace .tts-auto-tag-button{
+  display:flex;align-items:center;gap:7px;padding:0 10px;
+  color:#5a5a5a;font:550 11px Inter,sans-serif;
+}
+#ttsWorkspace .tts-auto-tag-button span{color:#9d48aa}
+#ttsWorkspace .tts-auto-tag-button svg{width:15px;height:15px;stroke-width:1.6}
+#ttsWorkspace .tts-auto-tag-chevron{
+  width:32px;display:grid;place-items:center;
+  border-left:1px solid #ececec;background:transparent;color:#555;
+}
+#ttsWorkspace .tts-auto-tag-chevron svg{width:14px;height:14px}
+#ttsWorkspace .tts-auto-tag-menu{
+  bottom:calc(100% + 6px);width:205px;
+}
+#ttsWorkspace .tts-bottom-tool-actions{display:flex;align-items:center;gap:7px}
+#ttsWorkspace .tts-icon-button{
+  width:36px;height:36px;display:grid;place-items:center;
+  border:1px solid #e5e5e5;border-radius:10px;
+  background:#fff;color:#252525;font-size:18px;
+}
+#ttsWorkspace .tts-icon-button svg{width:17px;height:17px;stroke-width:1.55}
+#ttsWorkspace .tts-generate-dock{
+  position:static;margin:0;padding:0;
+  border:0;background:transparent;backdrop-filter:none;
+}
+#ttsWorkspace .tts-generate-meta{
+  min-height:15px;margin:0 1px 6px;font-size:9px;
+}
+#ttsWorkspace .tts-generate-meta #ttsOutputStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ttsWorkspace .tts-generate-meta #ttsOutputStatus[hidden]{display:none}
+#ttsWorkspace .tts-undo-button{
+  display:inline;border:0;padding:0 3px;background:transparent;
+  color:#252525;text-decoration:underline;text-underline-offset:2px;font-size:9px;font-weight:650;
+}
+#ttsWorkspace .tts-generate-button{
+  width:100%;min-height:45px;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 14px;border:1px solid #171717;border-radius:10px;
+  background:#171717;color:#fff;font:600 13px Inter,sans-serif;
+  transition:background-color 150ms ease,opacity 150ms ease,transform 150ms ease;
+}
+#ttsWorkspace .tts-generate-button:disabled{
+  border-color:#b1b1b1;background:#b1b1b1;color:#fff;cursor:not-allowed;
+}
+#ttsWorkspace .tts-generate-button:not(:disabled):active{transform:scale(.99);background:#303030}
+#ttsWorkspace .tts-generate-button svg{width:14px;height:14px;stroke-width:1.6}
+#ttsWorkspace .tts-button-spinner{width:14px;height:14px}
+
+#ttsWorkspace .tts-drawer-content{padding:11px 19px 17px}
+#ttsWorkspace .tts-drawer-grabber{margin-bottom:15px}
+#ttsWorkspace .tts-drawer-header{margin-bottom:13px}
+#ttsWorkspace .tts-drawer-header h2{font-size:20px}
+#ttsWorkspace .tts-drawer-tabs button{min-height:45px;font-size:13px}
+#ttsWorkspace .tts-voice-search{height:44px;border-radius:10px}
+#ttsWorkspace .tts-voice-search input{font-size:13px!important}
+#ttsWorkspace .tts-voice-style-list{max-height:min(44dvh,400px)}
+#ttsWorkspace .tts-voice-style-option{padding:9px 2px}
+#ttsWorkspace .tts-voice-style-avatar{width:38px;height:38px;flex-basis:38px}
+#ttsWorkspace .tts-drawer-footer{padding-top:10px}
+#ttsWorkspace .tts-setting-section{padding:11px 0}
+#ttsWorkspace .tts-drawer-select{min-height:42px;font-size:12px!important}
+#ttsWorkspace .tts-model-search{
+  min-height:39px;display:flex;align-items:center;gap:8px;
+  margin:0 0 8px;padding:0 10px;
+  border:1px solid #e6e6e6;border-radius:9px;background:#fff;color:#777;
+}
+#ttsWorkspace .tts-model-search input{
+  flex:1;min-width:0;height:37px;border:0!important;outline:0!important;
+  box-shadow:none!important;background:transparent!important;color:#222;font-size:12px!important;
+}
+#ttsWorkspace .tts-language-results{
+  min-height:0;max-height:min(58dvh,560px);overflow:auto;
+}
+#ttsWorkspace .tts-language-quick{
+  display:flex;flex-wrap:wrap;gap:6px;padding:11px 0 13px;
+  border-bottom:1px solid #eee;
+}
+#ttsWorkspace .tts-language-quick button{
+  min-height:30px;padding:5px 10px;border:1px solid #e7e7e7;border-radius:999px;
+  background:#fff;color:#4c4c4c;font-size:10px;font-weight:550;
+}
+#ttsWorkspace .tts-language-quick button.active{border-color:#222;background:#222;color:#fff}
+#ttsWorkspace .tts-language-list{display:grid}
+#ttsWorkspace .tts-language-option{
+  width:100%;min-height:48px;display:flex;align-items:center;gap:10px;
+  padding:7px 3px;border:0;border-bottom:1px solid #f0f0f0;
+  background:#fff;text-align:left;color:#232323;
+}
+#ttsWorkspace .tts-language-option>span:first-child{
+  min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;
+}
+#ttsWorkspace .tts-language-option strong{font-size:12px;font-weight:600}
+#ttsWorkspace .tts-language-option small{font-size:9px;color:#929292}
+#ttsWorkspace .tts-language-option.selected{background:#fafafa}
+#ttsWorkspace .tts-language-code{font-size:9px;color:#999;text-transform:uppercase}
+#ttsWorkspace .tts-language-check{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#222;color:#fff;font-size:10px}
+#ttsWorkspace .tts-history-drawer-list{max-height:62dvh}
+
+.tts-handoff-banner{
+  width:min(100%,920px);display:flex;align-items:center;gap:11px;
+  margin:0 auto 12px;padding:10px 12px;
+  border:1px solid #e6e6e6;border-radius:12px;background:#fff;
+}
+.tts-handoff-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:9px;background:#f3f3f3;color:#333}
+.tts-handoff-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tts-handoff-copy strong{font-size:11px;font-weight:650}
+.tts-handoff-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#888;font-size:9px}
+.tts-handoff-copy audio{width:min(100%,310px);height:28px;margin-top:4px}
+.tts-handoff-banner>button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:#f6f6f6;color:#666}
+#ttsWorkspace .over-limit{color:#b33!important;font-weight:650}
+
+@media(max-width:900px){
+  body.workspace-screen .ovl-page-content:has(#ttsWorkspace){padding:10px 15px max(8px,env(safe-area-inset-bottom))}
+  #ttsWorkspace{width:100%}
+  #ttsWorkspace .tts-config-row{grid-template-columns:minmax(0,1.35fr) minmax(0,.78fr) minmax(0,.86fr)}
+}
+@media(max-width:760px){
+  body.workspace-screen .ovl-topbar{height:56px;min-height:56px;flex-basis:56px;padding:0 13px}
+  body.workspace-screen .ovl-current-page{font-size:15px}
+  body.workspace-screen .ovl-topbar-actions{gap:7px}
+  body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
+    height:calc(100dvh - 56px);
+    padding:8px 12px max(5px,env(safe-area-inset-bottom));
+  }
+  #ttsWorkspace .tts-config-row{
+    grid-template-columns:minmax(0,1.35fr) minmax(0,.78fr) minmax(0,.86fr);
+    gap:6px;margin-bottom:8px;
+  }
+  #ttsWorkspace .tts-voice-pill,
+  #ttsWorkspace .tts-model-pill,
+  #ttsWorkspace .tts-language-pill{
+    height:38px;min-height:38px;padding:3px 7px;gap:5px;border-radius:9px;
+  }
+  #ttsWorkspace .tts-voice-avatar{width:24px;height:24px;flex-basis:24px;font-size:10px}
+  #ttsWorkspace .tts-voice-pill-copy strong{font-size:10px}
+  #ttsWorkspace .tts-voice-pill-copy small{display:none}
+  #ttsWorkspace .tts-model-pill-label{display:none}
+  #ttsWorkspace .tts-model-pill strong{font-size:9px}
+  #ttsWorkspace .tts-language-pill-label{font-size:9px}
+  #ttsWorkspace .tts-pill-chevron{flex-basis:12px;width:12px}
+  #ttsWorkspace .tts-editor-stack{
+    min-height:clamp(112px,16svh,145px);
+    max-height:29svh;
+  }
+  #ttsWorkspace .tts-editor-backdrop,
+  #ttsWorkspace .tts-editor-input,
+  #ttsWorkspace .tts-editor-placeholder{
+    font-size:clamp(17px,4.8vw,19px);
+    line-height:1.44;letter-spacing:-.2px;
+  }
+  #ttsWorkspace .tts-editor-meta{min-height:17px;padding:0}
+  #ttsWorkspace .tts-add-speaker-row{margin:3px 0 6px;gap:8px}
+  #ttsWorkspace .tts-add-speaker-row button{min-height:28px;font-size:10px}
+  #ttsWorkspace .tts-prompt-presets{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;margin:9px 0 8px;
+  }
+  #ttsWorkspace .tts-prompt-presets button{
+    min-height:31px;padding:5px 7px;gap:6px;border-radius:8px;font-size:9px;
+  }
+  #ttsWorkspace .tts-prompt-presets button svg{width:14px;height:14px;flex-basis:14px}
+  #ttsWorkspace .tts-dock-stack{
+    margin-top:auto;padding:6px 0 max(5px,env(safe-area-inset-bottom));
+  }
+  #ttsWorkspace .tts-bottom-tools{margin-bottom:6px}
+  #ttsWorkspace .tts-auto-tag-wrap{min-height:34px;border-radius:9px}
+  #ttsWorkspace .tts-auto-tag-button,
+  #ttsWorkspace .tts-auto-tag-chevron{min-height:32px}
+  #ttsWorkspace .tts-auto-tag-button{font-size:10px;padding-inline:8px}
+  #ttsWorkspace .tts-auto-tag-chevron{width:29px}
+  #ttsWorkspace .tts-icon-button{width:33px;height:33px;border-radius:9px}
+  #ttsWorkspace .tts-generate-meta{margin-bottom:5px;font-size:8px}
+  #ttsWorkspace .tts-generate-button{min-height:43px;border-radius:9px;font-size:12px}
+  #ttsWorkspace .tts-speaker-turn{padding:8px 9px 7px;border-radius:10px}
+  #ttsWorkspace .tts-turn-editor-stack{min-height:52px}
+  #ttsWorkspace .tts-turn-editor-backdrop,
+  #ttsWorkspace .tts-turn-input{font-size:14px;line-height:1.42}
+  #ttsWorkspace .tts-turn-style{max-width:124px;min-height:27px;font-size:8px!important}
+  #ttsWorkspace .tts-turn-actions button{width:25px;height:25px}
+  #ttsWorkspace .tts-dialogue-turns{gap:6px;margin:2px 0 5px}
+  #ttsWorkspace .tts-generation-list{margin:8px 0 6px;gap:6px}
+  #ttsWorkspace .tts-generation-card{padding:8px 9px}
+  #ttsWorkspace .tts-wave-player{gap:6px;margin:4px 0}
+  #ttsWorkspace .tts-wave-play{width:30px;height:30px;flex-basis:30px}
+  #ttsWorkspace .tts-wave-track{height:35px}
+  #ttsWorkspace .tts-wave-bars{height:24px}
+  #ttsWorkspace .tts-wave-seek{height:24px}
+  #ttsWorkspace .tts-continue-trigger{min-height:27px;font-size:9px}
+  #ttsWorkspace .tts-drawer-content{padding:9px 15px max(10px,env(safe-area-inset-bottom))}
+  #ttsWorkspace .tts-drawer-tabs{margin-inline:-15px}
+  #ttsWorkspace .tts-language-results{max-height:54dvh}
+  #modalBackdrop.tts-sheet-backdrop .modal.tts-sheet-modal{
+    width:100%;max-height:84dvh;border-radius:18px 18px 0 0;
+  }
+}
+@media(max-width:360px){
+  body.workspace-screen .ovl-page-content:has(#ttsWorkspace){padding-inline:9px}
+  #ttsWorkspace .tts-config-row{gap:4px;grid-template-columns:minmax(0,1.25fr) minmax(0,.72fr) minmax(0,.82fr)}
+  #ttsWorkspace .tts-voice-pill,
+  #ttsWorkspace .tts-model-pill,
+  #ttsWorkspace .tts-language-pill{padding-inline:5px}
+  #ttsWorkspace .tts-voice-pill-copy strong{font-size:9px}
+  #ttsWorkspace .tts-language-pill-label{font-size:8px}
+  #ttsWorkspace .tts-editor-stack{min-height:105px}
+  #ttsWorkspace .tts-prompt-presets button{font-size:8px;padding-inline:6px}
+  #ttsWorkspace .tts-icon-button{width:31px;height:31px}
+}
+@media(max-height:700px) and (max-width:760px){
+  #ttsWorkspace .tts-editor-stack{min-height:95px;max-height:22svh}
+  #ttsWorkspace .tts-prompt-presets{margin-block:6px}
+  #ttsWorkspace .tts-prompt-presets button{min-height:28px}
+  #ttsWorkspace .tts-dock-stack{padding-top:4px}
+  #ttsWorkspace .tts-generate-button{min-height:39px}
+}
+@media(max-height:500px){
+  body.tts-keyboard-open #ttsWorkspace .tts-config-row,
+  body.tts-keyboard-open #ttsWorkspace .tts-add-speaker-row,
+  body.tts-keyboard-open #ttsWorkspace .tts-prompt-presets{display:none}
+  body.tts-keyboard-open #ttsWorkspace .tts-editor-stack{min-height:68px;max-height:32svh}
+  body.tts-keyboard-open #ttsWorkspace .tts-dock-stack{padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  #ttsWorkspace *{scroll-behavior:auto!important;transition:none!important}
+}
