@@ -1206,16 +1206,11 @@
         '<div class="tts-history-drawer-list">'+(state.ttsHistory.length?renderTtsGenerationCards():'<div class="tts-empty-history"><span>'+ttsIcon("clock",25)+'</span><strong>No generations yet</strong><p>Your completed audio will appear here.</p></div>')+'</div></div>';
       attachTtsAudioPlayers($("#modalBody"));
     }else{
-      const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s2.1-pro-free:free");
-      const formats=model?.formats?.length?model.formats:["mp3"];
-      const formatOptions=formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?'selected':'')+'>'+escapeHtml(format.toUpperCase())+'</option>').join("");
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
         '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">PREFERENCES</span><h2>Speech options</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
-        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Output format</strong><small>Audio file format</small></div><select class="select tts-drawer-select" id="ttsOpenRouterFormat">'+formatOptions+'</select></section>'+
-        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Additional direction</strong><small>Optional pronunciation or delivery guidance.</small></div><textarea class="textarea tts-direction-input" id="ttsOpenRouterInstructions" rows="3" maxlength="800" placeholder="For example: pronounce names carefully and keep the delivery relaxed…">'+escapeHtml(state.ttsOpenRouterInstructions||"")+'</textarea></section>'+
+        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Audio output</strong><small>Generated audio format</small></div><div class="notice">WAV · High-quality audio from your connected Hugging Face speech model.</div></section>'+
+        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Voice style</strong><small>Choose a delivery style from Explore voices.</small></div><div class="notice">'+escapeHtml(selectedTtsVoiceStyle().name)+'</div></section>'+
         '<div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-open-voices">Explore voices</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
-      $("#ttsOpenRouterFormat")?.addEventListener("change",event=>state.ttsOpenRouterFormat=event.target.value);
-      $("#ttsOpenRouterInstructions")?.addEventListener("input",event=>state.ttsOpenRouterInstructions=event.target.value);
     }
     backdrop.classList.add("open");backdrop.setAttribute("aria-hidden","false");
   }
