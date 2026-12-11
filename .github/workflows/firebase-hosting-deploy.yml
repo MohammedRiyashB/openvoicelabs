@@ -322,10 +322,9 @@ jobs:
               !app.includes('if(!contentType.startsWith("audio/"))')) {
             fail("Generation errors, button reset, request timeout and audio response validation must be visible and safe.");
           }
-          if (!app.includes('id="ttsOpenRouterFormat"') ||
-              !app.includes('const formatOptions=formats.map(format=>') ||
-              !app.includes('state.ttsOpenRouterFormat||"mp3"')) {
-            fail("The speech options must keep the selected free model's supported audio format.");
+          if (!app.includes('responseFormat:"wav"') ||
+              !app.includes('speed:1')) {
+            fail("Native TTS generation must send its supported WAV output settings.");
           }
           const ttsRouteStart = backend.indexOf('app.post("/api/v1/tts/generate"');
           const ttsRoute = ttsRouteStart >= 0 ? backend.slice(ttsRouteStart) : "";
