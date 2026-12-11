@@ -49,7 +49,8 @@ def test_inference_registers_and_checks_speaker_mapping():
     cells = _cells()
     inference = cells["inference"]
     assert 'model_args["speakers_file"] = speaker_file_abs' in inference
-    assert 'cfg["speakers_file"] = speaker_file_abs' in inference
+    assert 'model_args["speakers_file"] = speaker_file_abs' in inference
+    assert 'model_args["speaker_file"]' not in inference
     assert 'getattr(tts.tts_model, "speaker_manager", None)' in inference
     assert 'for name in ("male", "female")' in inference
     assert 'getattr(tts.tts_model, "emb_g", None)' in inference
