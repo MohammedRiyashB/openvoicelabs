@@ -1347,3 +1347,146 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
 @media(prefers-reduced-motion:reduce){
   #ttsWorkspace .tts-generate-button{transition:none}
 }
+
+
+/* TTS compact-screen correction: no model picker, smaller script area and visible action. */
+#ttsWorkspace.tts-classic-layout #ttsProvider,
+#ttsWorkspace.tts-classic-layout #ttsOpenRouterControls,
+#ttsWorkspace.tts-classic-layout #ttsOpenRouterCatalogStatus,
+#ttsWorkspace.tts-classic-layout .tts-classic-model-lockup,
+#ttsWorkspace.tts-classic-layout .tts-generate-meta,
+#ttsWorkspace.tts-classic-layout .tts-model-chip,
+#ttsWorkspace.tts-classic-layout .tts-model-pill,
+#ttsWorkspace.tts-classic-layout .tts-model-selector,
+#ttsWorkspace.tts-classic-layout .tts-model-select,
+#ttsWorkspace.tts-classic-layout .tts-provider-select,
+#ttsWorkspace.tts-classic-layout [data-action="tts-open-models"] {
+  display:none !important;
+}
+#ttsWorkspace.tts-classic-layout .tts-classic-toolbar {
+  margin-bottom:9px;
+}
+#ttsWorkspace.tts-classic-layout .tts-editor-stack {
+  min-height:clamp(190px,32vh,300px);
+  max-height:44vh;
+}
+#ttsWorkspace.tts-classic-layout .tts-editor-backdrop,
+#ttsWorkspace.tts-classic-layout .tts-editor-input,
+#ttsWorkspace.tts-classic-layout .tts-editor-placeholder {
+  padding:14px 16px;
+  font-size:15px;
+  line-height:1.52;
+}
+#ttsWorkspace.tts-classic-layout .tts-editor-meta {
+  min-height:27px;
+  padding:4px 9px;
+}
+#ttsWorkspace.tts-classic-layout .tts-classic-editor-meta {
+  margin:6px 1px 0;
+  gap:8px;
+  font-size:8px;
+  line-height:1.35;
+}
+#ttsWorkspace.tts-classic-layout .tts-add-speaker-row {
+  margin:7px 0 7px;
+}
+#ttsWorkspace.tts-classic-layout .tts-add-speaker-row button {
+  min-height:29px;
+  gap:5px;
+  padding:5px 8px;
+  font-size:8px;
+}
+#ttsWorkspace.tts-classic-layout .tts-prompt-presets {
+  gap:5px;
+  margin:7px 0 9px;
+}
+#ttsWorkspace.tts-classic-layout .tts-prompt-presets button {
+  min-height:28px;
+  gap:5px;
+  padding:5px 7px;
+  font-size:8px;
+  line-height:1.2;
+}
+#ttsWorkspace.tts-classic-layout .tts-prompt-presets button .tts-icon {
+  width:13px;
+  height:13px;
+}
+#ttsWorkspace.tts-classic-layout .tts-classic-dock {
+  margin-top:2px;
+  padding:6px 0 max(5px,env(safe-area-inset-bottom));
+}
+#ttsWorkspace.tts-classic-layout .tts-bottom-tools {
+  gap:8px;
+  margin:0 0 6px;
+}
+#ttsWorkspace.tts-classic-layout .tts-auto-tag-wrap {
+  min-height:29px;
+}
+#ttsWorkspace.tts-classic-layout .tts-auto-tag-button,
+#ttsWorkspace.tts-classic-layout .tts-auto-tag-chevron,
+#ttsWorkspace.tts-classic-layout .tts-icon-button {
+  min-height:29px;
+  height:29px;
+  font-size:8px;
+}
+#ttsWorkspace.tts-classic-layout .tts-auto-tag-button {
+  gap:5px;
+  padding:5px 8px;
+}
+#ttsWorkspace.tts-classic-layout .tts-auto-tag-chevron,
+#ttsWorkspace.tts-classic-layout .tts-icon-button {
+  width:29px;
+  padding:4px;
+}
+#ttsWorkspace.tts-classic-layout .tts-generate-dock {
+  display:block;
+  width:100%;
+}
+#ttsWorkspace.tts-classic-layout .tts-generate-button {
+  width:100%;
+  min-width:0;
+  min-height:41px;
+  padding:8px 12px;
+  font-size:10px;
+}
+@media(max-width:620px) {
+  #ttsWorkspace.tts-classic-layout .tts-classic-toolbar {
+    margin-bottom:7px;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-editor-stack {
+    min-height:clamp(170px,29svh,230px);
+    max-height:36svh;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-editor-backdrop,
+  #ttsWorkspace.tts-classic-layout .tts-editor-input,
+  #ttsWorkspace.tts-classic-layout .tts-editor-placeholder {
+    padding:12px;
+    font-size:14px;
+    line-height:1.5;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-classic-editor-meta {
+    font-size:7.5px;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-prompt-presets {
+    gap:4px;
+    margin:6px 0 7px;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-prompt-presets button {
+    min-height:27px;
+    padding:4px 6px;
+    font-size:7.5px;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-prompt-presets button .tts-icon {
+    width:12px;
+    height:12px;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-classic-dock {
+    padding-top:5px;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-bottom-tools {
+    margin-bottom:5px;
+  }
+  #ttsWorkspace.tts-classic-layout .tts-generate-button {
+    min-height:40px;
+  }
+}
