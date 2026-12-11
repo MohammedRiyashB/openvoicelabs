@@ -141,6 +141,12 @@
     {id:"gentle",name:"Soft and gentle",description:"Relaxed, soothing and unhurried.",instructions:"Use a soft, gentle, soothing delivery with relaxed pacing and smooth transitions."},
     {id:"dramatic",name:"Expressive performer",description:"Emotion-led delivery with strong contrast.",instructions:"Use expressive performance choices with clear emotional contrast while keeping the words easy to understand."}
   ];
+  const fishS3LanguageCatalog = [
+    ["en","English","Native"],["ja","Japanese","Native"],["de","German","Native"],["ko","Korean","Native"],["es","Spanish","Native"],["ru","Russian","Native"],["ar","Arabic","Native"],["fr","French","Native"],["pt","Portuguese","Native"],["hi","Hindi","Native"],["zh","Chinese (Mandarin)","Native"],
+    ["bn","Bengali","Fluent"],["tr","Turkish","Fluent"],["id","Indonesian","Fluent"],["vi","Vietnamese","Fluent"],["th","Thai","Fluent"],["el","Greek","Fluent"],["pl","Polish","Fluent"],["nl","Dutch","Fluent"],["it","Italian","Fluent"],["cs","Czech","Fluent"],["az","Azerbaijani","Fluent"],["sr","Serbo-Croatian","Fluent"],["sq","Albanian","Fluent"],["he","Hebrew","Fluent"],["fa","Persian","Fluent"],
+    ["ur","Urdu","Conversational"],["da","Danish","Conversational"],["ta","Tamil","Conversational"],["sv","Swedish","Conversational"],["te","Telugu","Conversational"],["uk","Ukrainian","Conversational"],["ml","Malayalam","Conversational"],["ca","Catalan","Conversational"],["ne","Nepali","Conversational"],["mr","Marathi","Conversational"],["pa","Punjabi","Conversational"],["cy","Welsh","Conversational"],["am","Amharic","Conversational"],["kn","Kannada","Conversational"],
+    ["or","Odia","Extended"],["tl","Tagalog","Extended"],["gu","Gujarati","Extended"],["ro","Romanian","Extended"],["fi","Finnish","Extended"],["yue","Cantonese","Extended"],["no","Norwegian","Extended"],["sk","Slovak","Extended"],["ms","Malay","Extended"],["hu","Hungarian","Extended"],["lt","Lithuanian","Extended"],["lv","Latvian","Extended"],["gl","Galician","Extended"],["jv","Javanese","Extended"],["uz","Uzbek","Extended"],["hy","Armenian","Extended"],["bg","Bulgarian","Extended"],["mk","Macedonian","Extended"],["eu","Basque","Extended"],["sl","Slovenian","Extended"],["ug","Uyghur","Extended"],["et","Estonian","Extended"],["km","Khmer","Extended"],["si","Sinhala","Extended"],["mi","Maori","Extended"],["as","Assamese","Extended"],["my","Burmese","Extended"],["la","Latin","Extended"]
+  ].map(([code,name,tier])=>({code,name,tier}));
   const voices = ttsLanguageCatalog;
   const projects = [
     {name:"Product launch — English",type:"Text to speech",date:"Today · 10:42 AM",status:"Ready",glyph:"◉",color:"ic-purple"},
@@ -527,7 +533,7 @@
   }
 
   function textPage() {
-    const languageOptions = ttsLanguageCatalog.map(item =>
+    const languageOptions = fishS3LanguageCatalog.map(item =>
       '<option value="'+escapeHtml(item.code)+'" '+(state.ttsLanguage===item.code?'selected':'')+'>'+escapeHtml(item.name)+'</option>'
     ).join("");
     const selectedModel=selectedOpenRouterSpeechModel();
@@ -711,7 +717,7 @@
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div><div class="tts-drawer-header"><div><span class="tts-drawer-kicker">YOUR WORK</span><h2>Generation history</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div><div class="tts-history-drawer-list">'+(state.ttsHistory.length?renderTtsGenerationCards():'<div class="tts-empty-history"><span>◷</span><strong>No generations yet</strong><p>Your completed audio will appear here.</p></div>')+'</div></div>';
       attachTtsAudioPlayers($("#modalBody"));
     }else{
-      const languageOptions=ttsLanguageCatalog.map(item=>'<option value="'+escapeHtml(item.code)+'" '+(item.code===state.ttsLanguage?'selected':'')+'>'+escapeHtml(item.name)+'</option>').join("");
+      const languageOptions=fishS3LanguageCatalog.map(item=>'<option value="'+escapeHtml(item.code)+'" '+(item.code===state.ttsLanguage?'selected':'')+'>'+escapeHtml(item.name)+'</option>').join("");
       const model=selectedOpenRouterSpeechModel(),formats=model?.formats?.length?model.formats:["mp3"];
       const formatOptions=formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?'selected':'')+'>'+escapeHtml(format.toUpperCase())+'</option>').join("");
       const speedRange=model?.speedRange,min=speedRange?Number(speedRange.min):0.5,max=speedRange?Number(speedRange.max):2;
@@ -741,7 +747,7 @@
     return turns;
   }
   function buildTtsInstructions(styleId,extra=""){
-    const style=selectedTtsVoiceStyle(styleId),language=ttsLanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"the selected language";
+    const style=selectedTtsVoiceStyle(styleId),language=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"the selected language";
     return ["Speak in "+language+".",style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
   }
   async function autoTagTtsText(){
