@@ -1,29 +1,20 @@
 import os, tempfile, threading
-import gradio as gr
 import spaces
+import gradio as gr
 import numpy as np
 import soundfile as sf
 import torch
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-_lock = threading.Lock()
-_model = None
+_model = ChatterboxMultilingualTTS.from_pretrained(device="cuda", t3_model="v3")
 
-def get_model():
-    global _model
-    if _model is None:
-        with _lock:
-            if _model is None:
-                _model = ChatterboxMultilingualTTS.from_pretrained(device=DEVICE, t3_model="v3")
-    return _model
-
-@spaces.GPU(duration=180)
+@spaces.GPU(duration=60)
 def generate_tts_audio(text, language="en", reference_audio=None, exaggeration=0.5, temperature=0.8, seed=0, pace=0.5):
     text = (text or "").strip()
     if not text: raise gr.Error("Enter text first.")
     if len(text) > 900: raise gr.Error("Maximum 900 characters per request.")
-    model = get_model()
+    model = _model
     if seed: torch.manual_seed(int(seed))
     kwargs = {"language_id": str(language or "en")}
     if reference_audio: kwargs["audio_prompt_path"] = reference_audio
