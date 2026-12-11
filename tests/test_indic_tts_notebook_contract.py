@@ -20,6 +20,8 @@ def test_indic_tts_benchmark_notebook_is_valid() -> None:
     assert "male" in joined and "female" in joined
     assert "cu118" in joined
     assert "TTS_REPO" in joined
+    assert '["uv", "python", "install", "3.10"]' in joined
+    assert "torchvision==0.15.2" in joined
 
 
 def test_rasa_preflight_is_bounded_and_has_fallback() -> None:
