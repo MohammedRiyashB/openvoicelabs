@@ -69,11 +69,11 @@ The first clean Python 3.10 CI runtime attempts reproduced a build failure in le
 
 The CUDA PyTorch install now keeps PyPI as the default package index and adds the official CUDA 11.8 wheel index as an extra index. This lets uv resolve the pinned PyTorch CUDA builds while still finding their ordinary Python dependencies from PyPI. The package pair remains Torch 2.0.1 / TorchAudio 2.0.2, as required by the legacy baseline stack.
 
-### 5. Dependency cleanup
+### 7. Dependency cleanup
 
 The TTS fork requires Python <3.11. The notebook preserves Colab's system PyTorch and installs the legacy stack in its own Python 3.10 environment. It uses matching Torch 2.0.1 / TorchAudio 2.0.2 CUDA 11.8 wheels. torchvision was removed because the baseline inference code does not import or use it. tensorboardX is pinned to 2.5.1 alongside protobuf 3.19.6 to respect the pinned Trainer requirement protobuf <3.20. Training-only optional dependencies are not installed for this inference-only notebook.
 
-### 7. Checkpoint reuse and file validation
+### 8. Checkpoint reuse and file validation
 
 The notebook checks the exact expected Tamil archive size, keeps the archive if already valid, checks ZIP paths before extraction, and skips extraction when all five required non-empty model/config files are already present. It validates the speaker file before model construction.
 
@@ -85,6 +85,18 @@ The notebook checks the exact expected Tamil archive size, keeps the archive if 
 - The pinned ForwardTTS creates its speaker embedding from the loaded speaker manager.
 - The notebook is a baseline inference test. It does not fine-tune, train, or publish OpenVoice M1.
 
-## Remaining unverified item
+## End-to-end CPU verification — passed
 
-No interactive Colab T4 kernel is available to this audit session. The updated notebook has not been executed against the user's live Colab runtime and the 1.52 GB checkpoint in this session. A successful static CI run cannot prove successful GPU inference or Tamil voice quality. The notebook must finish both synthesis cells and generate/reopen both WAV files before runtime success can be claimed.
+GitHub Actions run [48776565412](https://github.com/MohammedRiyashB/openvoicelabs/actions/runs/48776565412) passed the real-checkpoint CPU smoke test:
+- downloaded and size-checked the official Tamil `ta.zip` release asset (1,520,799,925 bytes);
+- loaded the actual FastPitch, speaker map and HiFi-GAN checkpoint in the pinned Python 3.10 TTS environment;
+- confirmed the checkpoint map `female=0`, `male=1` and matched the loaded model's SpeakerManager;
+- generated a male WAV (5.83 s) and a female WAV (6.83 s);
+- reopened both files and validated finite nonempty samples, 22,050 Hz sample rate and WAV metadata;
+- uploaded both files as workflow artifact [16518522121](https://github.com/MohammedRiyashB/openvoicelabs/actions/runs/48776565412/artifacts/16518522121).
+
+The latest static model-pipeline CI run [48776607958](https://github.com/MohammedRiyashB/openvoicelabs/actions/runs/48776607958) also passed: 12 tests in 0.32 s. Firebase deployment workflow [48776608007](https://github.com/MohammedRiyashB/openvoicelabs/actions/runs/48776608007) passed.
+
+## Remaining verification boundary
+
+The real checkpoint and both voices have now been exercised end-to-end on CPU. A live Colab T4 run has not been performed in this audit session, so T4 CUDA compatibility/performance on the user's actual Colab runtime remains unverified. The generated WAVs still need a Tamil-native listener's subjective review for pronunciation, Tamil Nadu colloquial accent, naturalness and pacing. These CPU baseline outputs are from upstream AI4Bharat Indic-TTS, not newly trained OpenVoice M1 weights.
