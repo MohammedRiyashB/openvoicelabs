@@ -56,14 +56,14 @@ GitHub CI remains a static code/contract test. The GPU/audio gates pass only aft
 The pinned `TTS.utils.audio` module imports `pyworld` at module import time. The pinned `TTS.tts.utils.text.phonemizers` package imports the Japanese phonemizer module, which imports `MeCab` and `num2words` even though this Tamil checkpoint does not use Japanese phonemization. The previous runtime list omitted these packages, so the first Synthesizer import could still fail before checkpoint loading.
 
 The updated runtime dependency list now includes:
-- `pyworld==0.2.10` (the pinned upstream TTS requirements explicitly keep this version for Python 3.10 compatibility),
+- `pyworld-prebuilt==0.3.6.post1` (prebuilt Linux wheels with the `pyworld` import/API expected by this inference stack),
 - `mecab-python3==1.0.5`,
 - `unidic-lite==1.0.8`,
 - `num2words`.
 
 The isolated-environment smoke test explicitly imports `pyworld`, `MeCab`, and `num2words` before the checkpoint-download stage. The notebook contract test now protects these required imports and pins.
 
-The first clean Python 3.10 CI runtime attempt exposed a build-isolation failure in old `pyworld==0.2.10` (its setup script received an incompatible isolated NumPy setup object). The install sequence now installs the pinned NumPy 1.21.6 and Cython 0.29.28 first, then builds pyworld with `--no-build-isolation` inside that environment. The CPU runtime workflow uses the same order.
+The first clean Python 3.10 CI runtime attempts reproduced a build failure in legacy `pyworld==0.2.10` on current setuptools, including when build isolation was disabled. The project therefore uses `pyworld-prebuilt==0.3.6.post1`; its upstream project documents that it provides the same `import pyworld` interface, and its PyPI release lists CPython 3.10 manylinux wheels. The CPU runtime workflow checks this import before downloading the checkpoint.
 
 ### 6. PyTorch index resolution
 
