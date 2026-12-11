@@ -1204,23 +1204,31 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
         }
       }
 
-      const status = lastFailure?.status === 429 ? 429
-        : lastFailure?.status === 402 ? 402
-          : lastFailure?.status === 400 ? 400
-            : lastFailure?.name === "TimeoutError" ? 504
-              : 502;
+      const status = [401, 403].includes(lastFailure?.status) ? 503
+        : lastFailure?.status === 429 ? 429
+          : lastFailure?.status === 402 ? 402
+            : lastFailure?.status === 400 ? 400
+              : lastFailure?.status === 503 ? 503
+                : lastFailure?.name === "TimeoutError" ? 504
+                  : 502;
       if (lastFailure?.retryAfter) res.set("Retry-After", lastFailure.retryAfter);
       return res.status(status).json({
-        error: status === 429 ? "openrouter_tts_rate_limited" : "openrouter_tts_unavailable",
+        error: status === 429 ? "openrouter_tts_rate_limited"
+          : status === 503 ? "openrouter_tts_configuration_or_service_error"
+            : "openrouter_tts_unavailable",
         message: status === 429
           ? "OpenRouter's free speech provider has reached its current request limit. The app is connected; retry after the provider limit resets."
           : status === 402
             ? "OpenRouter reports that this account needs available credits for the selected speech model."
             : status === 400
               ? "OpenRouter rejected the selected model settings. Refresh the free speech catalogue and try again."
-              : status === 504
-                ? "OpenRouter speech generation timed out after trying the available free fallback."
-                : "OpenRouter speech is temporarily unavailable. The backend tried the selected model and a free fallback; please retry shortly."
+              : [401, 403].includes(lastFailure?.status)
+                ? "OpenRouter rejected the server API key. Check OPENROUTER_API_KEY in Render environment settings."
+                : status === 503
+                  ? "OpenRouter's speech provider is temporarily unavailable, including after the free fallback attempt."
+                  : status === 504
+                    ? "OpenRouter speech generation timed out after trying the available free fallback."
+                    : "OpenRouter speech is temporarily unavailable. The backend tried the selected model and a free fallback; please retry shortly."
       });
     } catch (error) {
       console.error("OpenRouter TTS error:", error.message);
