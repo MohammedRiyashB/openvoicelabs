@@ -234,7 +234,7 @@ jobs:
               !app.includes('updateProfile({displayName})') ||
               !app.includes('ovl-member-id-card') ||
               !app.includes('YOUR ID CARD IS READY') ||
-              !css.includes('.ovl-member-intro-overlay.is-first-join')) {
+              !fs.readFileSync("neo-brutal-workspace.css", "utf8").includes('.ovl-member-intro-overlay.is-first-join')) {
             fail("Signup and sign-in must show an animated member ID card with name and join date.");
           }
           for (const iconName of ['music:', 'clone:', 'image:', 'video:', 'captions:', 'more:']) {
