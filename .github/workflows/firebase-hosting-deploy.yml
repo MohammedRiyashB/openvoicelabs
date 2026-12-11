@@ -109,19 +109,39 @@ jobs:
               !backend.includes("VERIFIED_FREE_OPENROUTER_TTS_FALLBACKS") ||
               !backend.includes("fish-audio/s2.1-pro-free:free") ||
               !backend.includes("fish-audio/s3-pro:free")) {
-            fail("OpenRouter speech catalogue must force the verified $0 fallback models and reject paid or unpriced models.");
+            fail("The speech model catalogue must only return models that pass the server's free-model eligibility check.");
+          }
+          if (!backend.includes('/api/v1/tts/auto-tag') ||
+              !backend.includes('https://openrouter.ai/api/v1/chat/completions') ||
+              !backend.includes('requestedTurns.map(turn => ({') ||
+              !backend.includes('requestedTurns.length > 1')) {
+            fail("Auto-tag and structured multi-speaker speech requests must be connected to the authenticated backend.");
           }
           for (const id of ["ttsOpenRouterVoiceSearch",
                             "agentChatModel", "agentSpeechModel", "agentSpeechModelOptions",
                             "agentModelsStatus", "voiceSearch"]) {
             if (!app.includes('id="' + id + '"')) fail("Agent Models / free voice discovery is missing #" + id + ".");
           }
+          const ttsPageStart = app.indexOf("function textPage()");
+          const ttsPageEnd = app.indexOf("function dubbingPage()", ttsPageStart);
+          const ttsPage = ttsPageStart >= 0 && ttsPageEnd > ttsPageStart
+            ? app.slice(ttsPageStart, ttsPageEnd) : "";
           if (app.includes("ttsOpenRouterModelSearch") ||
               app.includes("tts-openrouter-discovery") ||
-              !app.includes('group.label="OpenRouter · verified $0 TTS models ("') ||
               !app.includes("OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS") ||
-              !app.includes("ttsOpenRouterModels: OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS")) {
-            fail("OpenRouter free TTS models must be force-listed in the shared Models dropdown, not a separate search panel.");
+              !app.includes("ttsOpenRouterModels: OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS") ||
+              !ttsPage.includes('data-action="tts-open-settings"') ||
+              !ttsPage.includes('id="ttsProvider"') ||
+              !ttsPage.includes('id="ttsModelChipName"')) {
+            fail("The TTS model selector must stay inside the unified Models settings flow, without a separate discovery panel.");
+          }
+          for (const feature of ["tts-voice-pill", "tts-editor-backdrop", "ttsAdditionalTurns",
+                                 "tts-prompt-presets", "tts-auto-tag", "tts-open-history",
+                                 "tts-generate-dock"]) {
+            if (!ttsPage.includes(feature)) fail("The TTS workspace is missing " + feature + ".");
+          }
+          for (const internalLabel of ["Chatterbox", "IndicF5", "Svara", "verified $0", "pricing"]) {
+            if (ttsPage.includes(internalLabel)) fail("Internal provider or pricing copy leaked into the TTS page: " + internalLabel + ".");
           }
           if (app.includes('id="agentOpenRouterControls"') ||
               !backend.includes('output_modalities=speech') ||
