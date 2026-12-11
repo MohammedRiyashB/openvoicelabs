@@ -701,12 +701,21 @@ function joinWavBuffers(buffers) {
 
 app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
-  const requestedTurns = Array.isArray(req.body?.turns) ? req.body.turns.slice(0, 5)
-    .filter(turn => turn && typeof turn.text === "string" && turn.text.trim())
-    .map(turn => ({
-      text: turn.text.trim(),
-      instructions: typeof turn.instructions === "string" ? turn.instructions.trim().slice(0, 1200) : ""
-    })) : [];
+  const rawTurns = Array.isArray(req.body?.turns) ? req.body.turns : [];
+  if (rawTurns.length > 5) return res.status(400).json({
+    error: "too_many_speakers",
+    message: "A dialogue can contain up to five speaker turns."
+  });
+  if (rawTurns.some(turn => !turn || typeof turn.text !== "string" || !turn.text.trim())) {
+    return res.status(400).json({
+      error: "invalid_dialogue_turn",
+      message: "Each speaker turn must contain text before generating speech."
+    });
+  }
+  const requestedTurns = rawTurns.map(turn => ({
+    text: turn.text.trim(),
+    instructions: typeof turn.instructions === "string" ? turn.instructions.trim().slice(0, 1200) : ""
+  }));
   const textToValidate = requestedTurns.length
     ? requestedTurns.map(turn => turn.text).join("\n\n")
     : text;
