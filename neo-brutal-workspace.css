@@ -1490,3 +1490,9 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
     min-height:40px;
   }
 }
+
+/* Defensive guard: even if an old script enhanced the hidden TTS model select,
+   its generated wrapper must never appear as a visible S3 Pro dropdown. */
+#ttsWorkspace .ovl-compact-select:has(#ttsProvider) {
+  display:none !important;
+}
