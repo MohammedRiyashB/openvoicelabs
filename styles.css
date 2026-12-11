@@ -3001,30 +3001,50 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
 #ttsWorkspace,
 #ttsWorkspace *{box-sizing:border-box}
 #ttsWorkspace .tts-config-row{
-  display:grid;
-  grid-template-columns:minmax(220px,1.35fr) minmax(145px,.8fr) minmax(155px,.9fr);
-  gap:8px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  gap:0;
   margin:0 0 16px;
 }
-#ttsWorkspace .tts-voice-pill,
-#ttsWorkspace .tts-model-pill,
-#ttsWorkspace .tts-language-pill{
-  width:100%;
+#ttsWorkspace .tts-voice-pill{
+  display:inline-flex;
+  flex:0 1 360px;
+  width:min(100%,360px);
+  max-width:100%;
   min-width:0;
-  min-height:42px;
-  padding:5px 10px;
-  border-radius:11px;
-  gap:8px;
+  min-height:46px;
+  align-items:center;
+  gap:10px;
+  padding:6px 14px;
+  border:1px solid #e2e2e2;
+  border-radius:9999px;
+  background:rgba(255,255,255,.88);
+  box-shadow:0 1px 2px rgba(20,20,20,.04);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  text-align:left;
 }
-#ttsWorkspace .tts-voice-avatar{width:29px;height:29px;flex-basis:29px}
-#ttsWorkspace .tts-voice-pill-copy strong{font-size:12px}
-#ttsWorkspace .tts-voice-pill-copy small{font-size:9px}
-#ttsWorkspace .tts-model-pill{justify-content:flex-start}
-#ttsWorkspace .tts-model-pill-label{font-size:9px;white-space:nowrap}
-#ttsWorkspace .tts-model-pill strong{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-#ttsWorkspace .tts-language-pill{justify-content:space-between;gap:5px}
-#ttsWorkspace .tts-language-pill>span:first-child{font-size:9px;white-space:nowrap}
-#ttsWorkspace .tts-language-select{flex:1;min-width:0;max-width:none;font-size:11px!important}
+#ttsWorkspace .tts-voice-pill:hover{
+  border-color:#c9c9d1;
+  background:rgba(255,255,255,.98);
+}
+#ttsWorkspace .tts-voice-avatar{
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 30% 25%,#fff 0%,#e3defe 35%,#aaa0ec 100%);
+  color:#51449c;
+  font-size:11px;
+}
+#ttsWorkspace .tts-voice-pill-copy{min-width:0;flex:1}
+#ttsWorkspace .tts-voice-pill-copy strong{font-size:13px;font-weight:600}
+#ttsWorkspace .tts-voice-pill-copy small{font-size:10px}
+#ttsWorkspace .tts-pill-chevron{margin-left:auto}
 #ttsWorkspace .tts-script-section{margin:0}
 #ttsWorkspace .tts-editor-stack{
   min-height:clamp(145px,21vh,190px);
