@@ -625,33 +625,69 @@
   }
   function textPage() {
     const selectedStyle=selectedTtsVoiceStyle();
+    const selectedModel=selectedOpenRouterSpeechModel()||OPENVOICE_API_FREE_TTS_FALLBACK();
+    const selectedLanguage=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"Auto-detect";
+    const modelName=publicSpeechModelName(selectedModel)||"S3 Pro";
     return `
-      <div class="tts-workspace" id="ttsWorkspace">
+      <div class="tts-workspace tts-workspace-neo" id="ttsWorkspace">
         <a class="tts-skip-link" href="#ttsDialogueEditor">Skip to the editor</a>
-        <div class="tts-config-row" aria-label="Voice selection">
-          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Auto-select voice. Explore voice styles." aria-haspopup="dialog" title="Explore voice styles. Language is detected automatically.">
-            <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
-            <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Explore voices</small></span>
-            <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
-          </button>
-        </div>
+        <header class="tts-workspace-heading">
+          <div class="tts-heading-copy">
+            <div class="tts-kicker"><span></span> OPENVOICE STUDIO / 01</div>
+            <h1>Text to speech <em>↗</em></h1>
+            <p>Turn your words into expressive speech. Set the voice, choose a free model and give your script its sound.</p>
+          </div>
+          <div class="tts-heading-stamp"><span class="tts-stamp-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>VOICE<br>WORKSHOP</b><small>OVL · 001</small></div>
+        </header>
 
-        <div id="ttsDialogueEditor">${renderTtsDialogueEditor()}</div>
+        <section class="tts-control-panel" aria-label="Speech settings">
+          <div class="tts-section-heading"><span>01 / VOICE SETUP</span><small>Pick the sound before you write</small></div>
+          <div class="tts-config-row" aria-label="Voice, model and language">
+            <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voice styles." aria-haspopup="dialog" title="Explore voice styles">
+              <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
+              <span class="tts-voice-pill-copy"><small>VOICE STYLE</small><strong>${escapeHtml(selectedStyle.name)}</strong></span>
+              <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
+            </button>
+            <button type="button" class="tts-model-pill" data-action="tts-open-models" aria-haspopup="dialog" title="Choose a free OpenRouter speech model">
+              <span class="tts-model-pill-icon">${ttsIcon("waveform",17)}</span>
+              <span class="tts-model-pill-copy"><small>FREE SPEECH MODEL</small><strong id="ttsModelChipName">${escapeHtml(modelName)}</strong><em id="ttsModelChipMeta">OPENROUTER · $0</em></span>
+              <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
+            </button>
+            <button type="button" class="tts-language-pill" data-action="tts-open-languages" aria-haspopup="dialog" aria-label="Speech language: ${escapeHtml(selectedLanguage)}. Change language." title="Choose the speech language">
+              <span class="tts-language-pill-icon">文</span>
+              <span class="tts-language-pill-copy"><small>LANGUAGE</small><strong class="tts-language-pill-label" title="${escapeHtml(selectedLanguage)}">${escapeHtml(selectedLanguage)}</strong></span>
+              <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
+            </button>
+          </div>
+          <div class="tts-config-foot"><span><i></i> Free model catalogue</span><span>Change model or language any time</span></div>
+        </section>
+
+        <section class="tts-script-panel" aria-label="Script editor">
+          <div class="tts-script-panel-head">
+            <div><div class="tts-section-heading"><span>02 / YOUR SCRIPT</span><small>THE WORDS COME FIRST</small></div><h2>What should your voice say?</h2><p>Write naturally. Add expressive cues like <code>[laughs]</code> or <code>[whispers]</code>.</p></div>
+            <button type="button" class="tts-sample-button" data-action="sample-text">Use sample <span>↗</span></button>
+          </div>
+          <div id="ttsDialogueEditor">${renderTtsDialogueEditor()}</div>
+          <div class="tts-script-footer"><span class="tts-script-tip"><b>TIP</b> Use punctuation and line breaks to shape pacing.</span><span id="charCount">${getTtsCharacterCount().toLocaleString()} / 5,000</span></div>
+        </section>
 
         <div class="tts-add-speaker-row" id="ttsAddSpeakerRow">
           <span></span>
-          <button type="button" data-action="tts-add-speaker"><b>${ttsIcon("plus",16)}</b><span>${state.ttsTurns.length?"Add dialogue turn":"Add speaker"}</span></button>
+          <button type="button" data-action="tts-add-speaker"><b>${ttsIcon("plus",16)}</b><span>${state.ttsTurns.length?"Add dialogue turn":"Turn this into a dialogue"}</span></button>
           <span></span>
         </div>
 
-        <div class="tts-prompt-presets" id="ttsPromptPresets" aria-label="AI script prompts" aria-busy="${state.ttsPromptGenerating?"true":"false"}">${renderTtsPromptPresetButtons()}</div>
+        <section class="tts-preset-panel">
+          <div class="tts-preset-heading"><div><span>03 / PERFORMANCE</span><strong>Give it a feeling</strong></div><small>AI script ideas</small></div>
+          <div class="tts-prompt-presets" id="ttsPromptPresets" aria-label="AI script prompts" aria-busy="${state.ttsPromptGenerating?"true":"false"}">${renderTtsPromptPresetButtons()}</div>
+        </section>
 
         <div class="tts-generation-list" id="ttsGenerationList" ${state.ttsHistory.length?"":"hidden"}>${renderTtsGenerationCards()}</div>
 
         <div class="tts-dock-stack">
           <div class="tts-bottom-tools">
             <div class="tts-auto-tag-wrap">
-              <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>${ttsIcon("sparkle",16)}</span> Auto-tag</button>
+              <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>${ttsIcon("sparkle",16)}</span> Auto-tag emotion</button>
               <button type="button" class="tts-auto-tag-chevron" data-action="tts-auto-tag-menu" aria-label="Auto-tag options" aria-expanded="${state.ttsAutoTagMenuOpen?"true":"false"}">${ttsIcon("chevron",16)}</button>
               <div class="tts-auto-tag-menu" id="ttsAutoTagMenu" ${state.ttsAutoTagMenuOpen?"":"hidden"}>
                 <button type="button" data-action="tts-auto-tag-mode" data-mode="subtle">Subtle expression</button>
@@ -665,12 +701,17 @@
             </div>
           </div>
           <div class="tts-generate-dock">
-            <div class="tts-generate-meta"><span id="ttsOutputStatus" role="status" aria-live="polite" hidden></span><span id="charCount">${getTtsCharacterCount().toLocaleString()} / 5,000</span></div>
-            <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled aria-busy="false">Generate speech <span>${ttsIcon("sparkle",15)}</span></button>
+            <div class="tts-generate-meta"><span id="ttsOutputStatus" role="status" aria-live="polite" hidden></span></div>
+            <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled aria-busy="false">Generate speech <span>${ttsIcon("sparkle",15)}</span><b>↗</b></button>
           </div>
         </div>
+        <select id="ttsProvider" hidden aria-hidden="true" tabindex="-1"></select>
         <div id="ttsOpenRouterControls" hidden></div><p id="ttsOpenRouterCatalogStatus" hidden></p>
       </div>`;
+  }
+
+  function OPENVOICE_API_FREE_TTS_FALLBACK(){
+    return selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free")||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS[0];
   }
 
   function renderTtsDialogueEditor(){
@@ -1032,11 +1073,31 @@
         '</button>'
       ).join("")+'</div>';
   }
+  function renderTtsModelList(){
+    const query=String(state.ttsModelSearch||"").trim().toLowerCase();
+    const models=(state.ttsOpenRouterModels||[])
+      .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")
+      .filter(model=>!query||(publicSpeechModelName(model)+" "+model.id+" "+(model.providers||[]).join(" ")).toLowerCase().includes(query))
+      .sort((a,b)=>publicSpeechModelName(a).localeCompare(publicSpeechModelName(b)));
+    if(!models.length)return '<div class="tts-model-empty"><strong>No free models found</strong><p>Try a different model name. Paid models are intentionally excluded.</p></div>';
+    const current=selectedOpenRouterSpeechModel()?.id||"";
+    return models.map((model,index)=>{
+      const selected=model.id===current;
+      const provider=(model.providers||["OpenRouter"]).join(" · ");
+      const voiceNote=model.voiceMode==="prompt"?"Prompt-driven voice":(model.voiceCount||model.voices?.length||0)+" voice options";
+      return '<button type="button" class="tts-model-option '+(selected?"selected":"")+'" data-action="tts-select-model" data-model-id="'+escapeHtml(model.id)+'" aria-pressed="'+(selected?"true":"false")+'">'+
+        '<span class="tts-model-option-mark">'+(selected?"✓":String(index+1).padStart(2,"0"))+'</span>'+
+        '<span class="tts-model-option-copy"><strong>'+escapeHtml(publicSpeechModelName(model))+'</strong><small>'+escapeHtml(provider)+' · '+escapeHtml(voiceNote)+'</small><em>'+escapeHtml(model.description||"Free text-to-speech model")+'</em></span>'+
+        '<span class="tts-model-free-tag">FREE · $0</span></button>';
+    }).join("");
+  }
+
   function openTtsDrawer(kind="voices"){
     const body=$("#modalBody"),backdrop=$("#modalBackdrop"),modal=$("#modalBackdrop .modal");
     if(!body||!backdrop||!modal)return;
     backdrop.classList.add("tts-sheet-backdrop");modal.classList.add("tts-sheet-modal");
     modal.classList.toggle("tts-language-modal",kind==="languages");
+    modal.classList.toggle("tts-model-modal",kind==="models");
     if(kind==="voices"){
       const tab=state.ttsVoiceTab||"explore";
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
@@ -1053,6 +1114,15 @@
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsLanguageSearch" type="search" value="'+escapeHtml(state.ttsLanguageSearch||"")+'" placeholder="Search '+fishS3LanguageCatalog.filter(item=>item.code!=="auto").length+' languages…"></label>'+
         '<div class="tts-language-results" id="ttsLanguageResults">'+renderTtsLanguageList()+'</div></div>';
       $("#ttsLanguageSearch")?.addEventListener("input",event=>{state.ttsLanguageSearch=event.target.value;const list=$("#ttsLanguageResults");if(list)list.innerHTML=renderTtsLanguageList();});
+    }else if(kind==="models"){
+      state.ttsModelSearch="";
+      body.innerHTML='<div class="tts-drawer-content tts-model-drawer"><div class="tts-drawer-grabber"></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">FREE MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Only models with confirmed $0 pricing are shown.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsModelSearch" type="search" placeholder="Search free speech models…"></label>'+
+        '<div class="tts-model-library-meta"><span>OPENROUTER CATALOGUE</span><b>'+((state.ttsOpenRouterModels||[]).filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free").length)+' FREE MODELS</b></div>'+
+        '<div class="tts-model-list" id="ttsModelList">'+renderTtsModelList()+'</div>'+
+        '<div class="tts-model-drawer-foot"><span><i></i> Free-only catalogue</span><button type="button" data-action="close-modal">Done</button></div></div>';
+      $("#ttsModelSearch")?.addEventListener("input",event=>{state.ttsModelSearch=event.target.value;const list=$("#ttsModelList");if(list)list.innerHTML=renderTtsModelList();});
     }else if(kind==="history"){
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
         '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">YOUR WORK</span><h2>Generation history</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
@@ -2556,9 +2626,11 @@
     }
   }
   function updateTtsModelHints(){
-    const selected=selectedOpenRouterSpeechModel();
+    const selected=selectedOpenRouterSpeechModel()||OPENVOICE_API_FREE_TTS_FALLBACK();
     const label=$("#ttsModelChipName");
     if(label)label.textContent=publicSpeechModelName(selected)||"S3 Pro";
+    const meta=$("#ttsModelChipMeta");
+    if(meta)meta.textContent=((selected?.providers||["OpenRouter"]).join(" · ").toUpperCase())+" · $0";
     const select=$("#ttsProvider");
     if(select&&selected&&select.value!=="openrouter:"+selected.id)select.value="openrouter:"+selected.id;
   }
@@ -3067,6 +3139,19 @@ async function sendAgentChat(event){
         break;
       }
       case "tts-open-voices":openTtsDrawer("voices");break;
+      case "tts-open-models":openTtsDrawer("models");break;
+      case "tts-select-model":{
+        const model=(state.ttsOpenRouterModels||[]).find(item=>item.id===el.dataset.modelId&&item.isFree===true&&openRouterPricingStatus(item)==="free");
+        if(!model){toast("That speech model is not currently verified as free.");break;}
+        state.ttsProvider="openrouter:"+model.id;
+        state.ttsOpenRouterVoiceSearch="";
+        renderOpenRouterModelOptions();
+        updateTtsModelHints();
+        renderOpenRouterSpeechControls();
+        closeModal();
+        toast(publicSpeechModelName(model)+" selected.");
+        break;
+      }
       case "tts-open-settings":openTtsDrawer("settings");break;
       case "tts-open-history":openTtsDrawer("history");break;
       case "tts-open-languages":state.ttsLanguageSearch="";openTtsDrawer("languages");break;
