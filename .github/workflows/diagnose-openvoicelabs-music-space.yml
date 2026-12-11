@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/diagnose-openvoicelabs-music-space.yml"
+      - "spaces/openvoicelabs-acestep/**"
   workflow_dispatch:
 
 permissions:
