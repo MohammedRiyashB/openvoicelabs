@@ -205,7 +205,7 @@ jobs:
               !ttsTemplate.includes('id="ttsProvider"') ||
               !ttsTemplate.includes('hidden aria-hidden="true"') ||
               !ttsTemplate.includes('data-action="tts-open-voices"') ||
-              !ttsTemplate.includes('fish-audio/s3-pro:free') ||
+              !ttsTemplate.includes('chatterbox-multilingual-v3') ||
               !ttsTemplate.includes('Language auto-detect') ||
               !ttsTemplate.includes('tts-classic-layout') ||
               ttsTemplate.includes('Fish Audio S3 Pro') ||
@@ -213,7 +213,7 @@ jobs:
               !ttsTemplate.includes('id="ttsOutputStatus"') ||
               !app.includes('language:"auto"') ||
               !ttsTemplate.includes('Explore voices')) {
-            fail("TTS must show one voice-style picker and automatically choose its free speech model and detected language.");
+            fail("TTS must show one voice-style picker and automatically choose its connected native speech model and detected language.");
           }
           const voiceDrawerStart = app.indexOf("function openTtsDrawer(");
           const voiceDrawerEnd = app.indexOf("function saveTtsVoiceStyle(", voiceDrawerStart);
@@ -222,7 +222,7 @@ jobs:
           if (!voiceDrawer.includes('kind==="models"') ||
               !voiceDrawer.includes('id="ttsModelSearch"') ||
               !voiceDrawer.includes("renderTtsModelList()")) {
-            fail("The free speech model drawer must be searchable and rendered from the verified-free model catalogue.");
+            fail("The native speech model drawer must be searchable and rendered from the connected model catalogue.");
           }
           const chooseLanguageStart = app.indexOf('case "choose-language":');
           const chooseLanguageEnd = app.indexOf('case "use-voice":', chooseLanguageStart);
