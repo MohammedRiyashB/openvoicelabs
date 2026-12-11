@@ -42,8 +42,13 @@ jobs:
           app = Path("spaces/openvoicelabs-acestep/app.py").read_text(encoding="utf-8")
           requirements = Path("spaces/openvoicelabs-acestep/requirements.txt").read_text(encoding="utf-8")
           readme = Path("spaces/openvoicelabs-acestep/README.md").read_text(encoding="utf-8")
-          assert "@spaces.GPU(duration=120)" in app
           assert app.index("import spaces") < app.index("import torch")
+          assert "AceStepHandler()" in app
+          assert "AceStepHandler(persistent_storage_path=" not in app
+          assert 'os.environ["ACESTEP_PROJECT_ROOT"] = str(STORAGE_ROOT)' in app
+          assert "from acestep.model_downloader import get_checkpoints_dir" in app
+          assert "from acestep.inference import GenerationConfig, GenerationParams, generate_music" in app
+          assert '@spaces.GPU(duration=120)' not in app
           assert 'api_name="generate_song"' in app
           assert "acestep-v15-turbo" in app and "acestep-5Hz-lm-0.6B" in app
           assert "spaces" in requirements
