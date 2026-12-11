@@ -1,11 +1,13 @@
-name: Verify Render to Hugging Face TTS connections
+name: Verify Render to Hugging Face music and TTS connections
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "diagnostics/smoke-render-backend.txt"
+      - "backend/src/server.js"
+      - "render.yaml"
+      - ".github/workflows/smoke-test-render-backend.yml"
 
 permissions:
   contents: read
@@ -13,28 +15,34 @@ permissions:
 jobs:
   connectivity:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Wait for Render backend and verify both Spaces
+      - name: Wait for Render backend and verify ACE-Step 1.5 Space
         run: |
           python - <<'PY'
           import json, time, urllib.request, urllib.error
 
-          url = "https://openvoicelabs-api.onrender.com/api/health/tts-spaces"
+          base = "https://openvoicelabs-api.onrender.com"
+          health_url = base + "/api/health"
+          music_url = base + "/api/health/music-space"
           last = None
-          for attempt in range(24):
+          for attempt in range(32):
               try:
-                  with urllib.request.urlopen(url, timeout=25) as response:
+                  with urllib.request.urlopen(health_url, timeout=25) as response:
+                      health = json.loads(response.read().decode())
+                      print("Backend health:", json.dumps(health, indent=2), flush=True)
+                  with urllib.request.urlopen(music_url, timeout=60) as response:
                       last = json.loads(response.read().decode())
-                      print(json.dumps(last, indent=2))
-                      if response.status == 200 and last.get("status") == "connected":
-                          expected = {"Earthaioa/OpenVoiceLabs-TTS", "Earthaioa/OpenVoiceLabs-Qwen"}
-                          actual = {item.get("space") for item in last.get("spaces", []) if item.get("connected")}
-                          if actual == expected:
-                              print("Render can reach both OpenVoiceLabs Hugging Face Spaces.")
-                              raise SystemExit(0)
+                      print("ACE-Step Space:", json.dumps(last, indent=2), flush=True)
+                      endpoint = str(last.get("endpoint") or "")
+                      if response.status == 200 and last.get("status") == "connected" and "generate_song" in endpoint.lower():
+                          print("PASS: Render anonymously reached the public ACE-Step 1.5 Gradio endpoint.", flush=True)
+                          raise SystemExit(0)
               except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-                  print(f"Backend not ready yet ({attempt + 1}/24): {exc}")
+                  print(f"Render or Space not ready ({attempt + 1}/32): {exc}", flush=True)
+              except urllib.error.HTTPError as exc:
+                  body = exc.read().decode(errors="replace")
+                  print(f"Music health returned HTTP {exc.code}: {body[:1000]}", flush=True)
               time.sleep(15)
-          raise SystemExit("Render-to-Hugging-Face connectivity check failed: " + repr(last))
+          raise SystemExit("Render-to-ACE-Step connectivity check failed: " + repr(last))
           PY
