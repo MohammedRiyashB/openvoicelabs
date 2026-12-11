@@ -735,6 +735,7 @@
           <div class="tts-output-status" id="ttsOutputStatus" role="status" aria-live="polite" hidden></div>
         </div>
         <select id="ttsProvider" hidden aria-hidden="true" tabindex="-1"></select>
+        <div id="ttsOpenRouterControls" hidden aria-hidden="true"></div><p id="ttsOpenRouterCatalogStatus" hidden aria-hidden="true"></p>
       </div>`;
   }
 
