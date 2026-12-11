@@ -1,1 +1,1 @@
-Second diagnostic pass: collect completed Qwen build and TTS runtime tracebacks.
+Collect authenticated logs after Qwen Gradio SDK compatibility fix.
