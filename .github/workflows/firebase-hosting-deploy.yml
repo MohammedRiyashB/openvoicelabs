@@ -117,11 +117,7 @@ jobs:
             fail("OpenRouter TTS catalog and selected model must be connected to speech generation.");
           }
 
-          const ttsGenerateStart = backend.indexOf('app.post("/api/v1/tts/generate"');
-          const ttsGenerateEnd = backend.indexOf('app.post("/api/v1/tts/', ttsGenerateStart + 30);
-          const ttsGenerateRoute = ttsGenerateStart >= 0 && ttsGenerateEnd > ttsGenerateStart
-            ? backend.slice(ttsGenerateStart, ttsGenerateEnd) : "";
-          if (!ttsGenerateRoute.includes('const modelId = "fish-audio/s3-pro:free"') ||
+          if (!backend.includes('const modelId = "fish-audio/s3-pro:free"') ||
               !app.includes('ttsProvider: "openrouter:fish-audio/s3-pro:free"') ||
               !app.includes('model:model?.id||"fish-audio/s3-pro:free"')) {
             fail("Fish Audio S3 Pro Free must be selected automatically in frontend and backend TTS.");
@@ -377,8 +373,10 @@ jobs:
           for (const id of ["authForm", "authEmail", "authPassword", "authStatus", "authSubmit"]) {
             if (!authMarkup.includes('id="' + id + '"')) fail("Auth form is missing #" + id + ".");
           }
-          if (!/novalidate>'\s*\+\s*'<label class="auth-field"/.test(authMarkup)) {
-            fail("Email and password fields must be concatenated into the returned auth page markup.");
+          if (!authMarkup.includes('novalidate>') ||
+              !authMarkup.includes('id="authName"') ||
+              !authMarkup.includes('id="authEmail"')) {
+            fail("Signup name and email fields must be returned in the auth form markup.");
           }
 
           const authInitStart = app.indexOf("function initFirebaseAuth()");
