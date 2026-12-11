@@ -4,7 +4,6 @@ import os
 import sys
 import subprocess
 import tempfile
-import threading
 import numpy as np
 import soundfile as sf
 import gradio as gr
@@ -20,21 +19,12 @@ except ImportError:
 import torch
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
-_MODEL = None
-_MODEL_LOCK = threading.Lock()
+# Load at module scope after importing spaces: ZeroGPU intercepts CUDA placement
+# and packs the weights once, so repeat requests avoid model-download/load latency.
+print("Loading Chatterbox Multilingual V3...", flush=True)
+_MODEL = ChatterboxMultilingualTTS.from_pretrained(device="cuda", t3_model="v3")
+print("Chatterbox V3 model loaded.", flush=True)
 LANGUAGES = ChatterboxMultilingualTTS.get_supported_languages()
-
-def get_model():
-    global _MODEL
-    if _MODEL is None:
-        with _MODEL_LOCK:
-            if _MODEL is None:
-                print("Loading Chatterbox Multilingual V3 on allocated GPU...", flush=True)
-                _MODEL = ChatterboxMultilingualTTS.from_pretrained(
-                    device="cuda", t3_model="v3"
-                )
-                print("Chatterbox V3 model loaded.", flush=True)
-    return _MODEL
 
 @spaces.GPU(duration=60)
 def generate_tts_audio(text, language="en", reference_audio=None,
@@ -47,7 +37,7 @@ def generate_tts_audio(text, language="en", reference_audio=None,
     if language not in LANGUAGES:
         raise gr.Error("Unsupported language. Select a listed language.")
 
-    model = get_model()
+    model = _MODEL
     if seed:
         torch.manual_seed(int(seed))
         torch.cuda.manual_seed_all(int(seed))
