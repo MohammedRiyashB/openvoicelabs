@@ -56,6 +56,7 @@
     sidebarMoreOpen: false,
     ttsAudioUrl: null,
     ttsGenerating: false,
+    ttsAutoTagging: false,
     ttsLanguage: "auto",
     ttsProvider: "openrouter:fish-audio/s3-pro:free",
     ttsText: "",
@@ -882,7 +883,7 @@
     const characterCount=getTtsCharacterCount();
     const count=$("#charCount");if(count){count.textContent=characterCount.toLocaleString()+" / 5,000";count.classList.toggle("over-limit",characterCount>5000);}
     const button=$("#ttsGenerateButton");
-    if(button){button.disabled=!composeTtsTurns().length||characterCount>5000||state.ttsGenerating;button.setAttribute("aria-busy",state.ttsGenerating?"true":"false");}
+    if(button){button.disabled=!composeTtsTurns().length||characterCount>5000||state.ttsGenerating||state.ttsAutoTagging;button.setAttribute("aria-busy",state.ttsGenerating||state.ttsAutoTagging?"true":"false");}
     const add=$("#ttsAddSpeakerRow button span");
     if(add)add.textContent=state.ttsTurns.length?"Add dialogue turn":"Add speaker";
   }
@@ -987,12 +988,6 @@
     toast("Voice style saved.");
     if($("#ttsVoiceStyleList"))$("#ttsVoiceStyleList").innerHTML=renderTtsVoiceStyleList();
   }
-  function composeTtsTurns(){
-    const turns=[],main=String(state.ttsText||"").trim();
-    if(main)turns.push({text:main,style:state.ttsVoiceStyle||"natural"});
-    (state.ttsTurns||[]).forEach(turn=>{const text=String(turn.text||"").trim();if(text)turns.push({text,style:turn.style||"warm"});});
-    return turns;
-  }
   function buildTtsInstructions(styleId,extra="",speakerNumber=null){
     const style=selectedTtsVoiceStyle(styleId),language=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"";
     const languageDirection=language&&state.ttsLanguage!=="auto"?"Speak in "+language+".":"";
@@ -1002,13 +997,16 @@
     return [languageDirection,speakerDirection,style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
   }
   async function autoTagTtsText(){
+    if(state.ttsGenerating||state.ttsAutoTagging)return;
     const isDialogue=state.ttsTurns.length>0;
     const sourceTurns=isDialogue
       ?state.ttsTurns.map(turn=>({id:turn.id,text:String(turn.text||"").trim()})).filter(turn=>turn.text)
       :[{id:"primary",text:String($("#ttsText")?.value||state.ttsText||"").trim()}].filter(turn=>turn.text);
     if(!sourceTurns.length){toast("Write your script before adding expression tags.");$("#ttsText")?.focus();return;}
     const status=$("#ttsOutputStatus"),button=document.querySelector('[data-action="tts-auto-tag"]');
+    state.ttsAutoTagging=true;
     if(button){button.disabled=true;button.innerHTML=ttsIcon("sparkle",16)+" Adding tags…";}
+    updateTtsEditor();
     if(status){status.hidden=false;status.textContent="Adding expressive cues…";}
     try{
       const user=firebaseAuth?.currentUser||authUser;
@@ -1042,7 +1040,9 @@
       if(status){status.hidden=false;status.textContent=message;}
       toast(message);
     }finally{
+      state.ttsAutoTagging=false;
       if(button){button.disabled=false;button.innerHTML='<span>'+ttsIcon("sparkle",16)+'</span> Auto-tag';}
+      updateTtsEditor();
     }
   }
 
@@ -2449,7 +2449,7 @@
   }
 
   async function generateTtsSpeech(text,{autoPlay=false,settings=null}={}){
-    if(state.ttsGenerating)return;
+    if(state.ttsGenerating||state.ttsAutoTagging)return;
     const button=$("#ttsGenerateButton"),status=$("#ttsOutputStatus");
     const options=settings||currentTtsSettings();
     if(!options.model){toast("Choose a speech model in Settings.");return;}
