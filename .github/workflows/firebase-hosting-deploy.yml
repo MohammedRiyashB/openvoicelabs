@@ -131,7 +131,7 @@ jobs:
               !app.includes("OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS") ||
               !app.includes("ttsOpenRouterModels: OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS") ||
               !ttsPage.includes('data-action="tts-open-settings"') ||
-              !ttsPage.includes('id="ttsProvider"') ||
+              !app.includes('id="ttsProvider"') ||
               !ttsPage.includes('id="ttsModelChipName"')) {
             fail("The TTS model selector must stay inside the unified Models settings flow, without a separate discovery panel.");
           }
