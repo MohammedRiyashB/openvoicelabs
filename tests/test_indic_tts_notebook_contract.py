@@ -39,6 +39,7 @@ def test_notebook_build_marker_and_isolated_runtime():
     assert "pyworld, MeCab" in cells["install_tts"]
     assert "from num2words import num2words" in cells["install_tts"]
     assert "torch.cuda.is_available()" in cells["install_tts"]
+    assert 'torch.version.cuda != "11.8"' in cells["install_tts"]
     assert "from TTS.utils.synthesizer import Synthesizer" in cells["install_tts"]
     assert "torchvision" not in cells["install_tts"]
 
