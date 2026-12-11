@@ -57,6 +57,8 @@
     ttsAudioUrl: null,
     ttsGenerating: false,
     ttsAutoTagging: false,
+    ttsPromptGenerating: false,
+    ttsPromptPresetOrder: [],
     ttsLanguage: "auto",
     ttsProvider: "openrouter:fish-audio/s3-pro:free",
     ttsText: "",
@@ -149,6 +151,14 @@
     {id:"energetic",name:"Energetic presenter",description:"Confident, engaging and animated.",instructions:"Use an energetic presenter style with crisp articulation, confident emphasis and varied pacing."},
     {id:"gentle",name:"Soft and gentle",description:"Relaxed, soothing and unhurried.",instructions:"Use a soft, gentle, soothing delivery with relaxed pacing and smooth transitions."},
     {id:"dramatic",name:"Expressive performer",description:"Emotion-led delivery with strong contrast.",instructions:"Use expressive performance choices with clear emotional contrast while keeping the words easy to understand."}
+  ];
+  const ttsPromptPresets = [
+    {id:"command",label:"Command the room",icon:"megaphone"},
+    {id:"betrayal",label:"Feel the betrayal",icon:"heart"},
+    {id:"laugh",label:"Laugh uncontrollably",icon:"smile"},
+    {id:"predicament",label:"Direct a predicament",icon:"phone"},
+    {id:"mystery",label:"Narrate a mystery",icon:"moon"},
+    {id:"overlap",label:"Overlap speech",icon:"messages"}
   ];
   const fishS3LanguageCatalog = [
     ["auto","Auto-detect","Automatic"],["en","English","Native"],["ja","Japanese","Native"],["de","German","Native"],["ko","Korean","Native"],["es","Spanish","Native"],["ru","Russian","Native"],["ar","Arabic","Native"],["fr","French","Native"],["pt","Portuguese","Native"],["hi","Hindi","Native"],["zh","Chinese (Mandarin)","Native"],
@@ -591,14 +601,7 @@
           <span></span>
         </div>
 
-        <div class="tts-prompt-presets" aria-label="Writing prompts">
-          <button type="button" data-tts-preset="command">${ttsIcon("megaphone",16)}<span>Command the room</span></button>
-          <button type="button" data-tts-preset="betrayal">${ttsIcon("heart",16)}<span>Feel the betrayal</span></button>
-          <button type="button" data-tts-preset="laugh">${ttsIcon("smile",16)}<span>Laugh uncontrollably</span></button>
-          <button type="button" data-tts-preset="predicament">${ttsIcon("phone",16)}<span>Direct a predicament</span></button>
-          <button type="button" data-tts-preset="mystery">${ttsIcon("moon",16)}<span>Narrate a mystery</span></button>
-          <button type="button" data-tts-preset="overlap">${ttsIcon("messages",16)}<span>Overlap speech</span></button>
-        </div>
+        <div class="tts-prompt-presets" id="ttsPromptPresets" aria-label="AI script prompts" aria-busy="${state.ttsPromptGenerating?"true":"false"}">${renderTtsPromptPresetButtons()}</div>
 
         <div class="tts-generation-list" id="ttsGenerationList" ${state.ttsHistory.length?"":"hidden"}>${renderTtsGenerationCards()}</div>
 
@@ -672,6 +675,32 @@
 
   function selectedTtsVoiceStyle(id){
     return ttsVoiceStyles.find(style=>style.id===(id||state.ttsVoiceStyle))||ttsVoiceStyles[0];
+  }
+  function shuffleTtsPromptPresetIds(){
+    const ids=ttsPromptPresets.map(item=>item.id);
+    for(let index=ids.length-1;index>0;index--){
+      const swap=Math.floor(Math.random()*(index+1));
+      [ids[index],ids[swap]]=[ids[swap],ids[index]];
+    }
+    return ids;
+  }
+  function renderTtsPromptPresetButtons(){
+    if(!Array.isArray(state.ttsPromptPresetOrder)||state.ttsPromptPresetOrder.length!==ttsPromptPresets.length){
+      state.ttsPromptPresetOrder=shuffleTtsPromptPresetIds();
+    }
+    return state.ttsPromptPresetOrder.map(id=>{
+      const item=ttsPromptPresets.find(preset=>preset.id===id);
+      if(!item)return "";
+      return '<button type="button" data-tts-preset="'+item.id+'" '+(state.ttsPromptGenerating?'disabled':'')+' title="Generate a fresh AI script: '+escapeHtml(item.label)+'">'+
+        ttsIcon(item.icon,16)+'<span>'+escapeHtml(item.label)+'</span></button>';
+    }).join("");
+  }
+  function refreshTtsPromptPresetButtons(){
+    const host=$("#ttsPromptPresets");
+    if(host){
+      host.innerHTML=renderTtsPromptPresetButtons();
+      host.setAttribute("aria-busy",state.ttsPromptGenerating?"true":"false");
+    }
   }
   function renderTtsGenerationCards(){
     const items=state.ttsHistory||[];
@@ -883,6 +912,13 @@
     if(button){button.disabled=!composeTtsTurns().length||characterCount>5000||state.ttsGenerating||state.ttsAutoTagging;button.setAttribute("aria-busy",state.ttsGenerating||state.ttsAutoTagging?"true":"false");}
     const add=$("#ttsAddSpeakerRow button span");
     if(add)add.textContent=state.ttsTurns.length?"Add dialogue turn":"Add speaker";
+    const prompts=$("#ttsPromptPresets");
+    if(prompts){
+      prompts.setAttribute("aria-busy",state.ttsPromptGenerating?"true":"false");
+      prompts.querySelectorAll("[data-tts-preset]").forEach(button=>{
+        button.disabled=state.ttsPromptGenerating||state.ttsGenerating||state.ttsAutoTagging;
+      });
+    }
   }
   function renderTtsHistoryIntoPage(){
     const list=$("#ttsGenerationList");
@@ -1024,6 +1060,80 @@
     }finally{
       state.ttsAutoTagging=false;
       if(button){button.disabled=false;button.innerHTML='<span>'+ttsIcon("sparkle",16)+'</span> Auto-tag';}
+      updateTtsEditor();
+    }
+  }
+
+  function detectTtsPromptLanguage(text){
+    const value=String(text||"");
+    const scripts=[
+      [/[஀-௿]/,"Tamil"],[/[ऀ-ॿ]/,"Hindi"],[/[ఀ-౿]/,"Telugu"],
+      [/[ഀ-ൿ]/,"Malayalam"],[/[ಀ-೿]/,"Kannada"],[/[ঀ-৿]/,"Bengali"],
+      [/[਀-੿]/,"Punjabi"],[/[઀-૿]/,"Gujarati"],[/଀-୿/,"Odia"],
+      [/[؀-ۿ]/,"Arabic"],[/[぀-ヿ]/,"Japanese"],[/[가-힯]/,"Korean"],
+      [/[一-鿿]/,"Chinese"]
+    ];
+    return scripts.find(([pattern])=>pattern.test(value))?.[1]||"";
+  }
+  async function generateTtsPrompt(presetId,trigger){
+    if(state.ttsGenerating||state.ttsAutoTagging||state.ttsPromptGenerating)return;
+    const preset=ttsPromptPresets.find(item=>item.id===presetId);
+    if(!preset)return;
+    const focusedTurn=document.activeElement?.closest("[data-turn-id]");
+    const activeTurn=focusedTurn?state.ttsTurns.find(turn=>turn.id===focusedTurn.dataset.turnId):null;
+    const referenceText=activeTurn?.text||state.ttsTurns.map(turn=>turn.text).filter(Boolean).join("\n")||state.ttsText||$("#ttsText")?.value||"";
+    const languageHint=detectTtsPromptLanguage(referenceText);
+    const status=$("#ttsOutputStatus");
+    state.ttsPromptGenerating=true;
+    if(trigger){trigger.disabled=true;trigger.innerHTML=ttsIcon("sparkle",15)+'<span>Creating…</span>';}
+    if(status){status.hidden=false;status.textContent="Writing a fresh script with a free OpenRouter AI model…";}
+    updateTtsEditor();
+    try{
+      const user=firebaseAuth?.currentUser||authUser;
+      if(!user)throw new Error("Please sign in before creating an AI script.");
+      if(!OPENVOICE_API_BASE)throw new Error("The script-generation service is not configured.");
+      const token=await user.getIdToken();
+      const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/prompt",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+        body:JSON.stringify({preset:presetId,referenceText:referenceText.slice(0,2400),languageHint}),
+        signal:AbortSignal.timeout(50000)
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.message||"The AI could not prepare this script. Please try again.");
+      if(presetId==="overlap"){
+        if(!Array.isArray(data.turns)||data.turns.length!==2)throw new Error("The AI did not return two complete speaker lines. Try again.");
+        state.ttsText="";
+        state.ttsTurns=data.turns.map((turn,index)=>({
+          id:"turn-"+Date.now()+"-"+(index+1)+"-"+Math.random().toString(36).slice(2,5),
+          text:String(turn.text||"").trim(),
+          style:ttsVoiceStyles.some(style=>style.id===turn.style)?turn.style:(index===0?"energetic":"professional"),
+          speaker:index+1
+        }));
+        refreshTtsDialogueEditor(state.ttsTurns[0]?.id||"");
+      }else{
+        const script=String(data.script||"").trim();
+        if(!script)throw new Error("The AI returned an empty script. Please try again.");
+        if(state.ttsTurns.length){
+          const target=activeTurn||state.ttsTurns[0];
+          target.text=script;
+          refreshTtsDialogueEditor(target.id);
+        }else{
+          state.ttsText=script;
+          updateTtsEditor();
+        }
+        $("#ttsText")?.focus({preventScroll:true});
+      }
+      state.ttsPromptPresetOrder=shuffleTtsPromptPresetIds();
+      if(status){status.hidden=false;status.textContent="Fresh script ready"+(data.model?" · "+data.model:"")+". Edit it before generating speech.";}
+      toast("Fresh AI script ready.");
+    }catch(error){
+      const message=error?.message||"The free AI script service is temporarily unavailable.";
+      if(status){status.hidden=false;status.textContent=message;}
+      toast(message);
+    }finally{
+      state.ttsPromptGenerating=false;
+      refreshTtsPromptPresetButtons();
       updateTtsEditor();
     }
   }
@@ -3034,38 +3144,7 @@ async function sendAgentChat(event){
       return;
     }
     const promptPreset=e.target.closest("[data-tts-preset]");
-    if(promptPreset){
-      const samples={
-        command:"[confident] Take a breath, look ahead, and remember why we started. The room is yours. Lead with clarity, and let every word matter.",
-        betrayal:"[hurt] I trusted you with the one thing I could never replace. [pause] I only wish you had told me the truth.",
-        laugh:"Wait… you really thought that would work? [laughs] I have to admit, I did not see that coming.",
-        predicament:"[tense, whispering] Stay close. Keep your voice down. We have one chance to get this right.",
-        mystery:"[softly] At the end of the hallway, a light was still glowing. Nobody had lived in that house for years."
-      };
-      if(promptPreset.dataset.ttsPreset==="overlap"){
-        const id="turn-"+Date.now();
-        state.ttsText="";
-        state.ttsTurns=[
-          {id:id+"-1",text:"[urgent] We need to leave before they come back.",style:"energetic",speaker:1},
-          {id:id+"-2",text:"[calm but firm] Not until we find what we came for.",style:"professional",speaker:2}
-        ];
-        refreshTtsDialogueEditor(state.ttsTurns[1].id);
-      }else{
-        const sample=samples[promptPreset.dataset.ttsPreset]||"";
-        if(state.ttsTurns.length){
-          const current=document.activeElement?.closest(".tts-speaker-turn")?.dataset.turnId;
-          const target=state.ttsTurns.find(turn=>turn.id===current)||state.ttsTurns[0];
-          target.text=sample;
-          refreshTtsDialogueEditor(target.id);
-        }else{
-          state.ttsText=sample;
-          updateTtsEditor();
-        }
-        $("#ttsText")?.focus({preventScroll:true});
-      }
-      $("#ttsDialogueEditor")?.scrollIntoView({behavior:"smooth",block:"nearest"});
-      return;
-    }
+    if(promptPreset){generateTtsPrompt(promptPreset.dataset.ttsPreset,promptPreset);return;}
     const action=e.target.closest("[data-action]");
     if(action){e.preventDefault();handleAction(action.dataset.action,action);return}
     const filter=e.target.closest("[data-filter]");
