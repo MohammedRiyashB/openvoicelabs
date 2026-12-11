@@ -45,7 +45,7 @@ jobs:
               assert "gradio==" not in req, f"{name}: don't pin Gradio in ZeroGPU requirements"
               assert "\nspaces\n" not in req, f"{name}: don't pin spaces package"
           qwen_req = Path("spaces/openvoicelabs-qwen/requirements.txt").read_text()
-          assert "torch==2.8.0" in qwen_req and "torchaudio==2.8.0" in qwen_req
+          assert "torch==" not in qwen_req and "torchaudio" in qwen_req
           print("Both ZeroGPU apps pass static checks.")
           PY
       - name: Validate backend package manifest
