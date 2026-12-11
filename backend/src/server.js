@@ -386,81 +386,189 @@ app.post("/api/v1/tts/demo", rateLimit({
   legacyHeaders: false,
   message: { error: "demo_rate_limit", message: "The public voice preview limit has been reached. Please try again later." }
 }), async (req, res) => {
-  // Public homepage previews only accept fixed samples and preset IDs.
-  // They do not accept caller-supplied text, references, models or API keys.
+  // Public homepage previews use fixed copy and a server-selected free OpenRouter speech model.
+  // Caller-provided text, model IDs, voice IDs and API keys are never accepted.
   const sampleType = typeof req.body?.sample === "string" ? req.body.sample : "";
   const profile = typeof req.body?.profile === "string" ? req.body.profile : "maya";
   const language = typeof req.body?.language === "string" ? req.body.language.toLowerCase() : "en";
   const creativeProfiles = {
-    maya: { exaggeration: 0.5, temperature: 0.8, pace: 0.5, seed: 21 },
-    james: { exaggeration: 0.34, temperature: 0.72, pace: 0.42, seed: 36 },
-    ananya: { exaggeration: 0.64, temperature: 0.9, pace: 0.57, seed: 51 },
-    leo: { exaggeration: 0.82, temperature: 1.0, pace: 0.63, seed: 72 }
+    maya: "Warm, natural storyteller. Friendly and emotionally present, with calm pacing.",
+    james: "Measured, grounded delivery. Clear diction, confident and composed.",
+    ananya: "Bright, inviting delivery. Light energy, natural rhythm and clear articulation.",
+    leo: "Expressive, cinematic delivery. Dynamic emphasis while keeping the words natural."
   };
   const localizationSamples = {
-    en: { text: "Your story deserves to be heard everywhere.", provider: "chatterbox" },
-    ta: { text: "உங்கள் கதை எல்லா இடங்களிலும் கேட்கப்பட வேண்டும்.", provider: "svara" },
-    es: { text: "Tu historia merece ser escuchada en todas partes.", provider: "chatterbox" }
+    en: "Your story deserves to be heard everywhere.",
+    ta: "உங்கள் கதை எல்லா இடங்களிலும் கேட்கப்பட வேண்டும்.",
+    es: "Tu historia merece ser escuchada en todas partes."
   };
-  let text = "";
-  let provider = "";
-  let settings = { exaggeration: 0.5, temperature: 0.8, pace: 0.5, seed: 0 };
-  let outputLanguage = language;
+  let spokenText = "";
+  let instructions = "";
 
   if (sampleType === "creative") {
     if (!Object.hasOwn(creativeProfiles, profile)) return res.status(400).json({
       error: "invalid_demo_profile", message: "Choose a published homepage voice preset."
     });
-    text = "The best stories don't just reach people. They make people feel something.";
-    provider = "chatterbox";
-    outputLanguage = "en";
-    settings = creativeProfiles[profile];
+    spokenText = "The best stories don't just reach people. They make people feel something.";
+    instructions = creativeProfiles[profile] + " Speak in natural English.";
   } else if (sampleType === "localization") {
-    const selected = localizationSamples[language];
-    if (!selected) return res.status(400).json({
+    if (!Object.hasOwn(localizationSamples, language)) return res.status(400).json({
       error: "unsupported_demo_language", message: "Choose English, Tamil or Spanish for this homepage preview."
     });
-    text = selected.text;
-    provider = selected.provider;
+    spokenText = localizationSamples[language];
+    instructions = "Read the supplied script naturally in " + (LANGUAGE_NAMES[language] || language) +
+      ". Preserve the exact words and script. Use a natural, conversational voice.";
   } else {
     return res.status(400).json({
       error: "invalid_demo_sample", message: "Choose a supported homepage preview."
     });
   }
 
+  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
+    error: "provider_not_configured",
+    message: "The OpenRouter speech service is not configured. Add OPENROUTER_API_KEY to the backend environment."
+  });
+
   try {
-    const space = provider === "svara" ? SVARA_SPACE : CHATTERBOX_SPACE;
-    const endpointName = provider === "svara" ? "generate_speech" : "generate_tts_audio";
-    const client = await getSpaceClient(space);
-    const endpoint = await getSpaceEndpoint(space, endpointName);
-    let prediction;
-    if (provider === "svara") {
-      prediction = await client.predict(endpoint, [
-        SVARA_LANGUAGES[outputLanguage], "Female", text, 0.8, 0.5, 1.1, 2048
-      ]);
-    } else {
-      prediction = await client.predict(endpoint, [
-        text, outputLanguage, null, settings.exaggeration, settings.temperature, settings.seed, settings.pace
-      ]);
-    }
-    const audioBuffer = await downloadGradioAudio(space, prediction);
-    res.set({
-      "Content-Type": "audio/wav",
-      "Content-Length": String(audioBuffer.length),
-      "Content-Disposition": 'inline; filename="openvoicelabs-home-preview.wav"',
-      "Cache-Control": "no-store",
-      "X-TTS-Provider": provider,
-      "X-TTS-Language": outputLanguage
+    const catalog = await fetchOpenRouterSpeechCatalog();
+    const preferredIds = ["fish-audio/s2.1-pro-free:free", "fish-audio/s3-pro:free"];
+    const modelById = new Map((catalog.models || [])
+      .filter((model) => model.isFree === true && model.pricingStatus === "free")
+      .map((model) => [model.id, model]));
+    const candidates = [
+      ...preferredIds.map((id) => modelById.get(id)).filter(Boolean),
+      ...(catalog.models || []).filter((model) =>
+        model.isFree === true && model.pricingStatus === "free" && !preferredIds.includes(model.id)
+      )
+    ];
+    if (!candidates.length) return res.status(503).json({
+      error: "no_free_speech_model",
+      message: "No verified free OpenRouter speech model is available right now."
     });
-    return res.status(200).send(audioBuffer);
+
+    let lastFailure = null;
+    for (const model of candidates.slice(0, 3)) {
+      const formats = Array.isArray(model.formats) && model.formats.length ? model.formats : ["mp3"];
+      const responseFormat = formats.includes("mp3") ? "mp3" : formats[0];
+      const payload = {
+        model: model.id,
+        input: spokenText,
+        response_format: responseFormat
+      };
+      if (Array.isArray(model.voices) && model.voices.length) payload.voice = model.voices[0];
+      if (model.supportsInstructions) payload.instructions = instructions;
+
+      try {
+        const upstream = await fetch("https://openrouter.ai/api/v1/audio/speech", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
+            "X-Title": "OpenVoiceLabs"
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(90000)
+        });
+
+        if (!upstream.ok) {
+          const data = await upstream.json().catch(() => ({}));
+          const message = data?.error?.message || data?.message || "OpenRouter rejected the preview.";
+          lastFailure = { status: upstream.status, message };
+          console.warn("Homepage OpenRouter TTS model unavailable:", model.id, upstream.status);
+          if (upstream.status === 401 || upstream.status === 403) break;
+          continue;
+        }
+
+        const contentType = (upstream.headers.get("content-type") || "").split(";")[0].toLowerCase();
+        if (!contentType.startsWith("audio/")) {
+          lastFailure = { status: 502, message: "OpenRouter returned a non-audio response." };
+          continue;
+        }
+        const audioBuffer = Buffer.from(await upstream.arrayBuffer());
+        if (!audioBuffer.length || audioBuffer.length > 16 * 1024 * 1024) {
+          lastFailure = { status: 502, message: "OpenRouter returned an empty or oversized audio file." };
+          continue;
+        }
+        res.set({
+          "Content-Type": contentType,
+          "Content-Length": String(audioBuffer.length),
+          "Content-Disposition": 'inline; filename="openvoicelabs-home-preview.' + responseFormat + '"',
+          "Cache-Control": "no-store",
+          "X-TTS-Provider": "openrouter",
+          "X-TTS-Model": model.id,
+          "X-TTS-Language": language
+        });
+        return res.status(200).send(audioBuffer);
+      } catch (error) {
+        lastFailure = { status: error?.name === "TimeoutError" ? 504 : 502, message: error?.message || "OpenRouter request failed." };
+        console.warn("Homepage OpenRouter TTS request failed:", model.id, error?.name || "error");
+        if (error?.name === "TimeoutError") continue;
+      }
+    }
+
+    const status = lastFailure?.status === 429 ? 429 : lastFailure?.status === 504 ? 504
+      : lastFailure?.status === 401 || lastFailure?.status === 403 ? 503 : 502;
+    return res.status(status).json({
+      error: "demo_provider_error",
+      message: status === 429 ? "OpenRouter is busy. Try the preview again shortly."
+        : status === 504 ? "The voice preview timed out. Try again with the same sample."
+        : status === 503 ? "OpenRouter could not authenticate the speech request. Check the backend API key."
+        : "The free OpenRouter voice models are temporarily unavailable. Please try again shortly."
+    });
   } catch (error) {
-    console.error("Homepage hosted voice preview failed:", provider, error?.message || error);
-    const timedOut = error?.name === "TimeoutError" || /timeout/i.test(error?.message || "");
-    return res.status(timedOut ? 504 : 502).json({
-      error: timedOut ? "demo_timeout" : "demo_provider_error",
-      message: timedOut
-        ? "The hosted voice preview timed out. Please try again."
-        : "The hosted speech provider is temporarily unavailable. Please try again shortly."
+    console.error("Homepage OpenRouter voice preview failed:", error?.message || error);
+    return res.status(error?.name === "TimeoutError" ? 504 : 502).json({
+      error: "demo_provider_error",
+      message: error?.name === "TimeoutError"
+        ? "The OpenRouter voice preview timed out. Please try again."
+        : "The OpenRouter speech service is temporarily unavailable. Please try again shortly."
+    });
+  }
+});
+
+app.post("/api/v1/agents/demo", rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 8,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "agent_demo_rate_limit", message: "The public agent preview limit has been reached. Please try again later." }
+}), async (req, res) => {
+  const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+  if (!message || message.length > 400) return res.status(400).json({
+    error: "invalid_demo_message",
+    message: "Enter a message between 1 and 400 characters."
+  });
+  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
+    error: "provider_not_configured",
+    message: "The OpenRouter agent service is not configured. Add OPENROUTER_API_KEY to the backend environment."
+  });
+
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-8).filter((item) =>
+    item && ["user", "assistant"].includes(item.role) &&
+    typeof item.content === "string" && item.content.trim()
+  ).map((item) => ({
+    role: item.role,
+    content: item.content.trim().slice(0, 800)
+  })) : [];
+
+  try {
+    const result = await requestFreeOpenRouterText([
+      {
+        role: "system",
+        content: "You are the live OpenVoiceLabs homepage assistant. Speak like a thoughtful, friendly studio guide with a little personality. Help people explore voice creation, speech, localization, voice agents and the developer API. Keep replies concise, natural and useful for speech. Do not claim an unconnected feature works, do not promise results, and never ask for passwords, API keys or private information. Avoid markdown and lists unless the user asks."
+      },
+      ...history,
+      { role: "user", content: message }
+    ], { temperature: 0.68, maxTokens: 650 });
+    return res.json({ reply: result.content, model: result.model });
+  } catch (error) {
+    console.error("Homepage OpenRouter agent demo failed:", error?.status || "", error?.message || error);
+    return res.status(error?.status === 429 ? 429 : error?.status === 503 ? 503 : 502).json({
+      error: "agent_demo_unavailable",
+      message: error?.status === 429
+        ? "The OpenRouter agent is busy. Please try again shortly."
+        : "The OpenRouter agent is temporarily unavailable. Please try again shortly."
     });
   }
 });
