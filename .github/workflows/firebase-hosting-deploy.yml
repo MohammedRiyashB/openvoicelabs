@@ -66,6 +66,22 @@ jobs:
               !backend.includes('requireFirebaseUser')) {
             fail("OpenRouter TTS catalogue and authenticated speech route must be present.");
           }
+          const agentDemoStart = backend.indexOf('app.post("/api/v1/agents/demo"');
+          const agentDemoEnd = backend.indexOf('app.post("/api/v1/tts/demo"', agentDemoStart);
+          const agentDemoRoute = agentDemoStart >= 0 && agentDemoEnd > agentDemoStart
+            ? backend.slice(agentDemoStart, agentDemoEnd) : "";
+          if (!agentDemoRoute.includes("requestFreeOpenRouterText(") ||
+              !app.includes('"/api/v1/agents/demo"') ||
+              app.includes("That sounds like a great place to start. In a connected workspace")) {
+            fail("The public homepage agent must use the live rate-limited OpenRouter chat route, not a canned reply.");
+          }
+          if (!app.includes("async function runApiPlaygroundExample()") ||
+              !app.includes('case "api-run":runApiPlaygroundExample();break;') ||
+              !app.includes('id=\\"apiRunResult\\"') ||
+              !app.includes("fish-audio/s2.1-pro-free:free")) {
+            fail("The API playground must execute the documented authenticated OpenRouter speech, agent and catalogue examples.");
+          }
+
           const demoRouteStart = backend.indexOf('app.post("/api/v1/tts/demo"');
           const demoRouteEnd = backend.indexOf('app.get("/api/v1/tts/catalog"', demoRouteStart);
           const demoRoute = demoRouteStart >= 0 && demoRouteEnd > demoRouteStart
@@ -150,14 +166,18 @@ jobs:
           }
           const voicePickerCount = (ttsPage.match(/class="tts-voice-pill"/g) || []).length;
           if (voicePickerCount !== 1 ||
-              !ttsPage.includes('class="tts-model-pill"') ||
-              !ttsPage.includes('class="tts-language-pill"') ||
-              !ttsPage.includes('id="ttsModelChipName"') ||
+              ttsPage.includes('class="tts-model-pill"') ||
+              ttsPage.includes('class="tts-language-pill"') ||
+              ttsPage.includes('id="ttsModelChipName"') ||
+              ttsPage.includes('data-action="tts-open-models"') ||
+              ttsPage.includes('data-action="tts-open-languages"') ||
               !ttsPage.includes('id="ttsProvider"') ||
-              !ttsPage.includes('data-action="tts-open-models"') ||
-              !ttsPage.includes('data-action="tts-open-languages"') ||
+              !ttsPage.includes('hidden aria-hidden="true"') ||
+              !ttsPage.includes('data-action="tts-open-voices"') ||
+              !ttsPage.includes("language:\"auto\"") ||
+              !ttsPage.includes('fish-audio/s2.1-pro-free:free') ||
               !ttsPage.includes('Explore voices')) {
-            fail("The redesigned TTS toolbar must expose one voice, one free model and one language selector.");
+            fail("TTS must show one voice-style picker and automatically choose its free speech model and detected language.");
           }
           const voiceDrawerStart = app.indexOf("function openTtsDrawer(");
           const voiceDrawerEnd = app.indexOf("function saveTtsVoiceStyle(", voiceDrawerStart);
