@@ -1,1 +1,1 @@
-Verify Render backend can reach both configured Hugging Face TTS Spaces.
+Verify Render Hugging Face token authentication and both live OpenVoiceLabs TTS Spaces.
