@@ -150,20 +150,23 @@ jobs:
           }
           const voicePickerCount = (ttsPage.match(/class="tts-voice-pill"/g) || []).length;
           if (voicePickerCount !== 1 ||
-              ttsPage.includes('class="tts-model-pill"') ||
-              ttsPage.includes('class="tts-language-pill"') ||
-              ttsPage.includes('id="ttsModelChipName"') ||
-              app.includes('id="ttsProvider"') ||
+              !ttsPage.includes('class="tts-model-pill"') ||
+              !ttsPage.includes('class="tts-language-pill"') ||
+              !ttsPage.includes('id="ttsModelChipName"') ||
+              !ttsPage.includes('id="ttsProvider"') ||
+              !ttsPage.includes('data-action="tts-open-models"') ||
+              !ttsPage.includes('data-action="tts-open-languages"') ||
               !ttsPage.includes('Explore voices')) {
-            fail("The TTS top controls must show one voice picker only, with no visible model or language selector.");
+            fail("The redesigned TTS toolbar must expose one voice, one free model and one language selector.");
           }
           const voiceDrawerStart = app.indexOf("function openTtsDrawer(");
           const voiceDrawerEnd = app.indexOf("function saveTtsVoiceStyle(", voiceDrawerStart);
           const voiceDrawer = voiceDrawerStart >= 0 && voiceDrawerEnd > voiceDrawerStart
             ? app.slice(voiceDrawerStart, voiceDrawerEnd) : "";
-          if (voiceDrawer.includes('id="ttsProvider"') ||
-              voiceDrawer.includes('id="ttsModelSearch"')) {
-            fail("The speech options drawer must not expose a model selector.");
+          if (!voiceDrawer.includes('kind==="models"') ||
+              !voiceDrawer.includes('id="ttsModelSearch"') ||
+              !voiceDrawer.includes("renderTtsModelList()")) {
+            fail("The free speech model drawer must be searchable and rendered from the verified-free model catalogue.");
           }
           const chooseLanguageStart = app.indexOf('case "choose-language":');
           const chooseLanguageEnd = app.indexOf('case "use-voice":', chooseLanguageStart);
