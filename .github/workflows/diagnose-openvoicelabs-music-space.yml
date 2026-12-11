@@ -1,0 +1,46 @@
+name: Diagnose ACE-Step Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/diagnose-openvoicelabs-music-space.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Read Hugging Face Space build and runtime logs
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python -m pip install --quiet --upgrade huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import fetch_space_logs
+
+          token = os.getenv("HF_TOKEN", "").strip()
+          if not token:
+              raise SystemExit("Missing GitHub Actions secret HF_TOKEN.")
+
+          repo = "Earthaioa/openvoicelabs"
+          for label, build in (("BUILD LOG", True), ("RUNTIME LOG", False)):
+              print(f"===== {label}: {repo} =====", flush=True)
+              try:
+                  lines = list(fetch_space_logs(repo, build=build, follow=False, token=token))
+                  if not lines:
+                      print("(No log lines returned.)", flush=True)
+                  else:
+                      for line in lines[-160:]:
+                          print(line, end="" if line.endswith("\n") else "\n", flush=True)
+              except Exception as exc:
+                  print(f"Could not read {label.lower()}: {type(exc).__name__}: {exc}", flush=True)
+          PY
