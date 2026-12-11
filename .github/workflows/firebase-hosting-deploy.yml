@@ -150,8 +150,8 @@ jobs:
             fail("The mobile workspace must use a keyboard-aware dynamic viewport.");
           }
 
-          const dialogueRendererCount = (app.match(/function renderTtsSpeakerTurns\\(/g) || []).length;
-          const tagRendererCount = (app.match(/function renderTtsTagBackdrop\\(/g) || []).length;
+          const dialogueRendererCount = (app.match(/function renderTtsSpeakerTurns\(/g) || []).length;
+          const tagRendererCount = (app.match(/function renderTtsTagBackdrop\(/g) || []).length;
           if (dialogueRendererCount !== 1 || tagRendererCount !== 1) {
             fail("TTS editor renderer functions must have one unambiguous implementation.");
           }
