@@ -5,6 +5,10 @@ Node.js 20 + Express backend for Render.
 ## Live routes
 
 - `GET /api/health` — public service and integration readiness.
+- `GET /api/health/music-space` — checks the public ACE-Step Space API without an HF token.
+- `POST /api/v1/music/jobs` — authenticated ACE-Step 1.5 song generation job.
+- `GET /api/v1/music/jobs/:id` — authenticated generation status.
+- `GET /api/v1/music/jobs/:id/audio` — authenticated generated audio download.
 - `GET /api/v1/tts/catalog` — authenticated speech model and language catalog.
 - `POST /api/v1/agents/session` — creates an authenticated agent session.
 - `POST /api/v1/agents/chat` — authenticated OpenRouter chat completion with conversation history.
@@ -62,9 +66,19 @@ cp .env.example .env
 npm run dev
 ```
 
-## Not yet provided by this backend
+## ACE-Step 1.5 music generation
 
-The current agent test is OpenRouter text chat followed by a separate hosted TTS request. It is not low-latency live voice streaming. Speech-to-text, WebSocket/WebRTC transport, transcription, dubbing, music, sound effects, image/video generation, payment processing and persistent agent/project storage need their own provider integrations. The remaining UI preview cards must not be treated as active services.
+The music creation page submits jobs to the authenticated Render API. Render connects to the public `HF_MUSIC_SPACE` Gradio endpoint `/generate_song` using `@gradio/client` with no Hugging Face token. The Space runs ACE-Step 1.5 Turbo with the 0.6B 5Hz language model on on-demand ZeroGPU.
+
+Set `HF_MUSIC_SPACE=Earthaioa/openvoicelabs` in Render. No `HF_TOKEN` is required for generation from a public Space. The website's Firebase ID token is verified by Render; the model request itself is anonymous and uses the Space's shared ZeroGPU allowance.
+
+Jobs are queued one at a time in the Render process. The free Render service can sleep and its in-memory job queue is not a durable database. Public ZeroGPU capacity and anonymous allowance are shared and limited; this is not unlimited or guaranteed 24/7 generation.
+
+The API also retains legacy Kaggle worker endpoints for compatibility with older notebooks, but new website jobs are processed by the Hugging Face ACE-Step Space.
+
+## Still separate
+
+The current agent test is OpenRouter text chat followed by a separate hosted TTS request. It is not low-latency live voice streaming. Speech-to-text, WebSocket/WebRTC transport, transcription, dubbing, sound effects, image/video generation, payment processing and persistent agent/project storage need their own provider integrations. The remaining UI preview cards must not be treated as active services.
 
 
 ### Hugging Face TTS connection
