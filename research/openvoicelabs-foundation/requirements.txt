@@ -1,0 +1,7 @@
+huggingface_hub>=0.30.0
+transformers>=4.51.0
+safetensors>=0.5.0
+torch>=2.6.0
+torchaudio>=2.6.0
+soundfile>=0.13.0
+numpy>=1.26.0
