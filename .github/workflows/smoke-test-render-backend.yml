@@ -1,0 +1,40 @@
+name: Verify Render to Hugging Face TTS connections
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "diagnostics/smoke-render-backend.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wait for Render backend and verify both Spaces
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request, urllib.error
+
+          url = "https://openvoicelabs-api.onrender.com/api/health/tts-spaces"
+          last = None
+          for attempt in range(24):
+              try:
+                  with urllib.request.urlopen(url, timeout=25) as response:
+                      last = json.loads(response.read().decode())
+                      print(json.dumps(last, indent=2))
+                      if response.status == 200 and last.get("status") == "connected":
+                          expected = {"Earthaioa/OpenVoiceLabs-TTS", "Earthaioa/OpenVoiceLabs-Qwen"}
+                          actual = {item.get("space") for item in last.get("spaces", []) if item.get("connected")}
+                          if actual == expected:
+                              print("Render can reach both OpenVoiceLabs Hugging Face Spaces.")
+                              raise SystemExit(0)
+              except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                  print(f"Backend not ready yet ({attempt + 1}/24): {exc}")
+              time.sleep(15)
+          raise SystemExit("Render-to-Hugging-Face connectivity check failed: " + repr(last))
+          PY
