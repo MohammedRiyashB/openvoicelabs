@@ -1,5 +1,6 @@
 import os, tempfile, threading
 import gradio as gr
+import spaces
 import numpy as np
 import soundfile as sf
 import torch
@@ -17,6 +18,7 @@ def get_model():
                 _model = ChatterboxMultilingualTTS.from_pretrained(device=DEVICE, t3_model="v3")
     return _model
 
+@spaces.GPU(duration=180)
 def generate_tts_audio(text, language="en", reference_audio=None, exaggeration=0.5, temperature=0.8, seed=0, pace=0.5):
     text = (text or "").strip()
     if not text: raise gr.Error("Enter text first.")
