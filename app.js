@@ -2227,6 +2227,22 @@
     document.querySelectorAll("[data-code-tab]").forEach(button=>button.classList.toggle("active",button.dataset.codeTab===kind));
   }
 
+  function ensureTtsBackGuard() {
+    if (state.page !== "text") return;
+    try {
+      const current = history.state && typeof history.state === "object" ? history.state : {};
+      if (current.ovlTtsBackGuard) return;
+      // Keep one same-route entry behind Android's Back gesture. This lets the
+      // keyboard close natively, while subsequent Back gestures cannot dump
+      // the user out of the speech editor or close the website accidentally.
+      history.pushState(
+        {ovlRoute:true,page:"text",scrollY:window.scrollY||0,ovlTtsBackGuard:true},
+        "",
+        routePaths.text
+      );
+    } catch (_) {}
+  }
+
   function navigate(page, options = {}) {
     if (!pageNames[page]) return;
     if (isProtectedPage(page) && !(authUser || firebaseAuth?.currentUser) && !options.skipAuth) {
@@ -2240,18 +2256,27 @@
     $("#sidebar")?.classList.remove("open");
     try {
       const currentHistoryState = history.state && typeof history.state === "object" ? history.state : {};
+      // Remove the temporary TTS Back guard before a deliberate in-app route change.
+      if (previousPage === "text" && page !== "text" && currentHistoryState.ovlTtsBackGuard) {
+        history.replaceState(
+          {ovlRoute:true,page:"text",scrollY:window.scrollY||0},
+          "",
+          routePaths.text
+        );
+      }
+      const routeState = history.state && typeof history.state === "object" ? history.state : {};
       if (options.replace) {
         history.replaceState({ovlRoute:true,page,scrollY:0},"",target);
       } else if (previousPage !== page || window.location.pathname !== target) {
-        // Save the page and scroll position being left before adding the next route.
-        history.replaceState({...currentHistoryState,ovlRoute:true,page:previousPage,scrollY:window.scrollY||0},"",window.location.href);
+        history.replaceState({...routeState,ovlRoute:true,page:previousPage,scrollY:window.scrollY||0},"",window.location.href);
         history.pushState({ovlRoute:true,page,scrollY:0},"",target);
-      } else if (!currentHistoryState.ovlRoute || currentHistoryState.page !== page) {
-        history.replaceState({...currentHistoryState,ovlRoute:true,page,scrollY:window.scrollY||0},"",target);
+      } else if (!routeState.ovlRoute || routeState.page !== page) {
+        history.replaceState({...routeState,ovlRoute:true,page,scrollY:window.scrollY||0},"",target);
       }
     } catch (_) {}
     state.page = page;
     render();
+    if (page === "text") ensureTtsBackGuard();
     window.scrollTo({top:0,behavior:"smooth"});
   }
   function toast(message) {
@@ -3242,6 +3267,7 @@ async function sendAgentChat(event){
   }catch(_){}
   bindTtsViewport();
   render();
+  if (state.page === "text") ensureTtsBackGuard();
   initFirebaseAuth();
   window.addEventListener("pageshow",event=>{
     if(!event.persisted)return;
@@ -3263,31 +3289,22 @@ async function sendAgentChat(event){
     const viewport = window.visualViewport;
     const keyboardVisible = !!(viewport && window.screen?.height &&
       (window.screen.height - viewport.height) > 120);
-    const historyPage = event.state?.ovlRoute && pageNames[event.state.page]
+    const nextPage = event.state?.ovlRoute && pageNames[event.state.page]
       ? event.state.page
       : resolvePageFromPath(window.location.pathname);
-    const nextPage = historyPage || "home";
 
-    // Android's first Back normally closes the IME without a popstate event.
-    // Some browsers do emit popstate while the keyboard is still visible.
-    // In either case, never let the second Back unexpectedly dump the user
-    // out of the Text-to-Speech editor to Home or a blank route.
-    if (renderedPage === "text" && nextPage !== "text") {
-      const scrollY = window.scrollY || 0;
-      try {
-        history.pushState(
-          {ovlRoute:true,page:"text",scrollY,backGuard:true},
-          "",
-          routePaths.text
-        );
-      } catch (_) {}
+    if (renderedPage === "text") {
+      // Android may already have hidden the keyboard before popstate arrives.
+      // Keep the TTS route guarded on every Back gesture; do not push a new
+      // route only after leaving it, which caused the previous one-time trap.
       if (editingTtsText && keyboardVisible) active.blur?.();
+      if (nextPage === "text") {
+        state.page = "text";
+        ensureTtsBackGuard();
+        return;
+      }
       state.page = "text";
-      return;
-    }
-
-    if (renderedPage === "text" && editingTtsText && keyboardVisible) {
-      active.blur?.();
+      ensureTtsBackGuard();
       return;
     }
 
@@ -3299,6 +3316,7 @@ async function sendAgentChat(event){
 
     state.page = nextPage;
     render();
+    if (nextPage === "text") ensureTtsBackGuard();
     const restoreY = Number(event.state?.scrollY);
     requestAnimationFrame(() => window.scrollTo(0,Number.isFinite(restoreY)?restoreY:0));
   });
