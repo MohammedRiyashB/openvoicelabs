@@ -86,79 +86,105 @@ let openRouterSpeechCache = { expiresAt: 0, models: [], fetchedAt: null };
 
 async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
   if (!forceRefresh && openRouterSpeechCache.expiresAt > Date.now()) return openRouterSpeechCache;
-  const [speechResponse, pricingResponse] = await Promise.all([
-    fetch("https://openrouter.ai/api/v1/audio/speech/models", { signal: AbortSignal.timeout(20000) }),
-    fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", { signal: AbortSignal.timeout(20000) }).catch(() => null)
+
+  // Use the speech-filtered Models API as the source of truth for model IDs and prices.
+  // The Speech Models API enriches each entry with model-specific voices, formats and controls.
+  const [modelsResponse, speechResponse] = await Promise.all([
+    fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", {
+      signal: AbortSignal.timeout(20000)
+    }),
+    fetch("https://openrouter.ai/api/v1/audio/speech/models", {
+      signal: AbortSignal.timeout(20000)
+    }).catch(() => null)
   ]);
-  if (!speechResponse.ok) throw new Error("OpenRouter speech catalogue returned HTTP " + speechResponse.status + ".");
-  const speechPayload = await speechResponse.json();
-  const pricingPayload = pricingResponse?.ok ? await pricingResponse.json().catch(() => ({ data: [] })) : { data: [] };
-  const pricingById = new Map((pricingPayload?.data || []).map((item) => [item.id, item]));
-  const models = (speechPayload?.data || [])
-    .filter((item) =>
-      Array.isArray(item.input_modalities) &&
-      item.input_modalities.some((modality) => modality.type === "text") &&
-      Array.isArray(item.output_modalities) &&
-      item.output_modalities.some((modality) => modality.type === "speech")
-    )
+  if (!modelsResponse.ok) {
+    throw new Error("OpenRouter speech pricing catalogue returned HTTP " + modelsResponse.status + ".");
+  }
+
+  const modelsPayload = await modelsResponse.json();
+  const speechPayload = speechResponse?.ok
+    ? await speechResponse.json().catch(() => ({ data: [] }))
+    : { data: [] };
+
+  const normalizeModelId = (value) => String(value || "").replace(/:(free|nitro)$/i, "");
+  const speechById = new Map();
+  for (const speechModel of speechPayload?.data || []) {
+    if (!speechModel?.id) continue;
+    speechById.set(speechModel.id, speechModel);
+    const normalizedId = normalizeModelId(speechModel.id);
+    if (!speechById.has(normalizedId)) speechById.set(normalizedId, speechModel);
+  }
+
+  const models = (modelsPayload?.data || [])
+    .filter((item) => {
+      const architecture = item.architecture || {};
+      const inputs = architecture.input_modalities || item.input_modalities || [];
+      const outputs = architecture.output_modalities || item.output_modalities || [];
+      const isSpeechOutput = Array.isArray(outputs) && outputs.includes("speech");
+      const acceptsText = !Array.isArray(inputs) || !inputs.length || inputs.includes("text");
+      const pricing = item.pricing && typeof item.pricing === "object" ? item.pricing : {};
+      const prompt = pricing.prompt;
+      const completion = pricing.completion;
+      const requiredPricesPresent = prompt !== undefined && prompt !== null && prompt !== "" &&
+        completion !== undefined && completion !== null && completion !== "" &&
+        Number.isFinite(Number(prompt)) && Number.isFinite(Number(completion));
+      const allPublishedPricesZero = Object.values(pricing).every((value) => {
+        if (value === null || value === undefined || value === "") return true;
+        const amount = Number(value);
+        return Number.isFinite(amount) && amount === 0;
+      });
+      return isSpeechOutput && acceptsText && requiredPricesPresent &&
+        Number(prompt) === 0 && Number(completion) === 0 && allPublishedPricesZero;
+    })
     .map((item) => {
-      const speechOutput = item.output_modalities.find((modality) => modality.type === "speech") || {};
+      const speechModel = speechById.get(item.id) ||
+        speechById.get(normalizeModelId(item.id)) ||
+        speechById.get(String(item.id || "").split(":")[0]) ||
+        {};
+      const speechOutput = (speechModel.output_modalities || [])
+        .find((modality) => modality.type === "speech") || {};
       const supported = speechOutput.supported_parameters || {};
-      const pricingItem = pricingById.get(item.id) || {};
       const voiceParameter = supported.voice || null;
-      const voiceValues = Array.isArray(voiceParameter?.values)
+      const voices = Array.isArray(voiceParameter?.values)
         ? voiceParameter.values
-        : (Array.isArray(pricingItem.supported_voices) ? pricingItem.supported_voices : []);
+        : (Array.isArray(item.supported_voices) ? item.supported_voices : []);
       const formats = Array.isArray(supported.response_format?.values) && supported.response_format.values.length
         ? supported.response_format.values
         : ["mp3"];
       const speedRange = supported.speed?.type === "range"
         ? { min: Number(supported.speed.min), max: Number(supported.speed.max) }
         : null;
-      const pricing = pricingItem.pricing && typeof pricingItem.pricing === "object" ? pricingItem.pricing : {};
-      const promptRaw = pricing.prompt ?? null;
-      const completionRaw = pricing.completion ?? null;
-      const requiredPricesPresent = promptRaw !== null && completionRaw !== null &&
-        Number.isFinite(Number(promptRaw)) && Number.isFinite(Number(completionRaw));
-      const allPublishedPricesZero = Object.values(pricing).every((value) => {
-        if (value === null || value === undefined || value === "") return true;
-        const amount = Number(value);
-        return Number.isFinite(amount) && amount === 0;
-      });
-      const isConfirmedFree = requiredPricesPresent &&
-        Number(promptRaw) === 0 && Number(completionRaw) === 0 && allPublishedPricesZero;
-      const hasPublishedPositivePrice = Object.values(pricing).some((value) => {
-        if (value === null || value === undefined || value === "") return false;
-        const amount = Number(value);
-        return Number.isFinite(amount) && amount > 0;
-      });
-      const pricingStatus = isConfirmedFree ? "free"
-        : requiredPricesPresent && hasPublishedPositivePrice ? "paid"
-          : "unlisted";
-      const providers = [...new Set((item.endpoints || []).map((endpoint) => endpoint.provider_name).filter(Boolean))];
+      const providers = [...new Set((speechModel.endpoints || [])
+        .map((endpoint) => endpoint.provider_name)
+        .filter(Boolean))];
       const languages = Array.isArray(speechOutput.languages) ? speechOutput.languages
-        : (Array.isArray(item.languages) ? item.languages : []);
+        : (Array.isArray(speechModel.languages) ? speechModel.languages
+          : (Array.isArray(item.languages) ? item.languages : []));
       return {
         id: item.id,
-        name: item.name || item.id,
-        description: item.description || "",
-        providers,
-        voices: voiceValues,
-        voiceMode: voiceValues.length ? "preset" : voiceParameter?.type === "unknown" ? "prompt" : "default",
-        voiceCount: voiceValues.length,
+        name: item.name || speechModel.name || item.id,
+        description: item.description || speechModel.description || "",
+        providers: providers.length ? providers : [String(item.id).split("/")[0] || "OpenRouter"],
+        voices,
+        voiceMode: voices.length ? "preset" : voiceParameter?.type === "unknown" ? "prompt" : "default",
+        voiceCount: voices.length,
         formats,
         speedRange: speedRange && Number.isFinite(speedRange.min) && Number.isFinite(speedRange.max) ? speedRange : null,
         supportsInstructions: Object.hasOwn(supported, "instructions"),
         languages: languages.filter((value) => typeof value === "string"),
         languageCount: languages.filter((value) => typeof value === "string").length,
-        pricing: { prompt: promptRaw, completion: completionRaw },
-        pricingStatus,
-        isFree: isConfirmedFree
+        pricing: { prompt: item.pricing.prompt, completion: item.pricing.completion },
+        pricingStatus: "free",
+        isFree: true
       };
     })
-    // Publish only models with verified $0 prompt, completion and other price fields.
-    .filter((model) => model.isFree === true);
-  openRouterSpeechCache = { expiresAt: Date.now() + 5 * 60 * 1000, models, fetchedAt: new Date().toISOString() };
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  openRouterSpeechCache = {
+    expiresAt: Date.now() + 5 * 60 * 1000,
+    models,
+    fetchedAt: new Date().toISOString()
+  };
   return openRouterSpeechCache;
 }
 
