@@ -191,6 +191,13 @@
     return !!routePaths[page] && !["home","signin","signup"].includes(page);
   }
   state.page = resolvePageFromPath(window.location.pathname);
+  // Keep the current OpenVoiceLabs route in the browser history so Android Back
+  // can always restore the page that was open before the current tool.
+  try {
+    history.scrollRestoration = "manual";
+    const currentHistoryState = history.state && typeof history.state === "object" ? history.state : {};
+    history.replaceState({...currentHistoryState,ovlRoute:true,page:state.page,scrollY:window.scrollY||0},"",window.location.href);
+  } catch (_) {}
 
 
   function pageHeading(kicker,title,desc,button="") {
@@ -2226,15 +2233,24 @@
       try { sessionStorage.setItem("ovl-pending-auth-route", page); } catch (_) {}
       return navigate("signin", {replace:true, skipAuth:true});
     }
+    const previousPage = state.page;
+    const target = routePaths[page] || "/";
     if (page !== "home") { stopOrbCapture(); stopAgentDemo(); destroyAgentOrbShader(); }
-    state.page = page;
     if (page === "dubbing") state.dubStep = 1;
     $("#sidebar")?.classList.remove("open");
-    const target = routePaths[page] || "/";
-    if (window.location.pathname !== target) {
-      if (options.replace) history.replaceState({page}, "", target);
-      else history.pushState({page}, "", target);
-    }
+    try {
+      const currentHistoryState = history.state && typeof history.state === "object" ? history.state : {};
+      if (options.replace) {
+        history.replaceState({ovlRoute:true,page,scrollY:0},"",target);
+      } else if (previousPage !== page || window.location.pathname !== target) {
+        // Save the page and scroll position being left before adding the next route.
+        history.replaceState({...currentHistoryState,ovlRoute:true,page:previousPage,scrollY:window.scrollY||0},"",window.location.href);
+        history.pushState({ovlRoute:true,page,scrollY:0},"",target);
+      } else if (!currentHistoryState.ovlRoute || currentHistoryState.page !== page) {
+        history.replaceState({...currentHistoryState,ovlRoute:true,page,scrollY:window.scrollY||0},"",target);
+      }
+    } catch (_) {}
+    state.page = page;
     render();
     window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -3239,8 +3255,26 @@ async function sendAgentChat(event){
     }
     render();
   });
-  window.addEventListener("popstate", () => {
-    const nextPage = resolvePageFromPath(window.location.pathname);
+  window.addEventListener("popstate", event => {
+    const active = document.activeElement;
+    const editingTtsText = state.page === "text" && active &&
+      (active.matches?.("#ttsText, [data-tts-turn-text]") || active.isContentEditable);
+    const viewport = window.visualViewport;
+    const keyboardVisible = !!(viewport && window.screen?.height &&
+      (window.screen.height - viewport.height) > 160);
+    // On Android, the first Back while typing should dismiss the keyboard/editor,
+    // not leave the Text-to-Speech workspace.
+    if (editingTtsText && keyboardVisible) {
+      try {
+        history.pushState({ovlRoute:true,page:"text",scrollY:window.scrollY||0},"",routePaths.text);
+      } catch (_) {}
+      active.blur?.();
+      return;
+    }
+    const historyPage = event.state?.ovlRoute && pageNames[event.state.page]
+      ? event.state.page
+      : resolvePageFromPath(window.location.pathname);
+    const nextPage = historyPage || "home";
     if (isProtectedPage(nextPage) && !(authUser || firebaseAuth?.currentUser)) {
       state.page = nextPage;
       navigate("signin",{replace:true,skipAuth:true});
@@ -3248,5 +3282,7 @@ async function sendAgentChat(event){
     }
     state.page = nextPage;
     render();
+    const restoreY = Number(event.state?.scrollY);
+    requestAnimationFrame(() => window.scrollTo(0,Number.isFinite(restoreY)?restoreY:0));
   });
 })();
