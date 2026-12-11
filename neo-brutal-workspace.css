@@ -458,3 +458,88 @@ body.workspace-screen .tts-handoff-banner{border:2px solid var(--neo-ink);border
 @media(prefers-reduced-motion:reduce){
   body.workspace-screen *,body.workspace-screen *:before,body.workspace-screen *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* OPENVOICE LABS · signed-in app refinements */
+body.workspace-screen .brand-labs{color:#7354d8!important;font-weight:950!important}
+body.workspace-screen .ovl-brand-logo{width:34px;height:34px;flex:0 0 34px;object-fit:contain}
+body.workspace-screen .ovl-topbar-brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--neo-ink)}
+body.workspace-screen .ovl-topbar-brand img{width:30px;height:30px;object-fit:contain}
+body.workspace-screen .ovl-topbar-brand strong{font:950 15px Manrope,Inter,sans-serif;letter-spacing:-.5px}
+body.workspace-screen .ovl-topbar-brand .brand-labs{color:#7354d8}
+body.workspace-screen .ovl-profile-panel{position:absolute;z-index:75;top:55px;right:18px;width:min(310px,calc(100vw - 28px));padding:11px;border:2px solid var(--neo-ink);border-radius:10px;background:#fffdf8;box-shadow:6px 6px 0 var(--neo-ink)}
+body.workspace-screen .ovl-profile-identity{display:flex;align-items:center;gap:10px;padding:8px 5px 12px;border-bottom:1.5px solid #17171435}
+body.workspace-screen .ovl-profile-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1.5px solid var(--neo-ink);border-radius:8px;background:var(--neo-lilac);color:var(--neo-ink);font-size:12px;font-weight:950}
+body.workspace-screen .ovl-profile-identity>span:last-child{display:grid;gap:3px;min-width:0}
+body.workspace-screen .ovl-profile-identity b{overflow:hidden;color:var(--neo-ink);font-size:10px;font-weight:950;text-overflow:ellipsis;white-space:nowrap}
+body.workspace-screen .ovl-profile-identity small{overflow:hidden;color:#777267;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+body.workspace-screen .ovl-profile-workspace{display:grid;gap:4px;margin:10px 0;padding:10px;border:1.2px solid #1717145a;border-radius:7px;background:#f0eaff}
+body.workspace-screen .ovl-profile-workspace small{color:#7764bd;font-size:7px;font-weight:950;letter-spacing:1px}
+body.workspace-screen .ovl-profile-workspace b{color:var(--neo-ink);font-size:10px;font-weight:950}
+body.workspace-screen .ovl-profile-workspace span{color:#777267;font-size:8px}
+body.workspace-screen .ovl-profile-panel>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 9px;border:0;border-radius:5px;background:transparent;color:var(--neo-ink);font-size:9px;font-weight:850;text-align:left}
+body.workspace-screen .ovl-profile-panel>button:hover{background:var(--neo-lime)}
+body.workspace-screen .ovl-profile-panel>button span{color:#7764bd}
+body.workspace-screen .ovl-profile-panel>button.ovl-profile-signout{margin-top:6px;border-top:1px solid #17171430;border-radius:0;color:#a34939}
+
+/* Mobile home action menu and speech shortcut use the same component geometry. */
+body.workspace-home-screen .ovl-shortcut{min-width:0;padding:3px 2px}
+body.workspace-home-screen .ovl-shortcut-icon{width:54px;height:54px;display:grid;place-items:center;border:1.7px solid var(--neo-ink);border-radius:11px;box-shadow:3px 3px 0 var(--neo-ink)}
+body.workspace-home-screen .ovl-shortcut-speech svg{width:22px;height:22px;stroke-width:2}
+body.workspace-home-screen .ovl-home-more{position:relative;z-index:12;display:flex;flex-wrap:wrap;gap:7px;margin:-21px 0 25px;padding:11px;border:1.5px solid var(--neo-ink);border-radius:8px;background:#fffdf8;box-shadow:3px 3px 0 var(--neo-ink)}
+body.workspace-home-screen .ovl-home-more[hidden]{display:none}
+body.workspace-home-screen .ovl-home-more button{padding:8px 10px;border:1.2px solid var(--neo-ink);border-radius:5px;background:#f0eaff;color:var(--neo-ink);font-size:8px;font-weight:900}
+body.workspace-home-screen .ovl-home-more button:hover{background:var(--neo-lime)}
+body.workspace-home-screen .ovl-promo-card{transition:background .2s ease,transform .25s ease}
+body.workspace-home-screen .ovl-promo-card.is-switching{animation:ovlPromoPop .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes ovlPromoPop{0%{opacity:.65;transform:translateY(5px) scale(.995)}100%{opacity:1;transform:translateY(0) scale(1)}}
+body.workspace-home-screen .ovl-promo-dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+body.workspace-home-screen .ovl-promo-dots button{width:9px;height:9px;border:1.5px solid var(--neo-ink);border-radius:3px;background:#fff}
+body.workspace-home-screen .ovl-promo-dots button.active{background:var(--neo-ink);transform:scale(1.15)}
+body.workspace-home-screen .ovl-quickstarts-panel{padding:15px;border:1.7px solid var(--neo-ink);border-radius:10px;background:#fffdf8;box-shadow:4px 4px 0 #17171444}
+body.workspace-home-screen .ovl-quickstart-grid{gap:9px}
+body.workspace-home-screen .ovl-quickstart-card{min-width:0;padding:11px;border:1.4px solid #171714;box-shadow:2px 2px 0 #17171435}
+body.workspace-home-screen .ovl-quickstart-card:focus-visible{outline-offset:4px}
+body.workspace-home-screen .ovl-quickstart-icon{width:37px;height:37px}
+body.workspace-home-screen .ovl-prompt-tools .ovl-mic-button{background:#e8f5ff}
+body.workspace-home-screen .ovl-prompt-tools .ovl-send-button{background:#171714;color:#d8fb65}
+
+/* TTS performance presets must wrap inside their own panel on narrow screens. */
+#ttsWorkspace .tts-voice-only-panel .tts-config-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ttsWorkspace .tts-voice-only-panel .tts-voice-pill{width:min(100%,320px);flex:0 1 320px}
+#ttsWorkspace .tts-auto-model-note{min-width:0;display:flex;align-items:center;gap:8px;color:#666156;font-size:8px;line-height:1.4}
+#ttsWorkspace .tts-auto-model-note>i{width:8px;height:8px;flex:0 0 8px;border:1.2px solid var(--neo-ink);border-radius:50%;background:var(--neo-mint)}
+#ttsWorkspace .tts-auto-model-note>span{display:grid;gap:3px;min-width:0}
+#ttsWorkspace .tts-auto-model-note b{color:var(--neo-ink);font-size:8px;font-weight:950}
+#ttsWorkspace .tts-auto-model-note small{color:#817b70;font-size:7px;overflow-wrap:anywhere}
+#ttsWorkspace .tts-preset-panel{min-width:0;max-width:100%;overflow:hidden;padding:14px}
+#ttsWorkspace .tts-preset-heading{align-items:flex-start;flex-wrap:wrap}
+#ttsWorkspace .tts-preset-heading>div{min-width:0;flex-wrap:wrap;row-gap:5px}
+#ttsWorkspace .tts-preset-heading>div>span{white-space:nowrap}
+#ttsWorkspace .tts-prompt-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));width:100%;min-width:0;gap:8px}
+#ttsWorkspace .tts-prompt-presets button{min-width:0;max-width:100%;min-height:38px;height:auto;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:8px 10px;white-space:normal;text-align:left;overflow-wrap:anywhere;word-break:normal;line-height:1.3}
+#ttsWorkspace .tts-prompt-presets button span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#ttsWorkspace .tts-prompt-presets button svg{flex:0 0 16px}
+#ttsWorkspace .tts-editor-backdrop,#ttsWorkspace .tts-editor-input,#ttsWorkspace .tts-editor-placeholder{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+#ttsWorkspace .tts-script-panel-head,#ttsWorkspace .tts-script-panel-head>div{min-width:0;max-width:100%}
+#ttsWorkspace .tts-script-panel-head p{overflow-wrap:anywhere}
+#ttsWorkspace .tts-script-footer{min-width:0;flex-wrap:wrap}
+#ttsWorkspace .tts-script-tip{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#ttsWorkspace .tts-auto-tag-button{transition:background .16s ease,transform .16s ease,box-shadow .16s ease}
+#ttsWorkspace .tts-auto-tag-button:hover{background:#e8dcff;transform:translateY(-1px);box-shadow:2px 3px 0 var(--neo-ink)}
+#ttsWorkspace .tts-auto-tag-button svg{transition:transform .2s ease}
+#ttsWorkspace .tts-auto-tag-button:hover svg{transform:rotate(12deg) scale(1.04)}
+#ttsWorkspace .tts-auto-tag-chevron{min-width:32px}
+#ttsWorkspace .tts-auto-tag-menu{max-width:min(220px,calc(100vw - 30px));overflow:hidden}
+#ttsWorkspace .tts-auto-tag-menu button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:760px){
+  body.workspace-screen .ovl-profile-panel{top:57px;right:9px;width:min(310px,calc(100vw - 18px))}
+  body.workspace-home-screen .ovl-home-more{margin-top:-14px}
+  #ttsWorkspace .tts-voice-only-panel .tts-config-row{align-items:stretch;flex-direction:column}
+  #ttsWorkspace .tts-voice-only-panel .tts-voice-pill{width:100%;max-width:none;flex-basis:auto}
+  #ttsWorkspace .tts-auto-model-note{padding:4px 3px}
+  #ttsWorkspace .tts-prompt-presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #ttsWorkspace .tts-prompt-presets button{min-height:40px;padding:7px;font-size:8px}
+}
+@media(max-width:360px){
+  #ttsWorkspace .tts-prompt-presets{grid-template-columns:1fr}
+}
