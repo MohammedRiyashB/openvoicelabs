@@ -1116,9 +1116,7 @@
       const selected=state.ttsProvider===model.id;
       const provider=model.id==="native:qwen"?"qwen":"chatterbox";
       const connection=state.ttsBackendSpaces.find(item=>item.provider===provider);
-      const liveLabel=state.ttsBackendStatus==="auth_required"||state.ttsBackendStatus==="auth_invalid"
-        ?"TOKEN REQUIRED"
-        :connection?(connection.connected&&state.ttsBackendStatus==="connected"?"LIVE":"OFFLINE")
+      const liveLabel=connection?(connection.connected&&state.ttsBackendStatus==="connected"?"LIVE":"OFFLINE")
           :state.ttsBackendStatus==="disconnected"?"OFFLINE":"CHECKING";
       return '<button type="button" class="tts-model-option '+(selected?"selected":"")+'" data-action="tts-select-model" data-model-id="'+model.id+'" aria-pressed="'+(selected?"true":"false")+'"><span class="tts-model-option-mark">'+(selected?"✓":String(index+1).padStart(2,"0"))+'</span><span class="tts-model-option-copy"><strong>'+model.name+'</strong><small>'+model.provider+'</small><em>'+model.detail+'</em></span><span class="tts-model-free-tag">'+liveLabel+'</span></button>';
     }).join("");
@@ -1155,15 +1153,8 @@
       const tts=state.ttsBackendSpaces.find(item=>item.provider==="chatterbox");
       const qwen=state.ttsBackendSpaces.find(item=>item.provider==="qwen");
       const label=item=>item?.connected?"reachable":"not responding";
-      const auth=data.hfAuth||{};
       if(status){
-        if(!auth.configured){
-          status.textContent="Render API reachable · HF_TOKEN is missing. Add it to the openvoicelabs-api Render environment; keep it out of the website.";
-        }else if(!auth.valid){
-          status.textContent="Render API reachable · HF_TOKEN is not valid or Hugging Face auth could not be verified. Check the token in Render.";
-        }else{
-          status.textContent="Render + Hugging Face authenticated · Global Multilingual V3 "+label(tts)+" · Qwen "+label(qwen);
-        }
+        status.textContent="Render API → public Hugging Face Spaces (no HF token) · Global Multilingual V3 "+label(tts)+" · Qwen "+label(qwen);
         status.dataset.status=state.ttsBackendStatus;
       }
       const list=$("#ttsModelList");
