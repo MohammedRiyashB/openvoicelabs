@@ -1,0 +1,58 @@
+name: Smoke test OpenVoiceLabs TTS Space
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "diagnostics/smoke-tts.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Gradio client
+        run: python -m pip install --upgrade "gradio_client==2.7.2"
+      - name: Generate a real Chatterbox multilingual audio sample
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from gradio_client import Client
+
+          client = Client(
+              "Earthaioa/OpenVoiceLabs-TTS",
+              token=os.environ["HF_TOKEN"],
+              httpx_kwargs={"timeout": 600},
+          )
+          print(client.view_api())
+          result = client.predict(
+              "Hello from OpenVoiceLabs. This is a live multilingual speech test.",
+              "en",
+              None,
+              0.5,
+              0.8,
+              0,
+              0.5,
+              api_name="/generate_tts_audio",
+          )
+          print("TTS inference result:", result)
+          if not result:
+              raise SystemExit("TTS returned no audio file.")
+          if isinstance(result, str):
+              path = Path(result)
+              if not path.exists() or path.stat().st_size < 44:
+                  raise SystemExit("TTS output audio file is missing or empty.")
+              print("TTS audio verified:", path.stat().st_size, "bytes")
+          else:
+              print("TTS returned a non-empty audio result.")
+          PY
