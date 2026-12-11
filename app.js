@@ -61,7 +61,7 @@
     ttsPromptGenerating: false,
     ttsPromptPresetOrder: [],
     ttsLanguage: "auto",
-    ttsProvider: "openrouter:fish-audio/s2.1-pro-free:free",
+    ttsProvider: "openrouter:fish-audio/s3-pro:free",
     ttsText: "",
     ttsTurns: [],
     ttsVoiceStyle: "natural",
@@ -119,6 +119,7 @@
   let authRedirectError = "";
   let authPersistenceReady = Promise.resolve();
   let authNavigationStarted = false;
+  let authFormSubmitting = false;
   let authBootWatchdog = null;
 
   const ttsLanguageCatalog = [
@@ -228,12 +229,13 @@
         '<div class="auth-feature-stamps"><div><b>01</b><span>CREATE</span></div><div><b>02</b><span>CONVERSE</span></div><div><b>03</b><span>BUILD</span></div></div>' +
         '<div class="auth-showcase-footer"><span>MAKE SOMETHING PEOPLE CAN HEAR.</span><span>© OPENVOICE LABS</span></div>' +
       '</aside>' +
-      '<section class="auth-panel" aria-labelledby="authTitle"><div class="auth-panel-header"><a href="/" data-page="home" class="auth-back-link"><span>←</span> Back to home</a><span class="auth-panel-note"><i></i> YOUR SOUND STARTS HERE</span></div>' +
+      '<section class="auth-panel" aria-labelledby="authTitle">' +
         '<div class="auth-card"><div class="auth-card-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>' +
           '<div class="auth-heading"><span class="auth-form-kicker">' + (signup ? "CREATE YOUR SPACE / 01" : "WELCOME BACK / 02") + '</span><h1 id="authTitle">' + (signup ? "Create your account" : "Welcome back") + '</h1><p>' + (signup ? "One account. A whole studio of sounds to make." : "Pick up where your next great sound begins.") + '</p></div>' +
           '<div class="auth-oauth-stack"><button class="auth-oauth-button" type="button" data-action="auth-google"><span class="auth-oauth-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.88c-.58 2.96-2.27 5.47-4.8 7.16l7.72 6C44.31 38.05 46.98 31.9 46.98 24.55Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.13.79-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.9.93 7.59 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.82l-7.72-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.9l-7.98 6.2C6.51 42.62 14.62 48 24 48Z"/></svg></span><span>Continue with Google</span><span class="auth-button-arrow">↗</span></button></div>' +
           '<div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>' +
           '<form class="auth-form ' + (signup ? "auth-signup-form" : "") + '" id="authForm" novalidate>' +
+            (signup ? '<label class="auth-field auth-name-field"><span>Full name</span><span class="auth-input-wrap"><span class="auth-input-symbol">ID</span><input id="authName" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Your name" required aria-invalid="false" aria-describedby="authNameError"></span><small class="auth-field-error" id="authNameError" aria-live="polite" hidden></small></label>' : '') +
             '<label class="auth-field"><span>Email address</span><span class="auth-input-wrap"><span class="auth-input-symbol">@</span><input id="authEmail" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" required aria-invalid="false" aria-describedby="authEmailError"></span><small class="auth-field-error" id="authEmailError" aria-live="polite" hidden></small></label>' +
             '<label class="auth-field"><span class="auth-password-label"><span>Password</span>' + (signup ? "" : '<button type="button" class="auth-text-link" data-action="auth-forgot">Forgot password?</button>') + '</span><span class="auth-password-wrap"><span class="auth-input-symbol">✳</span><input id="authPassword" name="password" type="password" autocomplete="' + (signup ? "new-password" : "current-password") + '" placeholder="Enter your password" minlength="' + (signup ? "8" : "6") + '" required aria-invalid="false" ' + (signup ? 'aria-describedby="authPasswordHint"' : "") + '><button type="button" class="auth-eye" data-action="auth-toggle-password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></button></span>' + (signup ? '<small class="auth-password-hint" id="authPasswordHint">Use at least 8 characters.</small>' : "") + '</label>' +
             (signup ? '<label class="auth-consent"><input type="checkbox" id="authUpdates" class="auth-checkbox"><span>Send me product updates, special offers and announcements.</span></label>' : '') +
@@ -273,9 +275,9 @@
     return map[code]||error?.message||"Authentication failed. Please try again.";
   }
   function authFormValid(){
-    const email=$("#authEmail")?.value.trim()||"",password=$("#authPassword")?.value||"";
+    const email=$("#authEmail")?.value.trim()||"",password=$("#authPassword")?.value||"",name=$("#authName")?.value.trim()||"";
     const emailValid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    return emailValid&&password.length>=(state.page==="signup"?8:6);
+    return (state.page!=="signup"||name.length>=2)&&emailValid&&password.length>=(state.page==="signup"?8:6);
   }
   function authBusy(busy){
     const signup=state.page==="signup",submit=$("#authSubmit"),spinner=$("#authSpinner"),label=$("#authSubmitText");
@@ -287,8 +289,20 @@
   }
   function bindAuthPage(){
     const form=$("#authForm");if(!form)return;
-    const signup=state.page==="signup",email=$("#authEmail"),password=$("#authPassword");
+    const signup=state.page==="signup",email=$("#authEmail"),password=$("#authPassword"),name=$("#authName");
     const update=()=>{const btn=$("#authSubmit");if(btn)btn.disabled=!authFormValid();};
+    name?.addEventListener("input",()=>{
+      const value=name.value.trim(),valid=value.length>=2;
+      name.classList.toggle("input-error",!valid&&value.length>0);
+      name.setAttribute("aria-invalid",!valid&&value.length>0?"true":"false");
+      setAuthFieldError("authName","authNameError",!valid&&value.length>0?"Enter at least 2 characters.":"");
+      update();
+    });
+    name?.addEventListener("blur",()=>{
+      const invalid=name.value.trim().length<2;
+      setAuthFieldError("authName","authNameError",invalid?"Enter your full name.":"");
+      name.setAttribute("aria-invalid",invalid?"true":"false");
+    });
     email?.addEventListener("blur",()=>{
       const value=email.value.trim();
       if(value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");
@@ -322,37 +336,47 @@
       if(!authFormValid()){
         form.classList.remove("animate-shake");void form.offsetWidth;form.classList.add("animate-shake");
         if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))setAuthFieldError("authEmail","authEmailError","Please enter a valid email address.");
+        if(signup&&name&&name.value.trim().length<2)setAuthFieldError("authName","authNameError","Enter your full name.");
         if(signup&&password&&password.value.length<8){password.classList.add("input-error");password.setAttribute("aria-invalid","true");const hint=$("#authPasswordHint");if(hint){hint.textContent="Use at least 8 characters.";hint.dataset.kind="error";hint.hidden=false;}}
         return;
       }
       if(!firebaseAuth){authMessage("Firebase Authentication could not initialize. Check the Firebase Hosting setup for this site.");return;}
       const emailValue=email.value.trim(),passwordValue=password.value;
       const updates=$("#authUpdates")?.checked||false;
+      const displayName=signup?($("#authName")?.value.trim()||""):"";
+      authFormSubmitting=true;
       authBusy(true);
       try{
         await authPersistenceReady;
         let credential;
         if(signup){
           credential=await firebaseAuth.createUserWithEmailAndPassword(emailValue,passwordValue);
+          if(displayName&&credential.user?.updateProfile){try{await credential.user.updateProfile({displayName});}catch(profileError){console.warn("Could not save the member display name to Firebase.",profileError);}}
           try{localStorage.setItem("ovl-marketing-updates:"+credential.user.uid,updates?"yes":"no");}catch(_){}
         }else{
           credential=await firebaseAuth.signInWithEmailAndPassword(emailValue,passwordValue);
         }
         const signedInUser=credential?.user||firebaseAuth.currentUser;
         if(!signedInUser)throw new Error("Your account was accepted, but the session could not be confirmed. Please try signing in again.");
-        completeAuthNavigation(signedInUser);
+        completeAuthNavigation(signedInUser,signup);
         return;
       }catch(error){
         const message=authErrorText(error);
         if(error?.code==="auth/invalid-email")setAuthFieldError("authEmail","authEmailError",message);
         if(error?.code==="auth/weak-password"&&signup){password.classList.add("input-error");password.setAttribute("aria-invalid","true");const hint=$("#authPasswordHint");if(hint){hint.textContent=message;hint.dataset.kind="error";hint.hidden=false;}}
+        authFormSubmitting=false;
         authMessage(message);authBusy(false);
       }
     });
     update();
     if(authRedirectError){authMessage(authRedirectError);authRedirectError="";}
   }
-  function completeAuthNavigation(user){
+  function isFreshFirebaseAccount(user){
+    const created=Date.parse(user?.metadata?.creationTime||"");
+    const signedIn=Date.parse(user?.metadata?.lastSignInTime||"");
+    return Number.isFinite(created)&&Number.isFinite(signedIn)&&Math.abs(signedIn-created)<10000;
+  }
+  function completeAuthNavigation(user,isNewAccount=null){
     const signedInUser=user||firebaseAuth?.currentUser||null;
     if(!signedInUser||authNavigationStarted)return;
     authNavigationStarted=true;
@@ -366,6 +390,8 @@
       sessionStorage.removeItem("ovl-pending-auth-route");
     }catch(_){}
     updateAuthChrome();
+    const firstJoin=isNewAccount===true||(isNewAccount===null&&isFreshFirebaseAccount(signedInUser));
+    try{sessionStorage.setItem("ovl-member-id-card",JSON.stringify({uid:signedInUser.uid,variant:firstJoin?"new":"returning"}));}catch(_){}
     // Return to the protected route that initiated sign-in, including a direct TTS deep link.
     window.location.replace(routePaths[destination]||routePaths.apphome||"/home/apps/");
   }
@@ -412,7 +438,7 @@
       try{
         const result=await firebaseAuth.getRedirectResult();
         if(result?.user && (state.page==="signin" || state.page==="signup")){
-          completeAuthNavigation(result.user);
+          completeAuthNavigation(result.user,result.additionalUserInfo?.isNewUser===true?true:null);
         }
       }catch(error){
         authRedirectError=authErrorText(error);
@@ -447,6 +473,7 @@
         state.ttsOpenRouterError = "";
       }
       if (user && (state.page === "signin" || state.page === "signup")) {
+        if(authFormSubmitting)return;
         completeAuthNavigation(user);
         return;
       }
@@ -501,14 +528,14 @@
     const promos = APP_HOME_PROMOS;
     const promo = promos[state.homeCarouselIndex % promos.length];
     const quickstarts = [
-      ["text","Text to speech","Turn a script into expressive speech.","≋"],
-      ["dubbing","Dub a video","Localize spoken content for new audiences.","文"],
-      ["clone","Create a voice clone","Build a voice from audio you have rights to use.","◉"],
-      ["music","Generate music","Explore a soundtrack or musical idea.","♫"],
-      ["soundfx","Create sound effects","Shape audio from a written description.","✳"],
-      ["changer","Change a voice","Transform an existing voice recording.","◌"],
-      ["media","Create an image","Prepare a visual concept or campaign.","▧"],
-      ["agents","Build a voice agent","Prototype a conversational voice experience.","◎"]
+      ["text","Text to speech","Turn a script into expressive speech.","waveform"],
+      ["dubbing","Dub a video","Localize spoken content for new audiences.","captions"],
+      ["clone","Create a voice clone","Build a voice from audio you have rights to use.","clone"],
+      ["music","Generate music","Explore a soundtrack or musical idea.","music"],
+      ["soundfx","Create sound effects","Shape audio from a written description.","megaphone"],
+      ["changer","Change a voice","Transform an existing voice recording.","waveform"],
+      ["media","Create an image","Prepare a visual concept or campaign.","image"],
+      ["agents","Build a voice agent","Prototype a conversational voice experience.","messages"]
     ];
     return '<div class="ovl-home">' +
       '<section class="ovl-home-intro">' +
@@ -529,16 +556,16 @@
         '</form>' +
         '<div class="ovl-home-shortcuts">' +
           '<button class="ovl-shortcut" data-page="text"><span class="ovl-shortcut-icon ovl-shortcut-speech">'+ttsIcon("waveform",22)+'</span><span>Speech</span></button>' +
-          '<button class="ovl-shortcut" data-page="music"><span class="ovl-shortcut-icon">♫</span><span>Music</span></button>' +
-          '<button class="ovl-shortcut" data-page="clone"><span class="ovl-shortcut-icon">◉</span><span>Voice Clone</span></button>' +
-          '<button class="ovl-shortcut" data-page="media"><span class="ovl-shortcut-icon">▧</span><span>Image</span></button>' +
-          '<button class="ovl-shortcut" data-page="media"><span class="ovl-shortcut-icon">▣</span><span>Video</span></button>' +
-          '<button class="ovl-shortcut" data-page="dubbing"><span class="ovl-shortcut-icon">文</span><span>Dubbing</span></button>' +
-          '<button class="ovl-shortcut" data-page="agents"><span class="ovl-shortcut-icon">✧</span><span>Avatar</span></button>' +
-          '<button class="ovl-shortcut ovl-shortcut-more" type="button" data-action="home-more" aria-expanded="false"><span class="ovl-shortcut-icon">···</span><span>More</span></button>' +
+          '<button class="ovl-shortcut" data-page="music"><span class="ovl-shortcut-icon">'+ttsIcon("music",22)+'</span><span>Music</span></button>' +
+          '<button class="ovl-shortcut" data-page="clone"><span class="ovl-shortcut-icon">'+ttsIcon("clone",22)+'</span><span>Voice Clone</span></button>' +
+          '<button class="ovl-shortcut" data-page="media"><span class="ovl-shortcut-icon">'+ttsIcon("image",22)+'</span><span>Image</span></button>' +
+          '<button class="ovl-shortcut" data-page="media"><span class="ovl-shortcut-icon">'+ttsIcon("video",22)+'</span><span>Video</span></button>' +
+          '<button class="ovl-shortcut" data-page="dubbing"><span class="ovl-shortcut-icon">'+ttsIcon("captions",22)+'</span><span>Dubbing</span></button>' +
+          '<button class="ovl-shortcut" data-page="agents"><span class="ovl-shortcut-icon">'+ttsIcon("messages",22)+'</span><span>Avatar</span></button>' +
+          '<button class="ovl-shortcut ovl-shortcut-more" type="button" data-action="home-more" aria-expanded="false"><span class="ovl-shortcut-icon">'+ttsIcon("more",22)+'</span><span>More</span></button>' +
         '</div>' +
         '<div class="ovl-home-more" id="homeMoreMenu" hidden>' +
-          '<button data-page="transcribe">Transcribe</button><button data-page="audionative">Audio Native</button><button data-page="changer">Voice Changer</button><button data-page="soundfx">Sound Effects</button><button data-page="isolator">Voice Isolator</button><button data-page="studio">Productions</button><button data-page="apps">All apps</button>' +
+          '<button data-page="transcribe">'+ttsIcon("captions",14)+' Transcribe</button><button data-page="audionative">'+ttsIcon("messages",14)+' Audio Native</button><button data-page="changer">'+ttsIcon("waveform",14)+' Voice Changer</button><button data-page="soundfx">'+ttsIcon("megaphone",14)+' Sound Effects</button><button data-page="isolator">'+ttsIcon("music",14)+' Voice Isolator</button><button data-page="studio">'+ttsIcon("layers",14)+' Productions</button><button data-page="apps">'+ttsIcon("grid",14)+' All apps</button>' +
         '</div>' +
       '</section>' +
       '<section class="ovl-promo-section" aria-label="Featured tools">' +
@@ -556,7 +583,7 @@
         (state.homeTab==="recents" ?
           '<div class="ovl-recent-empty"><div class="ovl-empty-icon">◷</div><h3>Your recent work will appear here</h3><p>Start a creation and you will find your projects here when saved.</p><button type="button" data-page="projects">Open projects</button></div>' :
           '<div class="ovl-quickstarts-panel"><label class="ovl-quick-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="homeQuickSearch" type="search" placeholder="Search quickstarts..." aria-label="Search quickstarts"></label><div class="ovl-quickstart-grid">' +
-          quickstarts.map(item=>'<button class="ovl-quickstart-card" type="button" data-page="' + item[0] + '" data-quickstart><span class="ovl-quickstart-icon">' + item[3] + '</span><span><strong>' + item[1] + '</strong><small>' + item[2] + '</small></span><b>↗</b></button>').join("") +
+          quickstarts.map(item=>'<button class="ovl-quickstart-card" type="button" data-page="' + item[0] + '" data-quickstart><span class="ovl-quickstart-icon">' + ttsIcon(item[3],19) + '</span><span><strong>' + item[1] + '</strong><small>' + item[2] + '</small></span><b>↗</b></button>').join("") +
           '</div><p class="ovl-quick-empty" id="homeQuickEmpty" hidden>No quickstarts match that search.</p></div>') +
       '</section>' +
     '</div>';
@@ -596,7 +623,7 @@
     const fullName=user?.displayName||user?.email?.split("@")[0]||"OpenVoice member";
     const email=user?.email||"Signed-in workspace";
     const initial=(fullName.trim().charAt(0)||"O").toUpperCase();
-    const navIconNames={"Text to Speech":"waveform","Voice Creation":"sparkle","Sound Effects":"megaphone","Image & Video":"messages","Voice Isolator":"waveform","Voice Changer":"sparkle","Music":"play","Speech to Text":"messages","Dubbing":"messages","Templates & Apps":"sparkle","Audio Native":"play","Productions":"waveform","Agents":"messages","Voice Cloning":"smile","Voice Library":"waveform","Projects":"clock","MCP and API":"settings"};
+    const navIconNames={"Text to Speech":"waveform","Voice Creation":"sparkle","Sound Effects":"megaphone","Image & Video":"image","Voice Isolator":"waveform","Voice Changer":"waveform","Music":"music","Speech to Text":"captions","Dubbing":"captions","Templates & Apps":"grid","Audio Native":"messages","Productions":"layers","Agents":"messages","Voice Cloning":"clone","Voice Library":"clone","Projects":"clock","MCP and API":"settings"};
     const nav=(page,label,icon)=>'<button type="button" class="ovl-nav-link ' + (state.page===page?'active':'') + '" data-page="' + page + '" ' + (state.page===page?'aria-current="page"':'') + '><span class="ovl-nav-icon">' + (navIconNames[label]?ttsIcon(navIconNames[label],17):icon) + '</span><span>' + label + '</span></button>';
     return '<div class="ovl-app-layout">' +
       '<button class="ovl-sidebar-scrim" id="ovlSidebarScrim" type="button" data-action="sidebar-close" aria-label="Close navigation" hidden></button>' +
@@ -605,7 +632,7 @@
         '<div class="ovl-workspace-switch"><span class="ovl-workspace-avatar">' + escapeHtml(initial) + '</span><span><b>Personal workspace</b><small>Free plan</small></span><span class="ovl-workspace-chevron">⌄</span></div>' +
         '<div class="ovl-side-label">PINNED</div><nav class="ovl-side-nav">' +
           nav("text","Text to Speech","≋")+nav("voicedesign","Voice Creation","♩")+nav("soundfx","Sound Effects","✳")+nav("media","Image & Video","▧")+nav("isolator","Voice Isolator","◌")+nav("changer","Voice Changer","◉")+nav("music","Music","♫")+nav("transcribe","Speech to Text","▤")+nav("dubbing","Dubbing","文")+
-          '<button type="button" class="ovl-nav-link ovl-more-nav" data-action="sidebar-more" aria-expanded="' + (state.sidebarMoreOpen?'true':'false') + '"><span class="ovl-nav-icon">···</span><span>More tools</span><b>' + (state.sidebarMoreOpen?'⌃':'›') + '</b></button>' +
+          '<button type="button" class="ovl-nav-link ovl-more-nav" data-action="sidebar-more" aria-expanded="' + (state.sidebarMoreOpen?'true':'false') + '"><span class="ovl-nav-icon">' + ttsIcon("more",17) + '</span><span>More tools</span><b>' + (state.sidebarMoreOpen?'⌃':'›') + '</b></button>' +
           '<div class="ovl-side-subnav" id="ovlMoreLinks" ' + (state.sidebarMoreOpen?'':'hidden') + '>' + nav("apps","Templates & Apps","✣")+nav("audionative","Audio Native","◈")+nav("studio","Productions","▤")+nav("agents","Agents","✧")+nav("clone","Voice Cloning","◉")+nav("voices","Voice Library","♧")+nav("projects","Projects","▣") + '</div>' +
         '</nav>' +
         '<div class="ovl-sidebar-bottom"><div class="ovl-invite-card"><span class="ovl-invite-icon">➤</span><b>Invite team members</b><p>Bring your team together to create and share.</p><button type="button" data-action="invite-team">Invite team</button></div>' +
@@ -633,6 +660,15 @@
       heart:'<path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.8 4.8 0 0 1 8.8-2.4 4.8 4.8 0 0 1 8.8 2.4Z"/><path d="m9 10 2 2 4-4"/>',
       smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.4 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
       phone:'<path d="M5 4h4l2 5-2.5 2a15 15 0 0 0 4.5 4.5l2-2.5 5 2v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/>',
+      mic:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/>',
+      music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+      clone:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12a4 4 0 0 1 8 0M10 12a2 2 0 0 1 4 0M12 12v5"/>',
+      image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>',
+      video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',
+      captions:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 10h4M7 14h3M14 10h3M14 14h3"/>',
+      more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+      layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+      grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
       moon:'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/>',
       messages:'<path d="M4 5h13a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4l-4 3v-3H4a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"/><path d="M7 9h7M7 12h5"/>',
       settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 2.1-2 2-2.2-1.2a8 8 0 0 1-2 .8L14 21h-4l-.5-2.2a8 8 0 0 1-2-.8l-2.2 1.2-2-2 1.2-2.1a8 8 0 0 1-.8-2L1.5 12l.2-2 2.2-.5a8 8 0 0 1 .8-2L3.5 5.4l2-2 2.1 1.2a8 8 0 0 1 2-.8L10 1.5h4l.5 2.3a8 8 0 0 1 2 .8l2.1-1.2 2 2-1.2 2.1a8 8 0 0 1 .8 2l2.3.5v4l-2.3.5a8 8 0 0 1-.8 2Z" transform="translate(1.1 1) scale(.91)"/>',
@@ -654,46 +690,25 @@
   function textPage() {
     const selectedStyle=selectedTtsVoiceStyle();
     return `
-      <div class="tts-workspace tts-workspace-neo" id="ttsWorkspace">
-        <a class="tts-skip-link" href="#ttsDialogueEditor">Skip to the editor</a>
-        <header class="tts-workspace-heading">
-          <div class="tts-heading-copy">
-            <div class="tts-kicker"><span></span> OPENVOICE STUDIO / 01</div>
-            <h1>Text to speech <em>↗</em></h1>
-            <p>Write your script. OpenVoice selects a free speech model automatically and detects the language for you.</p>
-          </div>
-          <div class="tts-heading-stamp"><span class="tts-stamp-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>VOICE<br>WORKSHOP</b><small>OVL · 001</small></div>
-        </header>
-        <section class="tts-control-panel tts-voice-only-panel" aria-label="Voice style">
-          <div class="tts-section-heading"><span>01 / VOICE STYLE</span><small>Shape the delivery</small></div>
-          <div class="tts-config-row">
-            <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voice styles." aria-haspopup="dialog" title="Explore voices and delivery styles">
-              <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
-              <span class="tts-voice-pill-copy"><small>YOUR DELIVERY</small><strong>${escapeHtml(selectedStyle.name)}</strong></span>
-              <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
-            </button>
-            <span class="tts-auto-model-note"><i></i><span><b>Automatic speech engine</b><small>Free OpenRouter model · language auto-detect</small></span></span>
-          </div>
-        </section>
-        <section class="tts-script-panel" aria-label="Script editor">
-          <div class="tts-script-panel-head">
-            <div><div class="tts-section-heading"><span>02 / YOUR SCRIPT</span><small>THE WORDS COME FIRST</small></div><h2>What should your voice say?</h2><p>Write naturally. Add expressive cues like <code>[laughs]</code> or <code>[whispers]</code>.</p></div>
-            <button type="button" class="tts-sample-button" data-action="sample-text">Use sample <span>↗</span></button>
-          </div>
-          <div id="ttsDialogueEditor">${renderTtsDialogueEditor()}</div>
-          <div class="tts-script-footer"><span class="tts-script-tip"><b>TIP</b> Use punctuation and line breaks to shape pacing.</span><span id="charCount">${getTtsCharacterCount().toLocaleString()} / 5,000</span></div>
-        </section>
-        <div class="tts-add-speaker-row" id="ttsAddSpeakerRow"><span></span><button type="button" data-action="tts-add-speaker"><b>${ttsIcon("plus",16)}</b><span>${state.ttsTurns.length?"Add dialogue turn":"Turn this into a dialogue"}</span></button><span></span></div>
-        <section class="tts-preset-panel">
-          <div class="tts-preset-heading"><div><span>03 / PERFORMANCE</span><strong>Give it a feeling</strong></div><small>Delivery and emotion cues</small></div>
-          <div class="tts-prompt-presets" id="ttsPromptPresets" aria-label="AI script prompts" aria-busy="${state.ttsPromptGenerating?"true":"false"}">${renderTtsPromptPresetButtons()}</div>
-        </section>
+      <div class="tts-workspace tts-workspace-neo tts-classic-layout" id="ttsWorkspace">
+        <div class="tts-classic-toolbar">
+          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voice styles." aria-haspopup="dialog" title="Explore voice styles">
+            <span class="tts-voice-avatar">${ttsIcon("waveform",17)}</span>
+            <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Voice style</small></span>
+            <span class="tts-pill-chevron">${ttsIcon("chevron",13)}</span>
+          </button>
+          <span class="tts-classic-engine-note"><i></i> Language auto-detect</span>
+        </div>
+        <div class="tts-classic-editor" id="ttsDialogueEditor">${renderTtsDialogueEditor()}</div>
+        <div class="tts-classic-editor-meta"><span>Use natural wording and expressive tags such as <code>[laughs]</code> or <code>[whispers]</code>.</span><span id="charCount">${getTtsCharacterCount().toLocaleString()} / 5,000</span></div>
+        <div class="tts-add-speaker-row" id="ttsAddSpeakerRow"><span></span><button type="button" data-action="tts-add-speaker"><b>${ttsIcon("plus",15)}</b><span>${state.ttsTurns.length?"Add dialogue turn":"Turn this into a dialogue"}</span></button><span></span></div>
+        <div class="tts-prompt-presets" id="ttsPromptPresets" aria-label="Writing prompts" aria-busy="${state.ttsPromptGenerating?"true":"false"}">${renderTtsPromptPresetButtons()}</div>
         <div class="tts-generation-list" id="ttsGenerationList" ${state.ttsHistory.length?"":"hidden"}>${renderTtsGenerationCards()}</div>
-        <div class="tts-dock-stack">
+        <div class="tts-classic-dock">
           <div class="tts-bottom-tools">
             <div class="tts-auto-tag-wrap">
-              <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>${ttsIcon("sparkle",16)}</span> Auto-tag emotion</button>
-              <button type="button" class="tts-auto-tag-chevron" data-action="tts-auto-tag-menu" aria-label="Auto-tag options" aria-expanded="${state.ttsAutoTagMenuOpen?"true":"false"}">${ttsIcon("chevron",16)}</button>
+              <button type="button" class="tts-auto-tag-button" data-action="tts-auto-tag"><span>${ttsIcon("sparkle",15)}</span> Auto-tag emotion</button>
+              <button type="button" class="tts-auto-tag-chevron" data-action="tts-auto-tag-menu" aria-label="Auto-tag options" aria-expanded="${state.ttsAutoTagMenuOpen?"true":"false"}">${ttsIcon("chevron",15)}</button>
               <div class="tts-auto-tag-menu" id="ttsAutoTagMenu" ${state.ttsAutoTagMenuOpen?"":"hidden"}>
                 <button type="button" data-action="tts-auto-tag-mode" data-mode="subtle">Subtle expression</button>
                 <button type="button" data-action="tts-auto-tag-mode" data-mode="balanced">Balanced expression</button>
@@ -701,13 +716,13 @@
               </div>
             </div>
             <div class="tts-bottom-tool-actions">
-              <button type="button" class="tts-icon-button" data-action="tts-open-settings" aria-label="Speech options" title="Speech options">${ttsIcon("settings",18)}</button>
-              <button type="button" class="tts-icon-button" data-action="tts-open-history" aria-label="Generation history" title="Generation history">${ttsIcon("clock",18)}</button>
+              <button type="button" class="tts-icon-button" data-action="tts-open-settings" aria-label="Speech options" title="Speech options">${ttsIcon("settings",17)}</button>
+              <button type="button" class="tts-icon-button" data-action="tts-open-history" aria-label="Generation history" title="Generation history">${ttsIcon("clock",17)}</button>
             </div>
           </div>
           <div class="tts-generate-dock">
-            <div class="tts-generate-meta"><span id="ttsOutputStatus" role="status" aria-live="polite" hidden></span></div>
-            <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled aria-busy="false">Generate speech <span>${ttsIcon("sparkle",15)}</span><b>↗</b></button>
+            <div class="tts-generate-meta"><span class="tts-classic-model-lockup" data-model="fish-audio/s3-pro:free"><i></i><b>Fish Audio S3 Pro</b><small>Auto-selected</small></span><span id="ttsOutputStatus" role="status" aria-live="polite" hidden></span></div>
+            <button class="tts-generate-button" id="ttsGenerateButton" type="button" data-action="generate" disabled aria-busy="false">Generate speech <span>${ttsIcon("sparkle",15)}</span></button>
           </div>
         </div>
         <select id="ttsProvider" hidden aria-hidden="true" tabindex="-1"></select>
@@ -716,7 +731,7 @@
   }
 
   function OPENVOICE_API_FREE_TTS_FALLBACK(){
-    return selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s2.1-pro-free:free")||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS[0];
+    return (state.ttsOpenRouterModels||[]).find(item=>item.id==="fish-audio/s3-pro:free"&&item.isFree===true)||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free")||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS[0];
   }
 
   function renderTtsDialogueEditor(){
@@ -1953,6 +1968,43 @@
     }));
   }
 
+  let memberIdCardPending=false;
+  function maybeShowMemberIdCard(){
+    if(memberIdCardPending||!isProtectedPage(state.page))return;
+    let raw="";try{raw=sessionStorage.getItem("ovl-member-id-card")||"";}catch(_){}
+    if(!raw)return;
+    let payload=null;try{payload=JSON.parse(raw);}catch(_){}
+    const user=authUser||firebaseAuth?.currentUser||null;
+    if(!payload||!user||payload.uid!==user.uid)return;
+    try{sessionStorage.removeItem("ovl-member-id-card");}catch(_){}
+    memberIdCardPending=true;
+    window.requestAnimationFrame(()=>presentMemberIdCard(user,payload.variant==="new"));
+  }
+  function presentMemberIdCard(user,isNewMember){
+    const name=String(user?.displayName||user?.email?.split("@")[0]||"OpenVoice Member").trim();
+    const email=String(user?.email||"—");
+    const joinedDate=user?.metadata?.creationTime?new Date(user.metadata.creationTime):new Date();
+    const joined=Number.isNaN(joinedDate.getTime())?"—":new Intl.DateTimeFormat("en-IN",{day:"2-digit",month:"short",year:"numeric"}).format(joinedDate);
+    const issuedYear=joinedDate.getFullYear()||new Date().getFullYear();
+    const memberId="OVL-"+String(user?.uid||"member").slice(-8).toUpperCase();
+    const root=document.createElement("div");
+    root.className="ovl-member-intro-overlay "+(isNewMember?"is-first-join":"is-returning");
+    root.id="ovlMemberIntroOverlay";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","Your OpenVoice Labs member ID card");
+    root.innerHTML='<div class="ovl-id-card-stage"><div class="ovl-id-create-status" id="ovlIdCreateStatus"><span class="ovl-id-status-dot"></span><span>'+(isNewMember?"CREATING YOUR OPENVOICE ID":"WELCOME BACK · YOUR MEMBER ID")+'</span></div>'+
+      '<article class="ovl-member-id-card"><div class="ovl-id-card-top"><span class="ovl-id-brand"><img src="/openvoicelabs-icon-64.png" alt=""><b>OpenVoice<span>Labs</span></b></span><span class="ovl-id-card-type">MEMBER IDENTITY<br><strong>'+issuedYear+' / OVL</strong></span></div>'+
+      '<div class="ovl-id-card-main"><div class="ovl-id-avatar">'+escapeHtml(name.charAt(0).toUpperCase())+'</div><div class="ovl-id-member-copy"><small>MEMBER NAME</small><h2>'+escapeHtml(name)+'</h2><span>'+escapeHtml(email)+'</span></div></div>'+
+      '<div class="ovl-id-card-details"><div><small>DATE OF JOIN</small><b>'+escapeHtml(joined)+'</b></div><div><small>MEMBER ID</small><b>'+escapeHtml(memberId)+'</b></div><div><small>MEMBERSHIP</small><b>CREATOR · FREE</b></div></div>'+
+      '<div class="ovl-id-card-footer"><span>MAKE SOMETHING PEOPLE CAN HEAR.</span><b>IDENTITY VERIFIED <i>✳</i></b></div><div class="ovl-id-card-scan"></div></article>'+
+      '<div class="ovl-id-created-caption" id="ovlIdCreatedCaption">'+(isNewMember?"YOUR ID CARD IS READY":"YOUR OPENVOICE ID")+'</div><div class="ovl-id-create-progress"><i></i></div></div>';
+    document.body.appendChild(root);
+    const status=root.querySelector("#ovlIdCreateStatus"),caption=root.querySelector("#ovlIdCreatedCaption");
+    const finish=()=>{if(!root.isConnected)return;root.classList.add("is-exiting");window.setTimeout(()=>{root.remove();memberIdCardPending=false;},820);};
+    if(isNewMember){
+      window.setTimeout(()=>{if(!root.isConnected)return;root.classList.add("is-ready");if(status)status.innerHTML='<span class="ovl-id-status-dot"></span><span>YOUR MEMBER ID HAS BEEN CREATED</span>';if(caption)caption.textContent="YOUR ID CARD IS READY";},1750);
+      window.setTimeout(finish,3900);
+    }else{root.classList.add("is-ready");window.setTimeout(finish,2300);}
+  }
+
   function render() {
     document.body.classList.toggle("marketing-home",state.page==="home");
     document.body.classList.toggle("auth-screen",state.page==="signin"||state.page==="signup");
@@ -1966,6 +2018,7 @@
     }
     $("#pageContent").innerHTML=appPage?appShell(content):content;
     initNeoMotion();
+    maybeShowMemberIdCard();
     const agentChatLanguage=$("#agentChatLanguage");
     if(agentChatLanguage){agentChatLanguage.innerHTML=ttsLanguageCatalog.map(item=>'<option value="'+item.code+'">'+escapeHtml(item.name)+'</option>').join("");agentChatLanguage.value=state.agentChatLanguage||"en";updateAgentChatVoiceChoices();agentChatLanguage.addEventListener("change",e=>{state.agentChatLanguage=e.target.value;updateAgentChatVoiceChoices();});
       const chatSample=$("#agentChatVoiceSample");
@@ -2521,7 +2574,7 @@
     select.innerHTML=models.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(publicSpeechModelName(model))+'</option>').join("");
     if(models.some(model=>"openrouter:"+model.id===current))select.value=current;
     else if(!query){
-      const preferred=allModels.find(model=>model.id==="fish-audio/s2.1-pro-free:free")||allModels[0];
+      const preferred=allModels.find(model=>model.id==="fish-audio/s3-pro:free")||allModels[0];
       state.ttsProvider="openrouter:"+preferred.id;select.value=state.ttsProvider;
     }
     updateTtsModelHints();
@@ -2739,7 +2792,7 @@
   }
 
   function currentTtsSettings(){
-    const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s2.1-pro-free:free");
+    const model=(state.ttsOpenRouterModels||[]).find(item=>item.id==="fish-audio/s3-pro:free"&&item.isFree===true)||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free");
     const extra=String(state.ttsOpenRouterInstructions||"").trim();
     const sourceTurns=composeTtsTurns();
     const turns=sourceTurns.map(turn=>({
@@ -2749,7 +2802,7 @@
     return {
       language:"auto",
       provider:"openrouter",
-      model:model?.id||"fish-audio/s2.1-pro-free:free",
+      model:model?.id||"fish-audio/s3-pro:free",
       voice:"",
       responseFormat:state.ttsOpenRouterFormat||"mp3",
       speed:Number(state.ttsOpenRouterSpeed||1),
@@ -3176,7 +3229,7 @@ async function sendAgentChat(event){
         const code=el.dataset.languageCode;
         if(ttsLanguageCatalog.some(item=>item.code===code)){
           state.ttsLanguage="auto";
-          state.ttsProvider="openrouter:fish-audio/s2.1-pro-free:free";
+          state.ttsProvider="openrouter:fish-audio/s3-pro:free";
           navigate("text");
         }
         break;
