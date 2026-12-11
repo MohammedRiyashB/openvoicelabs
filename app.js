@@ -692,7 +692,7 @@
     return `
       <div class="tts-workspace tts-workspace-neo tts-classic-layout" id="ttsWorkspace">
         <div class="tts-classic-toolbar">
-          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voice styles." aria-haspopup="dialog" title="Explore voice styles">
+          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voices and delivery styles." aria-haspopup="dialog" title="Explore voices and delivery styles">
             <span class="tts-voice-avatar">${ttsIcon("waveform",17)}</span>
             <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Voice style</small></span>
             <span class="tts-pill-chevron">${ttsIcon("chevron",13)}</span>
