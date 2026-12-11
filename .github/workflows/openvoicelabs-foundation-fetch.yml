@@ -1,0 +1,119 @@
+name: OpenVoiceLabs Foundation — Fetch Qwen Base
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/openvoicelabs-foundation-fetch.yml"
+      - "research/openvoicelabs-foundation/model_registry.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openvoicelabs-foundation-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-publish-base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Hugging Face Hub
+        run: python -m pip install --upgrade "huggingface_hub>=0.30.0"
+
+      - name: Download pinned Qwen3-TTS base and verify files
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from huggingface_hub import HfApi, snapshot_download
+
+          token = os.environ.get("HF_TOKEN")
+          if not token:
+              raise SystemExit("HF_TOKEN secret is missing or unavailable to this workflow.")
+
+          source = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+          revision = "5d83992436eae1d760afd27aff78a71d676296fc"
+          target = "Earthaioa/OpenVoiceLabs-Foundation"
+
+          api = HfApi(token=token)
+          identity = api.whoami()
+          print("Authenticated to Hugging Face as:", identity.get("name", "verified user"))
+          api.repo_info(repo_id=target, repo_type="model")
+          print("Target model repository is accessible.")
+
+          folder = Path("foundation-download/qwen3-tts-0.6b-base")
+          snapshot_download(
+              repo_id=source,
+              repo_type="model",
+              revision=revision,
+              local_dir=str(folder),
+              token=token,
+          )
+
+          records = []
+          for file in sorted(folder.rglob("*")):
+              if file.is_file() and ".cache" not in file.parts:
+                  digest = hashlib.sha256()
+                  with file.open("rb") as stream:
+                      for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+                          digest.update(chunk)
+                  records.append({
+                      "path": str(file.relative_to(folder)),
+                      "size": file.stat().st_size,
+                      "sha256": digest.hexdigest(),
+                  })
+
+          if not records:
+              raise SystemExit("Download returned no files.")
+          if not any(Path(item["path"]).suffix in {".safetensors", ".bin"} for item in records):
+              raise SystemExit("No model weight files were downloaded.")
+
+          notice = {
+              "project": "OpenVoiceLabs Foundation",
+              "artifact_role": "upstream_base_model_not_an_OpenVoiceLabs_trained_checkpoint",
+              "source_repo": source,
+              "source_revision": revision,
+              "source_license": "apache-2.0",
+              "downloaded_files": len(records),
+              "files": records,
+          }
+          (folder / "OPENVOICELABS_SOURCE_MANIFEST.json").write_text(
+              json.dumps(notice, indent=2) + "\\n", encoding="utf-8"
+          )
+          print("Downloaded and SHA-256 checked", len(records), "files.")
+          PY
+
+      - name: Upload verified upstream base to the target model repository
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_folder(
+              folder_path="foundation-download/qwen3-tts-0.6b-base",
+              repo_id="Earthaioa/OpenVoiceLabs-Foundation",
+              repo_type="model",
+              path_in_repo="upstream/qwen3-tts-0.6b-base",
+              commit_message="Add verified Qwen3-TTS 0.6B upstream base snapshot",
+              ignore_patterns=[".cache/**", "**/.cache/**"],
+          )
+          print("UPLOAD COMPLETE: upstream base snapshot is stored separately.")
+          print("This is a base checkpoint, not a trained OpenVoiceLabs model.")
+          PY
