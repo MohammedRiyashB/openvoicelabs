@@ -209,11 +209,16 @@ const VERIFIED_FREE_OPENROUTER_TTS_FALLBACKS = [
 async function fetchOpenRouterSpeechCatalog(forceRefresh = false) {
   if (!forceRefresh && openRouterSpeechCache.expiresAt > Date.now()) return openRouterSpeechCache;
 
+  const headers = process.env.OPENROUTER_API_KEY
+    ? { Authorization: "Bearer " + process.env.OPENROUTER_API_KEY }
+    : {};
   const [modelsResponse, speechResponse] = await Promise.all([
     fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", {
+      headers,
       signal: AbortSignal.timeout(20000)
     }).catch(() => null),
     fetch("https://openrouter.ai/api/v1/audio/speech/models", {
+      headers,
       signal: AbortSignal.timeout(20000)
     }).catch(() => null)
   ]);
@@ -372,6 +377,7 @@ app.get("/api/health", (_req, res) => res.json({
   integrations: {
     firebaseAuth: Boolean(firebaseAuth),
     openRouter: Boolean(process.env.OPENROUTER_API_KEY),
+    openRouterSpeech: Boolean(process.env.OPENROUTER_API_KEY),
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
     ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5", "Svara TTS", "OpenRouter Free TTS"],
@@ -1027,96 +1033,155 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
     if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
       error: "provider_not_configured", message: "Add OPENROUTER_API_KEY in Render environment settings."
     });
+
     try {
+      // Use the exact free model selected by the frontend. The catalogue itself
+      // always includes the two verified-free fallback models during API outages.
       const catalog = await fetchOpenRouterSpeechCatalog();
-      const modelId = "fish-audio/s3-pro:free";
-      const selectedModel = catalog.models.find((item) => item.id === modelId && item.isFree === true && item.pricingStatus === "free");
+      const availableModels = (catalog.models || [])
+        .filter((item) => item && item.isFree === true && item.pricingStatus === "free");
+      const requestedModelId = typeof req.body?.model === "string" ? req.body.model.trim() : "";
+      const modelId = requestedModelId || "fish-audio/s3-pro:free";
+      const selectedModel = availableModels.find((item) => item.id === modelId);
       if (!selectedModel) return res.status(400).json({
-        error: "unknown_speech_model", message: "Choose a current OpenRouter text-to-speech model from the model list."
+        error: "unknown_speech_model",
+        message: "Choose a speech model listed as free in the OpenRouter model library."
       });
-      const availableVoices = selectedModel.voices || [];
-      const requestedVoice = typeof req.body?.voice === "string" ? req.body.voice.trim() : "";
-      if (availableVoices.length && requestedVoice && !availableVoices.includes(requestedVoice)) {
-        return res.status(400).json({ error: "unsupported_voice", message: "Choose a voice listed for the selected speech model." });
-      }
-      const voice = availableVoices.length ? (requestedVoice || availableVoices[0]) : "";
-      const formats = selectedModel.formats?.length ? selectedModel.formats : ["mp3"];
-      const requestedFormat = typeof req.body?.responseFormat === "string" ? req.body.responseFormat.toLowerCase() : "";
-      const responseFormat = requestedFormat || (formats.includes("mp3") ? "mp3" : formats[0]);
-      if (!formats.includes(responseFormat)) return res.status(400).json({
-        error: "unsupported_audio_format", message: "Choose an audio format supported by the selected model."
-      });
-      const speechPayload = {
-        model: modelId,
-        input: requestedTurns.length > 1
-          ? requestedTurns.map(turn => ({
-              text: turn.text,
-              ...(turn.instructions ? { instructions: turn.instructions } : {})
-            }))
-          : requestedTurns.length === 1 ? requestedTurns[0].text : text,
-        response_format: responseFormat
-      };
-      if (voice) speechPayload.voice = voice;
-      if (selectedModel.speedRange && req.body?.speed !== undefined) {
-        const speed = Number(req.body.speed);
-        if (!Number.isFinite(speed) || speed < selectedModel.speedRange.min || speed > selectedModel.speedRange.max) {
-          return res.status(400).json({ error: "invalid_speech_speed", message: "The speed is outside this model's supported range." });
+
+      // If one free provider is rate-limited or temporarily unavailable, make
+      // one bounded attempt with another model whose published price is still $0.
+      const candidates = [
+        selectedModel,
+        ...availableModels.filter((item) => item.id !== selectedModel.id)
+      ].slice(0, 2);
+      let lastFailure = null;
+
+      for (const candidate of candidates) {
+        const availableVoices = Array.isArray(candidate.voices) ? candidate.voices : [];
+        const requestedVoice = typeof req.body?.voice === "string" ? req.body.voice.trim() : "";
+        if (availableVoices.length && requestedVoice && !availableVoices.includes(requestedVoice)) {
+          if (candidate.id === selectedModel.id) return res.status(400).json({
+            error: "unsupported_voice",
+            message: "Choose a voice listed for the selected speech model."
+          });
         }
-        speechPayload.speed = speed;
+        const voice = availableVoices.length
+          ? (candidate.id === selectedModel.id && requestedVoice ? requestedVoice : availableVoices[0])
+          : "";
+        const formats = Array.isArray(candidate.formats) && candidate.formats.length
+          ? candidate.formats : ["mp3"];
+        const requestedFormat = typeof req.body?.responseFormat === "string"
+          ? req.body.responseFormat.toLowerCase() : "";
+        const responseFormat = formats.includes(requestedFormat)
+          ? requestedFormat : (formats.includes("mp3") ? "mp3" : formats[0]);
+        const speechPayload = {
+          model: candidate.id,
+          input: requestedTurns.length > 1
+            ? requestedTurns.map((turn) => ({
+                text: turn.text,
+                ...(turn.instructions && candidate.supportsInstructions ? { instructions: turn.instructions } : {})
+              }))
+            : requestedTurns.length === 1 ? requestedTurns[0].text : text,
+          response_format: responseFormat
+        };
+        if (voice) speechPayload.voice = voice;
+        if (candidate.speedRange && req.body?.speed !== undefined) {
+          const speed = Number(req.body.speed);
+          if (!Number.isFinite(speed) || speed < candidate.speedRange.min || speed > candidate.speedRange.max) {
+            if (candidate.id === selectedModel.id) return res.status(400).json({
+              error: "invalid_speech_speed",
+              message: "The speed is outside this model's supported range."
+            });
+          } else {
+            speechPayload.speed = speed;
+          }
+        }
+        if (candidate.supportsInstructions && typeof req.body?.instructions === "string") {
+          speechPayload.instructions = req.body.instructions.trim().slice(0, 1200);
+        }
+
+        try {
+          const upstream = await fetch("https://openrouter.ai/api/v1/audio/speech", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
+              "Content-Type": "application/json",
+              "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
+              "X-Title": "OpenVoiceLabs"
+            },
+            body: JSON.stringify(speechPayload),
+            signal: AbortSignal.timeout(90000)
+          });
+
+          if (!upstream.ok) {
+            const data = await upstream.json().catch(() => ({}));
+            const detail = data?.error?.message || data?.message || "unknown provider error";
+            lastFailure = { status: upstream.status, detail, retryAfter: upstream.headers.get("retry-after") || "" };
+            console.error("OpenRouter TTS request failed:", upstream.status, candidate.id, String(detail).slice(0, 300));
+
+            if ([429, 502, 503, 504].includes(upstream.status) && candidate !== candidates[candidates.length - 1]) {
+              continue;
+            }
+            break;
+          }
+
+          const contentType = (upstream.headers.get("content-type") || "").split(";")[0].toLowerCase();
+          if (!contentType.startsWith("audio/")) {
+            lastFailure = { status: 502, detail: "The provider did not return an audio file." };
+            if (candidate !== candidates[candidates.length - 1]) continue;
+            break;
+          }
+          const audioBuffer = Buffer.from(await upstream.arrayBuffer());
+          if (!audioBuffer.length || audioBuffer.length > 32 * 1024 * 1024) {
+            lastFailure = { status: 502, detail: "The provider returned an empty or oversized audio file." };
+            if (candidate !== candidates[candidates.length - 1]) continue;
+            break;
+          }
+
+          const extension = responseFormat === "mp3" ? "mp3" : responseFormat === "wav" ? "wav" : responseFormat;
+          res.set({
+            "Content-Type": contentType,
+            "Content-Length": String(audioBuffer.length),
+            "Content-Disposition": 'inline; filename="openvoicelabs-speech.' + extension + '"',
+            "Cache-Control": "no-store",
+            "X-TTS-Provider": "openrouter",
+            "X-TTS-Model": candidate.id,
+            "X-TTS-Generation-Id": upstream.headers.get("x-generation-id") || ""
+          });
+          return res.status(200).send(audioBuffer);
+        } catch (error) {
+          lastFailure = error;
+          console.warn("OpenRouter TTS connection attempt failed:", candidate.id, error?.message || error);
+          if (candidate !== candidates[candidates.length - 1]) continue;
+          break;
+        }
       }
-      if (selectedModel.supportsInstructions && typeof req.body?.instructions === "string") {
-        speechPayload.instructions = req.body.instructions.trim().slice(0, 1200);
-      }
-      const upstream = await fetch("https://openrouter.ai/api/v1/audio/speech", {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
-          "Content-Type": "application/json",
-          "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
-          "X-Title": "OpenVoiceLabs"
-        },
-        body: JSON.stringify(speechPayload),
-        signal: AbortSignal.timeout(90000)
+
+      const status = lastFailure?.status === 429 ? 429
+        : lastFailure?.status === 402 ? 402
+          : lastFailure?.status === 400 ? 400
+            : lastFailure?.name === "TimeoutError" ? 504
+              : 502;
+      if (lastFailure?.retryAfter) res.set("Retry-After", lastFailure.retryAfter);
+      return res.status(status).json({
+        error: status === 429 ? "openrouter_tts_rate_limited" : "openrouter_tts_unavailable",
+        message: status === 429
+          ? "OpenRouter's free speech provider has reached its current request limit. The app is connected; retry after the provider limit resets."
+          : status === 402
+            ? "OpenRouter reports that this account needs available credits for the selected speech model."
+            : status === 400
+              ? "OpenRouter rejected the selected model settings. Refresh the free speech catalogue and try again."
+              : status === 504
+                ? "OpenRouter speech generation timed out after trying the available free fallback."
+                : "OpenRouter speech is temporarily unavailable. The backend tried the selected model and a free fallback; please retry shortly."
       });
-      if (!upstream.ok) {
-        const data = await upstream.json().catch(() => ({}));
-        const detail = data?.error?.message || data?.message || "unknown provider error";
-        console.error("OpenRouter TTS request failed:", upstream.status, String(detail).slice(0, 300));
-        return res.status(upstream.status === 429 ? 429 : upstream.status === 402 ? 402 : upstream.status === 400 ? 400 : 502).json({
-          error: "openrouter_tts_error",
-          message: upstream.status === 429
-            ? "OpenRouter is rate-limiting speech generation. Try again shortly."
-            : upstream.status === 402
-              ? "Your OpenRouter account needs available credits for this model."
-              : upstream.status === 400
-                ? "This model rejected the selected voice or settings. Choose its published options and try again."
-                : "OpenRouter could not generate speech with this model. Check its availability and account limits."
-        });
-      }
-      const contentType = (upstream.headers.get("content-type") || "").split(";")[0].toLowerCase();
-      if (!contentType.startsWith("audio/")) return res.status(502).json({
-        error: "invalid_audio_response", message: "OpenRouter returned a response that was not an audio file."
-      });
-      const audioBuffer = Buffer.from(await upstream.arrayBuffer());
-      if (!audioBuffer.length || audioBuffer.length > 32 * 1024 * 1024) return res.status(502).json({
-        error: "invalid_audio_response", message: "OpenRouter returned an empty or oversized audio file."
-      });
-      const extension = responseFormat === "mp3" ? "mp3" : responseFormat === "wav" ? "wav" : responseFormat;
-      res.set({
-        "Content-Type": contentType,
-        "Content-Length": String(audioBuffer.length),
-        "Content-Disposition": 'inline; filename="openvoicelabs-speech.' + extension + '"',
-        "Cache-Control": "no-store",
-        "X-TTS-Provider": "openrouter",
-        "X-TTS-Model": modelId,
-        "X-TTS-Generation-Id": upstream.headers.get("x-generation-id") || ""
-      });
-      return res.status(200).send(audioBuffer);
     } catch (error) {
       console.error("OpenRouter TTS error:", error.message);
       return res.status(error.name === "TimeoutError" ? 504 : 502).json({
         error: "openrouter_tts_unavailable",
-        message: error.name === "TimeoutError" ? "OpenRouter speech generation timed out. Try a shorter script." : "Could not reach OpenRouter speech services."
+        message: error.name === "TimeoutError"
+          ? "OpenRouter speech generation timed out. Please retry with a shorter script."
+          : "The OpenRouter speech service could not be reached. Check the Render server logs for the upstream response."
       });
     }
   }
