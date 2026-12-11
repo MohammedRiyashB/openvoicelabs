@@ -22,7 +22,9 @@ services:
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
       - key: HF_TTS_SPACE
-        value: ResembleAI/Chatterbox-Multilingual-TTS
+        value: Earthaioa/OpenVoiceLabs-TTS
+      - key: HF_QWEN_TTS_SPACE
+        value: Earthaioa/OpenVoiceLabs-Qwen
       - key: HF_INDIC_TTS_SPACE
         value: ai4bharat/IndicF5
       - key: HF_SVARA_TTS_SPACE
