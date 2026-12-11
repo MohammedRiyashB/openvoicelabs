@@ -92,7 +92,7 @@ jobs:
               "files": records,
           }
           (folder / "OPENVOICELABS_SOURCE_MANIFEST.json").write_text(
-              json.dumps(notice, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(notice, indent=2) + "\n", encoding="utf-8"
           )
           print("Downloaded and SHA-256 checked", len(records), "files.")
           PY
