@@ -1080,7 +1080,13 @@
   }
   function renderTtsLanguageList(){
     const query=String(state.ttsLanguageSearch||"").trim().toLowerCase();
-    const recent=(state.ttsRecentLanguages||[]).filter(code=>fishS3LanguageCatalog.some(item=>item.code===code));
+    const qwenCodes=["en","zh","ja","ko","de","fr","ru","pt","es","it"];
+    const chatterboxCodes=["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
+    const activeNative=String(state.ttsProvider||"");
+    const supportedCodes=activeNative==="native:qwen"?qwenCodes:activeNative==="native:chatterbox"?chatterboxCodes:null;
+    const recent=(state.ttsRecentLanguages||[]).filter(code=>
+      fishS3LanguageCatalog.some(item=>item.code===code)&&(!supportedCodes||supportedCodes.includes(code))
+    );
     const quick=recent.slice(0,6).map(code=>fishS3LanguageCatalog.find(item=>item.code===code)).filter(Boolean);
     const qwenCodes=["en","zh","ja","ko","de","fr","ru","pt","es","it"];
     const chatterboxCodes=["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
