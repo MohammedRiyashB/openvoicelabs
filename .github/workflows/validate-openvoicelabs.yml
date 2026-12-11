@@ -1,0 +1,28 @@
+name: Validate OpenVoiceLabs code
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "backend/**"
+      - ".github/workflows/validate-openvoicelabs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check frontend JavaScript
+        run: node --check app.js
+      - name: Check backend JavaScript
+        run: node --check backend/src/server.js
+      - name: Validate backend package manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('backend/package.json','utf8')); console.log('backend package.json valid')"
