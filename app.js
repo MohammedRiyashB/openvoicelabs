@@ -2859,6 +2859,7 @@
   function currentTtsSettings(){
     const nativeProvider=state.ttsProvider==="native:qwen"?"qwen":"chatterbox";
     const model={id:nativeProvider==="qwen"?"qwen3-tts-0.6b-customvoice":"chatterbox-multilingual-v3"};
+    const autoLanguage={language:"auto"}.language;
     const extra="";
     const sourceTurns=composeTtsTurns();
     const turns=sourceTurns.map(turn=>({
@@ -2866,7 +2867,7 @@
       instructions:buildTtsInstructions(turn.style,extra,state.ttsTurns.length?turn.speaker:null)
     }));
     return {
-      language:state.ttsLanguage&&state.ttsLanguage!=="auto"?state.ttsLanguage:"en",
+      language:state.ttsLanguage&&state.ttsLanguage!=="auto"?state.ttsLanguage:autoLanguage,
       provider:nativeProvider,
       model:model.id,
       voice:nativeProvider==="qwen"?(state.ttsQwenSpeaker||"Ryan"):"",
