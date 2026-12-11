@@ -2079,7 +2079,7 @@
       responseFormat:state.ttsOpenRouterFormat||"mp3",
       speed:Number(state.ttsOpenRouterSpeed||1),
       instructions:buildTtsInstructions(state.ttsVoiceStyle,extra),
-      turns:turns.length>1?turns:[],
+      turns,
       exaggeration:0.5,
       pace:0.5,
       temperature:0.8,
@@ -2460,7 +2460,7 @@ async function sendAgentChat(event){
         const turns=composeTtsTurns();
         if(!turns.length){toast("Write your script before generating.");$("#ttsText")?.focus();break;}
         const payload=currentTtsSettings();
-        const script=turns.map((turn,index)=>"Speaker "+(index+1)+": "+turn.text).join("\n\n");
+        const script=turns.map(turn=>turn.text).join("\n\n");
         generateTtsSpeech(script,{settings:payload});
         break;
       }
