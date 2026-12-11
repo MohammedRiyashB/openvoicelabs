@@ -1,6 +1,11 @@
 name: Deploy OpenVoiceLabs templates to Hugging Face Spaces
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "spaces/openvoicelabs-*/**"
+      - ".github/workflows/deploy-openvoicelabs-spaces.yml"
   workflow_dispatch:
 
 permissions:
@@ -13,7 +18,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,11 +26,12 @@ jobs:
           python-version: "3.11"
       - name: Install Hugging Face Hub client
         run: python -m pip install --upgrade huggingface_hub
-      - name: Deploy only to existing, explicitly configured Spaces
+      - name: Deploy configured public Spaces
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_SPACE_TTS: ${{ vars.HF_SPACE_TTS }}
           HF_SPACE_QWEN: ${{ vars.HF_SPACE_QWEN }}
+          HF_SPACE_MUSIC: ${{ vars.HF_SPACE_MUSIC }}
         run: |
           python - <<'PY'
           import os
@@ -33,15 +39,13 @@ jobs:
 
           token = os.getenv("HF_TOKEN", "").strip()
           targets = [
-              ("Chatterbox reference", os.getenv("HF_SPACE_TTS", "").strip(), "spaces/openvoicelabs-tts"),
-              ("Qwen reference", os.getenv("HF_SPACE_QWEN", "").strip(), "spaces/openvoicelabs-qwen"),
+              ("Chatterbox TTS", os.getenv("HF_SPACE_TTS", "").strip(), "spaces/openvoicelabs-tts"),
+              ("Qwen TTS", os.getenv("HF_SPACE_QWEN", "").strip(), "spaces/openvoicelabs-qwen"),
+              ("ACE-Step 1.5 Music", os.getenv("HF_SPACE_MUSIC", "").strip() or "Earthaioa/openvoicelabs", "spaces/openvoicelabs-acestep"),
           ]
           configured = [(label, repo, folder) for label, repo, folder in targets if repo]
-          if not configured:
-              print("SKIPPED: no HF Spaces are configured. Create the Space repositories first, then set HF_SPACE_TTS and HF_SPACE_QWEN.")
-              raise SystemExit(0)
           if not token:
-              raise SystemExit("Missing GitHub Actions secret HF_TOKEN.")
+              raise SystemExit("Missing GitHub Actions secret HF_TOKEN. Add a Hugging Face write token to repository Actions secrets.")
           api = HfApi(token=token)
           for label, repo, folder in configured:
               try:
@@ -52,7 +56,7 @@ jobs:
                   folder_path=folder,
                   repo_id=repo,
                   repo_type="space",
-                  commit_message=f"Deploy {label} template",
+                  commit_message=f"Deploy {label} from OpenVoiceLabs GitHub",
                   ignore_patterns=["__pycache__/**", "*.pyc"],
               )
               print(f"DEPLOYED: {label} -> {repo}")
