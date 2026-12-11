@@ -347,3 +347,198 @@ body.auth-screen #pageContent{outline:0}
   .auth-card{padding:21px 18px}.auth-panel-footer{font-size:6px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* OPENVOICE LABS · LANDING PAGE 2.0 — product studio, localization, API and plans */
+.neo-brutal-home .marketing-brand-lockup,
+.neo-brutal-home .brand-wordmark{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+.neo-brutal-home .brand-logo-symbol{width:32px;height:32px;object-fit:contain;flex:none}
+.neo-brutal-home .brand-wordmark{font:950 18px/1 Manrope,Inter,sans-serif;letter-spacing:-.8px;color:var(--neo-ink)}
+.neo-brutal-home .brand-labs{color:#7354d8!important;font-weight:950!important}
+.neo-brutal-home .marketing-footer{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:23px clamp(18px,5vw,70px)}
+.neo-brutal-home .marketing-footer .marketing-brand{flex:none}
+.neo-brutal-home .marketing-footer>span{margin-right:auto}
+.neo-brutal-home .marketing-footer>div{display:flex;gap:15px;flex-wrap:wrap}
+.neo-brutal-home .marketing-footer a{color:var(--neo-ink);font-weight:800;text-decoration:none}
+.neo-brutal-home .marketing-footer a:hover{color:#7354d8}
+
+/* Hero product selector and Voice Studio card */
+.neo-brutal-home .product-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.neo-brutal-home .product-tab{min-width:0;min-height:43px;padding:10px 15px;border:1.5px solid var(--neo-ink);border-radius:7px;background:var(--neo-card);color:var(--neo-ink);font-size:10px;font-weight:900;box-shadow:3px 3px 0 #17171435;transition:transform .15s,box-shadow .15s,background .15s}
+.neo-brutal-home .product-tab.active{background:var(--neo-lime);box-shadow:4px 4px 0 var(--neo-ink);transform:translate(-1px,-1px)}
+.neo-brutal-home .product-tab:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--neo-ink)}
+.neo-brutal-home .product-panel{min-width:0;align-items:center;gap:clamp(20px,4vw,48px);padding:clamp(16px,2.6vw,28px);border:2px solid var(--neo-ink);border-radius:15px;background:var(--neo-card);box-shadow:7px 7px 0 var(--neo-ink)}
+.neo-brutal-home .product-panel-creative{background:#f0eaff}
+.neo-brutal-home .product-panel-agents{background:#e9f5ff}
+.neo-brutal-home .product-panel-api{background:#eff8d9}
+.neo-brutal-home .creative-demo,.neo-brutal-home .agent-demo,.neo-brutal-home .api-demo{min-width:0;overflow:hidden;padding:15px;border:2px solid var(--neo-ink);border-radius:11px;background:#fffdf8;box-shadow:4px 4px 0 var(--neo-ink)}
+.neo-brutal-home .demo-window-top{display:flex;align-items:center;justify-content:space-between;gap:9px;padding-bottom:11px;border-bottom:1.5px solid #17171444}
+.neo-brutal-home .demo-window-title{min-width:0;color:var(--neo-ink);font-size:9px;font-weight:950;letter-spacing:.7px}
+.neo-brutal-home .demo-window-status{color:#587b4a;font-size:8px;font-weight:900;white-space:nowrap}
+.neo-brutal-home .creative-demo-body{display:grid;gap:12px;padding-top:12px;min-width:0}
+.neo-brutal-home .voice-persona-presets,.neo-brutal-home .creative-voice-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;min-width:0}
+.neo-brutal-home [data-voice-persona]{min-width:0;min-height:36px;padding:7px 6px;border:1.3px solid var(--neo-ink);border-radius:6px;background:#f3eee4;color:var(--neo-ink);font-size:8px;font-weight:850;overflow-wrap:anywhere}
+.neo-brutal-home [data-voice-persona].active{background:var(--neo-lilac);box-shadow:2px 2px 0 var(--neo-ink)}
+.neo-brutal-home .demo-script{min-width:0;max-width:100%;margin:0;padding:13px;border:1.5px solid var(--neo-ink);border-radius:7px;background:#fff;color:var(--neo-ink);font:500 12px/1.6 "DM Sans",Inter,sans-serif;overflow-wrap:anywhere}
+.neo-brutal-home .creative-voice-meta{display:grid;gap:3px;min-width:0}
+.neo-brutal-home #creativeVoiceName{color:var(--neo-ink);font-size:10px;font-weight:950}
+.neo-brutal-home #creativeVoiceDescription{color:#716c62;font-size:8px;line-height:1.45;overflow-wrap:anywhere}
+.neo-brutal-home .creative-wave-wrap{min-width:0;padding:9px;border:1.5px solid var(--neo-ink);border-radius:7px;background:#f0eaff}
+.neo-brutal-home #creativeWaveCanvas{display:block;width:100%;max-width:100%;height:52px}
+.neo-brutal-home .creative-player-row{display:flex;align-items:center;gap:9px;min-width:0}
+.neo-brutal-home .demo-play{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border:1.5px solid var(--neo-ink);border-radius:7px;background:var(--neo-lime);color:var(--neo-ink);box-shadow:2px 2px 0 var(--neo-ink)}
+.neo-brutal-home #creativeScrubber{width:100%;min-width:0;accent-color:#7354d8}
+.neo-brutal-home #creativeVoiceDescription,.neo-brutal-home .creative-demo small{overflow-wrap:anywhere}
+.neo-brutal-home .creative-demo .demo-play:disabled{opacity:.65;cursor:wait}
+.neo-brutal-home .agent-chat-log{min-height:140px;max-height:205px;overflow:auto;display:grid;align-content:start;gap:8px;padding:10px;border:1.5px solid var(--neo-ink);border-radius:7px;background:#f3efff}
+.neo-brutal-home .agent-message{max-width:92%;padding:8px 10px;border:1px solid var(--neo-ink);border-radius:7px;background:#fff;color:var(--neo-ink);font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.neo-brutal-home .agent-message.user{justify-self:end;background:var(--neo-lime)}
+.neo-brutal-home .agent-message.bot{justify-self:start;background:#fff}
+.neo-brutal-home .agent-message p{margin:0}
+.neo-brutal-home .agent-chat-compose{display:flex;align-items:center;gap:7px;margin-top:9px;min-width:0}
+.neo-brutal-home .agent-chat-compose input{width:100%;min-width:0;height:40px;padding:9px 11px;border:1.5px solid var(--neo-ink);border-radius:6px;background:#fff;color:var(--neo-ink);font-size:10px}
+.neo-brutal-home .agent-chat-compose button{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1.5px solid var(--neo-ink);border-radius:6px;background:var(--neo-ink);color:var(--neo-lime);box-shadow:2px 2px 0 var(--neo-ink)}
+.neo-brutal-home .agent-chat-compose button:disabled{opacity:.55;cursor:wait}
+.neo-brutal-home .agent-demo-foot{margin-top:8px;color:#756f62;font-size:8px;line-height:1.45}
+
+/* OpenVoice Agents selector sizing — equal, compact, never stretched or clipped */
+.neo-brutal-home .agents-demo-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-top:1.5px solid #17171435;background:#f6f1e7}
+.neo-brutal-home .agents-persona-wrap{position:relative;min-width:0}
+.neo-brutal-home .agents-persona{width:100%;min-width:0;min-height:43px;display:flex;align-items:center;gap:9px;padding:7px 10px;border:1.5px solid var(--neo-ink);border-radius:7px;background:#fffdf8;color:var(--neo-ink);font-size:10px;font-weight:900;text-align:left;box-shadow:2px 2px 0 #17171435}
+.neo-brutal-home .agents-persona-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neo-brutal-home .agents-persona-avatar{width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center}
+.neo-brutal-home .agents-chevron{flex:none}
+.neo-brutal-home .agents-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(62px,1fr));gap:4px;min-width:136px;padding:4px;border:1.5px solid var(--neo-ink);border-radius:8px;background:#e8e1d5}
+.neo-brutal-home .agents-mode-switch button{min-width:0;min-height:34px;padding:7px 11px;border:1.5px solid transparent;border-radius:5px;background:transparent;color:#696359;font-size:9px;font-weight:950;white-space:nowrap}
+.neo-brutal-home .agents-mode-switch button.active{border-color:var(--neo-ink);background:var(--neo-lime);color:var(--neo-ink);box-shadow:2px 2px 0 var(--neo-ink)}
+.neo-brutal-home .agents-persona-menu{position:absolute;z-index:25;left:0;right:0;bottom:calc(100% + 8px);padding:6px;border:1.5px solid var(--neo-ink);border-radius:8px;background:#fffdf8;box-shadow:4px 4px 0 var(--neo-ink)}
+.neo-brutal-home .agents-persona-menu button{width:100%;display:grid;gap:3px;padding:9px;border:0;border-radius:5px;background:transparent;text-align:left;color:var(--neo-ink);font-size:9px;font-weight:900}
+.neo-brutal-home .agents-persona-menu button:hover{background:var(--neo-lilac)}
+.neo-brutal-home .agents-persona-menu small{color:#777267;font-size:8px}
+
+/* API quickstart: tabs, editor and the real Run example control */
+.neo-brutal-home .api-playground-card{min-width:0;overflow:hidden;border:2px solid var(--neo-ink);border-radius:13px;background:#fffdf8;box-shadow:6px 6px 0 var(--neo-ink)}
+.neo-brutal-home .api-playground-top,.neo-brutal-home .api-editor-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.neo-brutal-home .api-playground-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border-bottom:1.5px solid #17171430}
+.neo-brutal-home .api-kind-tabs,.neo-brutal-home .api-language-tabs{display:flex;gap:4px;flex-wrap:wrap;min-width:0;padding:4px;border:1px solid var(--neo-ink);border-radius:7px;background:#eee8dc}
+.neo-brutal-home .api-kind-tabs button,.neo-brutal-home .api-language-tabs button{min-width:0;min-height:31px;padding:6px 9px;border:1px solid transparent;border-radius:4px;background:transparent;color:#5b574f;font-size:8px;font-weight:900}
+.neo-brutal-home .api-kind-tabs button.active,.neo-brutal-home .api-language-tabs button.active{border-color:var(--neo-ink);background:var(--neo-lime);color:var(--neo-ink);box-shadow:1px 1px 0 var(--neo-ink)}
+.neo-brutal-home .api-editor{min-width:0;overflow:hidden;background:#1d1c25;color:#f6f0e5}
+.neo-brutal-home .api-editor-code{max-width:100%;max-height:280px;overflow:auto;margin:0;padding:14px;color:#efeaff;font:10px/1.6 "SFMono-Regular",Consolas,monospace;white-space:pre;tab-size:2}
+.neo-brutal-home .api-editor-top{padding:10px 12px;border-bottom:1px solid #ffffff25}
+.neo-brutal-home .api-editor-top small{color:#d4c9ff;font-size:8px;font-weight:900}
+.neo-brutal-home .api-editor-top button{padding:6px 9px;border:1px solid #fff;border-radius:5px;background:transparent;color:#fff;font-size:8px;font-weight:900}
+.neo-brutal-home .api-playground-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px}
+.neo-brutal-home .api-playground-footer>div{display:flex;gap:7px;flex-wrap:wrap}
+.neo-brutal-home .api-playground-footer button{min-height:35px;padding:8px 11px;border:1.5px solid var(--neo-ink);border-radius:6px;background:#fff;color:var(--neo-ink);font-size:8px;font-weight:900;box-shadow:2px 2px 0 #17171433}
+.neo-brutal-home .api-playground-footer .api-run-button{background:var(--neo-ink);color:var(--neo-lime)}
+.neo-brutal-home .api-playground-footer button:disabled{opacity:.6;cursor:wait}
+.neo-brutal-home .api-run-result{display:grid;gap:8px;overflow-wrap:anywhere;padding:0 12px 12px;color:#514c43;font-size:9px;line-height:1.55}
+.neo-brutal-home .api-run-result:empty{display:none}
+.neo-brutal-home .api-run-result audio{width:100%;max-width:100%}
+.neo-brutal-home .api-run-result a{width:max-content;max-width:100%;color:#5e45bc;font-weight:900}
+.neo-brutal-home .api-run-result ul{margin:0;padding-left:18px}
+.neo-brutal-home .api-run-result.is-error{color:#a63f31}
+
+/* Capability cards redesigned as three connected creative modules */
+.neo-brutal-home .capability-section{position:relative;isolation:isolate;padding:clamp(54px,8vw,94px) clamp(16px,5vw,70px);background:#1b1a20;color:#fffdf8}
+.neo-brutal-home .capability-heading{max-width:1160px;margin:0 auto 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.neo-brutal-home .capability-heading h2{max-width:620px;margin:10px 0 0;color:#fffdf8;font:950 clamp(30px,4.5vw,54px)/.98 Manrope,Inter,sans-serif;letter-spacing:-2.4px}
+.neo-brutal-home .capability-heading h2 em{font-style:normal;color:var(--neo-lime)}
+.neo-brutal-home .capability-heading>p{max-width:300px;margin:0;color:#c7c0d4;font-size:10px;line-height:1.7}
+.neo-brutal-home .capability-grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:stretch;gap:12px}
+.neo-brutal-home .capability-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:350px;overflow:hidden;padding:18px;border:1.5px solid #fff6;border-radius:12px;background:#f4f0e5;color:var(--neo-ink);box-shadow:5px 5px 0 #0008}
+.neo-brutal-home .capability-card:nth-child(2){background:#e9f4ff}
+.neo-brutal-home .capability-card:nth-child(3){background:#e8f4cf}
+.neo-brutal-home .capability-card.capability-large{background:#d9caff}
+.neo-brutal-home .capability-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#6d55c2;font-size:8px;font-weight:950;letter-spacing:1px}
+.neo-brutal-home .capability-art{position:relative;min-width:0;height:138px;display:flex;align-items:center;justify-content:center;margin:14px 0 18px;border:1.5px solid var(--neo-ink);border-radius:9px;background:#fdfbf5;overflow:hidden}
+.neo-brutal-home .voice-art{background:#e4d8ff}
+.neo-brutal-home .mini-orb{width:82px;height:82px;border:2px solid var(--neo-ink);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 9%,#d8fb65 10% 25%,#7459cf 55%,#30235d 100%);box-shadow:5px 5px 0 var(--neo-ink)}
+.neo-brutal-home .mini-wave{position:absolute;left:10%;right:10%;bottom:13px;height:24px;display:flex;align-items:center;justify-content:center;gap:3px}
+.neo-brutal-home .mini-wave i{width:3px;height:var(--wave,8px);border:1px solid var(--neo-ink);border-radius:2px;background:var(--neo-lime)}
+.neo-brutal-home .mini-wave i:nth-child(3n){--wave:18px}.neo-brutal-home .mini-wave i:nth-child(4n){--wave:12px}.neo-brutal-home .mini-wave i:nth-child(5n){--wave:21px}
+.neo-brutal-home .capability-art.code-art{justify-content:flex-start;flex-wrap:wrap;gap:5px;padding:18px;background:#211f29;color:#f0eaff;font:10px/1.5 monospace}
+.neo-brutal-home .capability-art.code-art b{color:var(--neo-lime)}
+.neo-brutal-home .capability-card h3{margin:0 0 8px;color:var(--neo-ink);font:950 18px/1.1 Manrope,Inter,sans-serif;letter-spacing:-.55px}
+.neo-brutal-home .capability-card p{margin:0 0 15px;color:#5f5a52;font-size:9px;line-height:1.65;overflow-wrap:anywhere}
+.neo-brutal-home .capability-card>button{align-self:flex-start;margin-top:auto;padding:9px 11px;border:1.5px solid var(--neo-ink);border-radius:6px;background:var(--neo-ink);color:var(--neo-lime);font-size:8px;font-weight:950;box-shadow:3px 3px 0 var(--neo-ink)}
+.neo-brutal-home .localize-demo{display:grid;gap:11px;min-width:0;margin:14px 0 18px;padding:12px;border:1.5px solid var(--neo-ink);border-radius:9px;background:#fff;box-shadow:3px 3px 0 #17171438}
+.neo-brutal-home .localize-language-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0;padding:4px;border:1px solid var(--neo-ink);border-radius:6px;background:#f0ece2}
+.neo-brutal-home .localize-language-tabs button{min-width:0;min-height:32px;padding:5px 4px;border:1px solid transparent;border-radius:4px;background:transparent;color:#666055;font-size:8px;font-weight:900;white-space:normal;overflow-wrap:anywhere}
+.neo-brutal-home .localize-language-tabs button.active{border-color:var(--neo-ink);background:var(--neo-lilac);color:var(--neo-ink);box-shadow:1px 1px 0 var(--neo-ink)}
+.neo-brutal-home #localizePreviewText{min-height:50px;margin:0;padding:10px;border-left:3px solid #7459cf;background:#f8f6ef;color:var(--neo-ink);font-size:12px;font-weight:750;line-height:1.55;overflow-wrap:anywhere}
+.neo-brutal-home .localize-demo-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.neo-brutal-home .localize-demo-footer small{min-width:0;color:#777166;font-size:7px;line-height:1.4;overflow-wrap:anywhere}
+.neo-brutal-home .localize-demo-footer button{flex:none;padding:7px 10px;border:1.5px solid var(--neo-ink);border-radius:5px;background:var(--neo-lime);color:var(--neo-ink);font-size:8px;font-weight:950}
+
+/* Plans: editorial header + more structured plan cards */
+.neo-brutal-home .pricing-section{position:relative;overflow:hidden;padding:clamp(55px,7vw,90px) clamp(16px,5vw,70px);border-top:2px solid var(--neo-ink);border-bottom:2px solid var(--neo-ink);background:#d6eaff;color:var(--neo-ink)}
+.neo-brutal-home .pricing-heading{position:relative;max-width:1160px;margin:0 auto 25px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 24px}
+.neo-brutal-home .pricing-heading h2{margin:10px 0 8px;color:var(--neo-ink);font:950 clamp(34px,5vw,57px)/.94 Manrope,Inter,sans-serif;letter-spacing:-2.6px}
+.neo-brutal-home .pricing-heading h2 em{font-style:normal;color:#6c51c1}
+.neo-brutal-home .pricing-heading>p{max-width:310px;margin:0 0 7px;color:#555d68;font-size:10px;line-height:1.65}
+.neo-brutal-home .pricing-toggle{display:flex;gap:4px;width:max-content;max-width:100%;padding:4px;border:1.5px solid var(--neo-ink);border-radius:7px;background:#fff;box-shadow:3px 3px 0 var(--neo-ink)}
+.neo-brutal-home .pricing-toggle button{min-height:34px;padding:7px 11px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--neo-ink);font-size:8px;font-weight:900}
+.neo-brutal-home .pricing-toggle button.active{border-color:var(--neo-ink);background:var(--neo-lime);box-shadow:1px 1px 0 var(--neo-ink)}
+.neo-brutal-home .pricing-disclaimer{grid-column:1/-1;color:#616776;font-size:8px}
+.neo-brutal-home .pricing-grid{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:12px}
+.neo-brutal-home .price-card,.neo-brutal-home .price-card.featured{position:relative;display:flex;flex-direction:column;min-width:0;padding:18px;border:2px solid var(--neo-ink);border-radius:11px;background:#fffdf8;color:var(--neo-ink);box-shadow:5px 5px 0 var(--neo-ink);transform:none}
+.neo-brutal-home .price-card.featured{background:#f0eaff;box-shadow:7px 7px 0 var(--neo-ink)}
+.neo-brutal-home .price-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.neo-brutal-home .price-top>span{padding:5px 7px;border:1px solid var(--neo-ink);border-radius:4px;background:var(--neo-lime);color:var(--neo-ink);font-size:8px;font-weight:950;letter-spacing:1px}
+.neo-brutal-home .price-top small{color:#777166;font-size:8px}
+.neo-brutal-home .price-amount{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;margin:17px 0 9px}
+.neo-brutal-home .price-amount strong{color:var(--neo-ink);font:950 36px/1 Manrope,Inter,sans-serif;letter-spacing:-1.8px}
+.neo-brutal-home .price-amount del{color:#999184;font-size:10px}
+.neo-brutal-home .price-amount span{flex-basis:100%;color:#777166;font-size:8px}
+.neo-brutal-home .price-description{min-height:40px;color:#686259;font-size:9px;line-height:1.55}
+.neo-brutal-home .price-button{width:100%;min-height:39px;margin:10px 0;padding:9px 11px;border:1.5px solid var(--neo-ink);border-radius:6px;background:var(--neo-ink);color:var(--neo-lime);font-size:9px;font-weight:950;box-shadow:3px 3px 0 var(--neo-ink)}
+.neo-brutal-home .price-button.secondary{background:#fffdf8;color:var(--neo-ink)}
+.neo-brutal-home .price-divider{height:1px;margin:7px 0 12px;background:#17171435}
+.neo-brutal-home .price-card>b{color:var(--neo-ink);font-size:8px}
+.neo-brutal-home .price-card ul{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.neo-brutal-home .price-card li{display:flex;gap:7px;color:#57534b;font-size:8px;line-height:1.45}
+.neo-brutal-home .price-card li:before{content:"✓";color:#4d7d3b;font-weight:950}
+.neo-brutal-home .pricing-extra-row{max-width:1160px;margin:16px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.neo-brutal-home .pricing-extra-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1.5px solid var(--neo-ink);border-radius:8px;background:#fffdf8;box-shadow:3px 3px 0 var(--neo-ink)}
+.neo-brutal-home .pricing-extra-card div{display:grid;gap:4px;min-width:0}
+.neo-brutal-home .pricing-extra-card b{color:var(--neo-ink);font-size:9px;font-weight:950}
+.neo-brutal-home .pricing-extra-card small{color:#777166;font-size:8px}
+.neo-brutal-home .pricing-extra-card button{flex:none;padding:8px 10px;border:1.5px solid var(--neo-ink);border-radius:5px;background:var(--neo-lilac);color:var(--neo-ink);font-size:8px;font-weight:950}
+
+@media(max-width:900px){
+  .neo-brutal-home .capability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .neo-brutal-home .capability-card:last-child{grid-column:1/-1;min-height:270px}
+  .neo-brutal-home .agents-demo-controls{grid-template-columns:minmax(0,1fr) auto}
+  .neo-brutal-home .pricing-grid{gap:9px}
+  .neo-brutal-home .price-card{padding:13px}
+}
+@media(max-width:650px){
+  .neo-brutal-home .marketing-brand-lockup{gap:7px}
+  .neo-brutal-home .brand-logo-symbol{width:29px;height:29px}
+  .neo-brutal-home .brand-wordmark{font-size:16px}
+  .neo-brutal-home .marketing-footer{align-items:flex-start;flex-direction:column;gap:14px}
+  .neo-brutal-home .marketing-footer>span{margin:0}
+  .neo-brutal-home .product-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .neo-brutal-home .product-tab{min-height:42px;padding:8px;font-size:8px}
+  .neo-brutal-home .product-tab:last-child{grid-column:1/-1}
+  .neo-brutal-home .product-panel{padding:13px;gap:16px}
+  .neo-brutal-home .voice-persona-presets,.neo-brutal-home .creative-voice-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .neo-brutal-home .agents-demo-controls{grid-template-columns:minmax(0,1fr);gap:8px}
+  .neo-brutal-home .agents-mode-switch{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+  .neo-brutal-home .agents-mode-switch button{min-height:38px}
+  .neo-brutal-home .capability-heading{display:grid;gap:12px}
+  .neo-brutal-home .capability-grid{grid-template-columns:1fr}
+  .neo-brutal-home .capability-card,.neo-brutal-home .capability-card:last-child{grid-column:auto;min-height:0}
+  .neo-brutal-home .capability-art{height:120px}
+  .neo-brutal-home .pricing-heading{grid-template-columns:1fr}
+  .neo-brutal-home .pricing-heading>p{max-width:100%}
+  .neo-brutal-home .pricing-grid{grid-template-columns:1fr;gap:13px}
+  .neo-brutal-home .price-card,.neo-brutal-home .price-card.featured{padding:16px}
+  .neo-brutal-home .pricing-extra-row{grid-template-columns:1fr}
+}
+@media(max-width:370px){
+  .neo-brutal-home .api-kind-tabs button,.neo-brutal-home .api-language-tabs button{padding:6px;font-size:7px}
+  .neo-brutal-home .localize-language-tabs button{font-size:7px}
+}
