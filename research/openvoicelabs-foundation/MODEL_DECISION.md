@@ -1,35 +1,43 @@
 # Tamil model decision — 11 December 2026
 
-## Decision
+## First baseline to evaluate
 
-Do not continue the Qwen3-TTS training notebook for Tamil. Keep the fetched Qwen3 0.6B Base files as an archived experiment only.
+Use AI4Bharat Indic-TTS as the first Tamil Nadu male/female baseline benchmark. Its official inference documentation explicitly lists Tamil's native region as Tamil Nadu and both male/female speakers. The repository describes FastPitch + HiFi-GAN systems trained jointly with male/female speakers. The Tamil release asset is ta.zip (~1.52 GB).
 
-Use AI4Bharat IndicF5 as the first Tamil inference benchmark because its model card explicitly lists Tamil and documents reference-audio + exact-reference-transcript conditioning. Evaluate it with one male and one female Tamil reference sample.
+The official inference sample selects speaker_name=male or speaker_name=female from one Tamil multi-speaker checkpoint. This directly matches the requested voice selector.
 
-Use AI4Bharat Rasa as the primary candidate source for Tamil male/female reference and training recordings, subject to the user accepting the gated dataset terms. The dataset card reports 29.94 hours / 19,871 female utterances and 26.18 hours / 16,790 male utterances for Tamil, CC-BY-4.0.
+The upstream repository is MIT-licensed. Before public or commercial redistribution of derived checkpoint weights, inspect the specific checkpoint and dataset notices in the downloaded release and preserve all applicable attribution. Do not assume the code licence alone resolves every model-data term.
 
-## Why not start training immediately?
+## Second benchmark
 
-The public IndicF5 training repository has a finetune_cli.py that declares a --pretrain argument, but the section that selects/loads the pre-trained checkpoint is commented out. Its code then constructs a DiT model and passes it to the Trainer without loading IndicF5 checkpoint weights. This is not a verified fine-tuning recipe.
+Keep AI4Bharat IndicF5 as a second reference-conditioned Tamil benchmark. Its inference API accepts target text, a reference audio clip, and the exact transcript for that clip. This may sound more natural or offer better voice similarity, but actual voice outputs must be compared by native listeners before a final selection.
 
-The Qwen3-TTS official recipe is not suitable for the requested target: it currently documents single-speaker fine-tuning, and Tamil is not in the official supported language list.
+The public IndicF5 finetune_cli.py has a --pretrain argument, but the code that loads the pre-trained checkpoint is commented out. Do not run that script as an IndicF5 fine-tuner as-is.
 
-Indic Parler-TTS supports Tamil, but the model-card speaker inventory is not consistent across its current and pretrained cards; one version lists no Tamil male speaker. It remains a secondary benchmark, not the selected male/female foundation.
+## Data candidate
 
-Indic-Speak lists Tamil and male/female speaker voices, but it has an additional Indic Open Model License. Public hosted API/service use can require written approval, so it is not the default OpenVoiceLabs website candidate.
+AI4Bharat Rasa is the primary candidate source for additional Tamil male/female training recordings, subject to gated access and licence terms. Its card documents Tamil Female 29.94 h / 19,871 utterances and Tamil Male 26.18 h / 16,790 utterances, CC-BY-4.0. Keep attribution and source identifiers; use the test split for held-out evaluation.
 
-## Training design target
+## Archived experiment
 
-A single multi-speaker system should be conditioned by the correct male or female speaker identity/reference. The project dataset is organised as two clean speaker partitions and two disjoint train/validation partitions. This data format is a project canonical format; a tested conversion adapter is required for any chosen trainer.
+Do not continue the Qwen3-TTS notebook for Tamil. Tamil is not in the official Qwen3-TTS supported-language list, and the documented current fine-tuning recipe is single-speaker. The 0.6B Base snapshot remains an archived non-Tamil experiment in the Foundation repository.
 
-Do not train on only one male and one female clip. The reference clips are for inference conditioning and voice smoke tests; a real training corpus must contain many hours of clean utterances and exact transcripts.
+## Fine-tuning direction (not yet cleared to run)
 
-## Next release gates
+Indic-TTS main.py exposes a pretrained_checkpoint_path option and partially copies matching tensor weights into a FastPitch model. This is a more promising initialization path than the current public IndicF5 fine-tuning CLI. Before training we must verify:
+1. exact Tamil FastPitch and HiFi-GAN checkpoint contents;
+2. checkpoint speaker-ID mapping for male/female;
+3. FastPitch model/config dimensions and copied/missed tensors;
+4. dataset conversion to wavs-22k plus metadata_train.csv / metadata_test.csv;
+5. small-batch T4 memory use and successful checkpoint reload/inference.
 
-1. The user accepts access to IndicF5 and Rasa on Hugging Face.
-2. The preflight notebook extracts male and female Tamil references without downloading the full Rasa corpus.
-3. IndicF5 generates and a native Tamil listener approves the voice/pronunciation quality.
-4. A compatible trainer and exact base-checkpoint loading path are tested independently on a small subset.
-5. Full train/validation data pass the strict manifest and audio validator.
-6. A short GPU training run produces a checkpoint that reloads and passes held-out audio tests.
-7. Only then may OpenVoice M1 be called trained or published as a model release.
+The upstream TTS/Trainer stack requires Python below 3.11, so use a dedicated Python 3.10 virtual environment and do not replace Colab's system CUDA packages.
+
+## Release gates
+
+1. Both male and female baseline outputs are generated from the published Tamil checkpoint.
+2. A Tamil-native listener approves pronunciation, naturalness and pacing.
+3. Training data are legally cleared, balanced, and held-out IDs are disjoint.
+4. Fine-tuning is verified on a small subset, preserving the original speaker mapping.
+5. A short GPU run yields a checkpoint that reloads and passes held-out tests.
+6. Only then may OpenVoice M1 be called trained or published.

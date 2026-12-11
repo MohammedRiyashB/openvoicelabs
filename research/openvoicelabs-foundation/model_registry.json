@@ -1,21 +1,55 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "project": "OpenVoiceLabs Foundation",
   "student_target": {
     "name": "OpenVoice M1",
-    "target_languages": ["ta"],
-    "target_speakers": ["tamil_male", "tamil_female"],
+    "target_languages": [
+      "ta"
+    ],
+    "target_speakers": [
+      "male",
+      "female"
+    ],
     "regional_style": "Tamil Nadu conversational Tamil",
-    "baseline_candidate": "ai4bharat/IndicF5",
-    "training_recipe": null,
+    "baseline_candidate": "AI4Bharat/Indic-TTS Tamil FastPitch + HiFi-GAN",
+    "secondary_benchmark": "ai4bharat/IndicF5",
+    "training_recipe": "AI4Bharat/Indic-TTS main.py pretrained_checkpoint_path (pending checkpoint, speaker-map and T4 validation)",
     "status": "not-trained",
     "blockers": [
-      "gated model and dataset access",
-      "pretrained-checkpoint-compatible training implementation not yet verified",
-      "speaker-balanced train/validation manifests not uploaded"
+      "Tamil checkpoint contents and speaker ID mapping must be inspected",
+      "Training data access and licence clearance",
+      "T4 fine-tuning subset smoke test",
+      "Held-out male/female Tamil native evaluation"
     ]
   },
   "sources": [
+    {
+      "name": "indic_tts_tamil",
+      "repo_id": "AI4Bharat/Indic-TTS",
+      "revision": "ad2461c22c373f89a140c5d9fb617b101219bdad",
+      "checkpoint_release": "v1-checkpoints-release/ta.zip",
+      "checkpoint_bytes": 1520799925,
+      "license": "MIT repository code; review checkpoint/data notices separately",
+      "gated": false,
+      "role": "primary_tamil_nadu_male_female_baseline_and_potential_finetune_base",
+      "notes": "Official inference docs state Tamil native region Tamil Nadu and male/female speakers; FastPitch + HiFi-GAN jointly trained."
+    },
+    {
+      "name": "indicf5",
+      "repo_id": "ai4bharat/IndicF5",
+      "license": "mit",
+      "gated": true,
+      "role": "secondary_tamil_reference_conditioned_benchmark",
+      "notes": "Inference takes text, reference audio and exact reference transcript. Public finetune_cli.py currently does not load its advertised pretrain checkpoint."
+    },
+    {
+      "name": "rasa_tamil_dataset",
+      "repo_id": "ai4bharat/Rasa",
+      "license": "cc-by-4.0",
+      "gated": true,
+      "role": "candidate_tamil_male_female_training_and_evaluation_data",
+      "notes": "Tamil Female 29.94 h / 19,871 utterances; Tamil Male 26.18 h / 16,790 utterances. Preserve attribution, source IDs and source split."
+    },
     {
       "name": "qwen3_tts_base",
       "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
@@ -24,56 +58,23 @@
       "gated": false,
       "role": "archived_non_tamil_experiment",
       "approx_bytes": 2511637364,
-      "notes": "Official language list does not include Tamil; official fine-tuning recipe is single-speaker."
-    },
-    {
-      "name": "indicf5",
-      "repo_id": "ai4bharat/IndicF5",
-      "revision": "main-at-audit-time",
-      "license": "mit",
-      "gated": true,
-      "role": "tamil_reference_conditioned_baseline_candidate",
-      "approx_bytes": 1405840389,
-      "notes": "Tamil supported; inference requires reference audio and its exact transcript. Do not use the current public finetune_cli.py without fixing and testing pretrained weight loading."
-    },
-    {
-      "name": "rasa_tamil_dataset",
-      "repo_id": "ai4bharat/Rasa",
-      "revision": "main-at-audit-time",
-      "license": "cc-by-4.0",
-      "gated": true,
-      "role": "candidate_tamil_male_female_training_and_evaluation_data",
-      "approx_bytes": null,
-      "notes": "Tamil Female and Male collections documented separately; retain attribution, source IDs and access terms."
+      "notes": "Tamil is not in the official supported-language list; current documented fine-tuning is single-speaker."
     },
     {
       "name": "indic_parler_tts",
       "repo_id": "ai4bharat/indic-parler-tts",
-      "revision": "main-at-audit-time",
       "license": "apache-2.0",
       "gated": true,
-      "role": "secondary_tamil_voice_benchmark",
-      "approx_bytes": 3753117163,
-      "notes": "Tamil is supported, but model-card speaker tables vary by checkpoint/version; verify actual male/female speaker coverage before selecting."
+      "role": "secondary_research_alternative",
+      "notes": "Tamil supported but published speaker tables vary by checkpoint/version."
     },
     {
       "name": "indic_speak",
       "repo_id": "bodhan-ai/indic-speak",
-      "revision": "main-at-audit-time",
       "license": "other",
       "gated": true,
       "role": "research_only_alternative",
-      "approx_bytes": 7325878240,
-      "notes": "Tamil and native voice inventory are listed, but hosted-service use has additional written-approval/licence conditions; do not deploy without legal review."
-    },
-    {
-      "name": "kokoro",
-      "repo_id": "hexgrad/Kokoro-82M",
-      "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
-      "license": "apache-2.0",
-      "gated": false,
-      "role": "architecture_and_quality_reference",
-      "approx_bytes": 1234555949
+      "notes": "Large 3.3B checkpoint and separate license/hosted-service conditions; not selected for public endpoint without legal review."
     },
     {
       "name": "chatterbox",
@@ -81,16 +82,15 @@
       "revision": "ab55923c27757c90cfcc407baa57dc25a7d25217",
       "license": "mit",
       "gated": false,
-      "role": "architecture_and_quality_reference",
-      "approx_bytes": 23651094553,
-      "notes": "Its current multilingual language map has no Tamil."
+      "role": "non_tamil_architecture_reference",
+      "notes": "Current multilingual language map does not include Tamil."
     }
   ],
   "policy": {
     "never_merge_incompatible_raw_weights": true,
     "teacher_distillation_requires_terms_and_dataset_clearance": true,
     "require_source_attribution": true,
-    "require_separate_male_female_reference_audio": true,
+    "require_separate_male_female_preview_evaluation": true,
     "require_train_validation_source_id_disjointness": true,
     "release_requires_all_gates": true
   }

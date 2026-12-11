@@ -6,6 +6,9 @@ on:
     paths:
       - "research/openvoicelabs-foundation/**"
       - "tests/test_tamil_*.py"
+      - "tests/test_indic_tts_*.py"
+      - "tests/test_space_template_contract.py"
+      - "spaces/openvoicelabs-*/**"
       - ".github/workflows/openvoicelabs-model-ci.yml"
   pull_request:
     paths:
@@ -31,4 +34,4 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q research/openvoicelabs-foundation
       - name: Run two-speaker dataset and notebook tests
-        run: pytest -q tests/test_tamil_dataset_validator.py tests/test_tamil_notebook_contract.py
+        run: pytest -q tests/test_tamil_dataset_validator.py tests/test_tamil_notebook_contract.py tests/test_indic_tts_notebook_contract.py tests/test_space_template_contract.py
