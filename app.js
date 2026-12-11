@@ -2305,13 +2305,19 @@
     if(turnWrap&&!turnWrap.dataset.openVoiceBound){
       turnWrap.dataset.openVoiceBound="true";
       turnWrap.addEventListener("input",event=>{
-        const card=event.target.closest("[data-turn-id]");
         if(event.target.id==="ttsText"){state.ttsText=event.target.value;updateTtsEditor();return;}
+        const textarea=event.target.closest("[data-tts-turn-text]");
+        if(!textarea)return;
+        const card=textarea.closest(".tts-speaker-turn");
         if(!card)return;
         const turn=state.ttsTurns.find(item=>item.id===card.dataset.turnId);
-        if(turn&&event.target.matches("[data-tts-turn-text]"))turn.text=event.target.value;
-        const overlay=card.querySelector("[data-tts-turn-backdrop]");
-        if(overlay){overlay.innerHTML=renderTtsTagBackdrop(event.target.value);overlay.scrollTop=event.target.scrollTop;overlay.scrollLeft=event.target.scrollLeft;}
+        if(turn)turn.text=textarea.value;
+        const overlay=textarea.parentElement.querySelector("[data-tts-turn-backdrop]");
+        if(overlay){
+          overlay.innerHTML=renderTtsTagBackdrop(textarea.value);
+          overlay.scrollTop=textarea.scrollTop;
+          overlay.scrollLeft=textarea.scrollLeft;
+        }
         updateTtsEditor();
       });
       turnWrap.addEventListener("scroll",event=>{
@@ -2885,6 +2891,12 @@ async function sendAgentChat(event){
     }
   }
   document.addEventListener("click",e=>{
+    const autoTagMenu=$("#ttsAutoTagMenu");
+    if(autoTagMenu&&!e.target.closest(".tts-auto-tag-wrap")){
+      autoTagMenu.hidden=true;
+      state.ttsAutoTagMenuOpen=false;
+      document.querySelector('[data-action="tts-auto-tag-menu"]')?.setAttribute("aria-expanded","false");
+    }
     const scrollLink=e.target.closest("[data-scroll]");
     if(scrollLink){
       e.preventDefault();
@@ -2980,13 +2992,29 @@ async function sendAgentChat(event){
         betrayal:"[hurt] I trusted you with the one thing I could never replace. [pause] I only wish you had told me the truth.",
         laugh:"Wait… you really thought that would work? [laughs] I have to admit, I did not see that coming.",
         predicament:"[tense, whispering] Stay close. Keep your voice down. We have one chance to get this right.",
-        mystery:"[softly] At the end of the hallway, a light was still glowing. Nobody had lived in that house for years.",
-        overlap:"[urgent] We need to leave before they come back. [calm but firm] Not until we find what we came for."
+        mystery:"[softly] At the end of the hallway, a light was still glowing. Nobody had lived in that house for years."
       };
-      const sample=samples[promptPreset.dataset.ttsPreset]||"";
-      if(state.ttsTurns.length){state.ttsTurns=[];state.ttsText=sample;refreshTtsDialogueEditor();}
-      else{state.ttsText=sample;updateTtsEditor();}
-      $("#ttsText")?.focus({preventScroll:true});
+      if(promptPreset.dataset.ttsPreset==="overlap"){
+        const id="turn-"+Date.now();
+        state.ttsText="";
+        state.ttsTurns=[
+          {id:id+"-1",text:"[urgent] We need to leave before they come back.",style:"energetic",speaker:1},
+          {id:id+"-2",text:"[calm but firm] Not until we find what we came for.",style:"professional",speaker:2}
+        ];
+        refreshTtsDialogueEditor(state.ttsTurns[1].id);
+      }else{
+        const sample=samples[promptPreset.dataset.ttsPreset]||"";
+        if(state.ttsTurns.length){
+          const current=document.activeElement?.closest(".tts-speaker-turn")?.dataset.turnId;
+          const target=state.ttsTurns.find(turn=>turn.id===current)||state.ttsTurns[0];
+          target.text=sample;
+          refreshTtsDialogueEditor(target.id);
+        }else{
+          state.ttsText=sample;
+          updateTtsEditor();
+        }
+        $("#ttsText")?.focus({preventScroll:true});
+      }
       $("#ttsDialogueEditor")?.scrollIntoView({behavior:"smooth",block:"nearest"});
       return;
     }
