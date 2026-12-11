@@ -383,9 +383,39 @@ app.get("/api/health", (_req, res) => res.json({
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
     ttsProviders: ["OpenVoiceLabs Chatterbox Multilingual V3", "OpenVoiceLabs Qwen3-TTS 0.6B", "AI4Bharat IndicF5", "Svara TTS", "OpenRouter Free TTS"],
+    ttsSpaces: {
+      chatterbox: CHATTERBOX_SPACE,
+      qwen: QWEN_SPACE
+    },
     languageCount: Object.keys(LANGUAGE_NAMES).length
   }
 }));
+
+// Public, read-only connectivity check for the two configured Hugging Face Gradio Spaces.
+app.get("/api/health/tts-spaces", async (_req, res) => {
+  const spaces = [
+    { provider: "chatterbox", id: CHATTERBOX_SPACE },
+    { provider: "qwen", id: QWEN_SPACE }
+  ];
+  const checks = await Promise.all(spaces.map(async (space) => {
+    const host = space.id.toLowerCase().replace("/", "-") + ".hf.space";
+    try {
+      const upstream = await fetch("https://" + host + "/config", {
+        signal: AbortSignal.timeout(12000)
+      });
+      const config = await upstream.json().catch(() => null);
+      const connected = upstream.ok && Array.isArray(config?.components);
+      return { provider: space.provider, space: space.id, connected, httpStatus: upstream.status };
+    } catch {
+      return { provider: space.provider, space: space.id, connected: false, httpStatus: 0 };
+    }
+  }));
+  const connected = checks.every((item) => item.connected);
+  res.status(connected ? 200 : 503).json({
+    status: connected ? "connected" : "partial",
+    spaces: checks
+  });
+});
 
 // Live, read-only probe: verifies the Render secret authenticates with OpenRouter
 // and that OpenRouter currently lists at least one free text-to-speech model.
