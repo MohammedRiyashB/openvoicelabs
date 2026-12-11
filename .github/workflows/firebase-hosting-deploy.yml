@@ -186,7 +186,9 @@ jobs:
               !ttsTemplate.includes('fish-audio/s3-pro:free') ||
               !ttsTemplate.includes('Language auto-detect') ||
               !ttsTemplate.includes('tts-classic-layout') ||
-              !ttsTemplate.includes('Fish Audio S3 Pro') ||
+              ttsTemplate.includes('Fish Audio S3 Pro') ||
+              ttsTemplate.includes('tts-classic-model-lockup') ||
+              !ttsTemplate.includes('id="ttsOutputStatus"') ||
               !app.includes('language:"auto"') ||
               !ttsTemplate.includes('Explore voices')) {
             fail("TTS must show one voice-style picker and automatically choose its free speech model and detected language.");
