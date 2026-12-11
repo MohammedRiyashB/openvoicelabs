@@ -1,0 +1,36 @@
+{
+  "model_name": "OpenVoiceLabs-Foundation",
+  "model_version": "0.1.0-dev",
+  "status": "architecture_scaffold",
+  "sample_rate": 24000,
+  "audio_channels": 1,
+  "text_frontend": {
+    "normalization": true,
+    "language_detection": "explicit_or_detect",
+    "phonemizer": "language_specific_with_grapheme_fallback"
+  },
+  "conditioning": {
+    "speaker_reference_audio": true,
+    "style_prompt": true,
+    "emotion_control": "planned",
+    "multi_speaker_dialogue": "planned"
+  },
+  "speech_model": {
+    "family": "to_be_selected_after_baseline_benchmark",
+    "acoustic_representation": "discrete_audio_tokens",
+    "streaming": "planned"
+  },
+  "decoder": {
+    "family": "pluggable_neural_audio_decoder",
+    "streaming_chunks": "planned"
+  },
+  "training": {
+    "base_checkpoint": null,
+    "dataset_manifest": null,
+    "seed": 42
+  },
+  "release": {
+    "weights_available": false,
+    "production_ready": false
+  }
+}
