@@ -176,9 +176,9 @@
     {name:"Podcast episode 08",type:"Voice changer",date:"Dec 08 · 11:06 AM",status:"Draft",glyph:"⌁",color:"ic-mint"},
     {name:"Studio notes",type:"Speech to text",date:"Dec 06 · 8:34 PM",status:"Ready",glyph:"≋",color:"ic-blue"}
   ];
-  const pageNames = {home:"Home",apphome:"Home",studio:"Studio",text:"Text to Speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",apps:"Apps",agents:"Agents",projects:"Projects",api:"API connections",usage:"Usage & billing",settings:"Settings",media:"Image & video",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in",signup:"Sign up"};
+  const pageNames = {home:"Home",apphome:"Home",studio:"Studio",text:"Text to Speech",dialogue:"Text to dialogue",dubbing:"Dubbing",soundfx:"Sound effects",music:"Music",changer:"Voice changer",transcribe:"Speech to text",isolator:"Voice isolator",voicedesign:"Voice design",clone:"Voice cloning",voices:"Voice library",myvoices:"My voices",apps:"Apps",agents:"Agents",projects:"Projects",api:"API connections",usage:"Usage & billing",settings:"Settings",align:"Forced alignment",remix:"Voice remix",pronunciation:"Pronunciation",realtime:"Realtime playground",audionative:"Audio Native",signin:"Sign in",signup:"Sign up"};
   const languages = ["Tamil","English","Hindi","Telugu","Malayalam","Kannada","Bengali","Marathi","Spanish","French","German","Japanese","Korean","Arabic","Portuguese"];
-  const appRouteSlugs = {apphome:"",apps:"apps",studio:"studio",text:"text-to-speech",dialogue:"text-to-dialogue",dubbing:"dubbing",soundfx:"sound-effects",music:"music",changer:"voice-changer",transcribe:"speech-to-text",isolator:"voice-isolator",voicedesign:"voice-design",clone:"voice-cloning",voices:"voice-library",myvoices:"my-voices",agents:"agents",projects:"projects",api:"api-keys",usage:"usage-billing",settings:"settings",media:"image-video",align:"forced-alignment",remix:"voice-remix",pronunciation:"pronunciation",realtime:"realtime-playground",audionative:"audio-native"};
+  const appRouteSlugs = {apphome:"",apps:"apps",studio:"studio",text:"text-to-speech",dialogue:"text-to-dialogue",dubbing:"dubbing",soundfx:"sound-effects",music:"music",changer:"voice-changer",transcribe:"speech-to-text",isolator:"voice-isolator",voicedesign:"voice-design",clone:"voice-cloning",voices:"voice-library",myvoices:"my-voices",agents:"agents",projects:"projects",api:"api-keys",usage:"usage-billing",settings:"settings",align:"forced-alignment",remix:"voice-remix",pronunciation:"pronunciation",realtime:"realtime-playground",audionative:"audio-native"};
   const routePaths = {home:"/",signin:"/app/sign-in",signup:"/app/sign-up"};
   Object.entries(appRouteSlugs).forEach(([page,slug]) => { routePaths[page] = "/home/apps/" + slug; });
   function resolvePageFromPath(pathname) {
@@ -526,7 +526,6 @@
       ["music","Generate music","Explore a soundtrack or musical idea.","music"],
       ["soundfx","Create sound effects","Shape audio from a written description.","megaphone"],
       ["changer","Change a voice","Transform an existing voice recording.","waveform"],
-      ["media","Create an image","Prepare a visual concept or campaign.","image"],
       ["agents","Build a voice agent","Prototype a conversational voice experience.","messages"]
     ];
     return '<div class="ovl-home">' +
@@ -536,7 +535,7 @@
         '<form class="ovl-prompt-card" id="homePromptForm">' +
           '<label class="sr-only" for="homePrompt">Describe what you want to create</label>' +
           '<textarea id="homePrompt" rows="2" placeholder="Create a product ad with voiceover..." maxlength="5000"></textarea>' +
-          '<input id="homeAttachment" type="file" accept="audio/*,video/*,image/*,.txt,.pdf" hidden>' +
+          '<input id="homeAttachment" type="file" accept="audio/*,.txt,.pdf" hidden>' +
           '<div class="ovl-prompt-tools">' +
             '<div class="ovl-prompt-left"><button class="ovl-add-file" type="button" data-action="home-attach" aria-label="Attach a file">+</button><span class="ovl-prompt-file-name" id="homeFileName"></span></div>' +
             '<div class="ovl-prompt-right">' +
@@ -546,15 +545,13 @@
                   '<span class="ovl-mode-trigger-icon" id="homePromptModeIcon">'+ttsIcon("waveform",17)+'</span><span class="ovl-mode-trigger-label" id="homePromptModeLabel">Speech</span><span class="ovl-mode-trigger-chevron" aria-hidden="true">⌄</span>' +
                 '</button>' +
                 '<select id="homePromptTool" class="ovl-home-mode-source" data-compact-select="true" tabindex="-1" aria-hidden="true">' +
-                  '<option value="text">Speech</option><option value="music">Music</option><option value="clone">Voice Clone</option><option value="image">Image</option><option value="video">Video</option><option value="dubbing">Dubbing</option><option value="agents">Avatar / Agent</option>' +
+                  '<option value="text">Speech</option><option value="music">Music</option><option value="clone">Voice Clone</option><option value="dubbing">Dubbing</option><option value="agents">Avatar / Agent</option>' +
                 '</select>' +
                 '<div class="ovl-home-mode-menu" id="homePromptModeMenu" role="menu" aria-label="Choose creation type" hidden>' +
                   '<div class="ovl-home-mode-menu-heading"><span>CREATE WITH OPENVOICE</span><small>CHOOSE A MODE</small></div>' +
                   '<button type="button" role="menuitemradio" aria-checked="true" class="is-selected" data-home-tool-option="text"><span class="ovl-home-mode-item-icon is-lilac">'+ttsIcon("waveform",18)+'</span><span class="ovl-home-mode-item-copy"><b>Speech</b><small>Natural, expressive voice</small></span><span class="ovl-home-mode-check">✓</span></button>' +
                   '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="music"><span class="ovl-home-mode-item-icon is-mint">'+ttsIcon("music",18)+'</span><span class="ovl-home-mode-item-copy"><b>Music</b><small>Create a soundtrack or track</small></span><span class="ovl-home-mode-check">✓</span></button>' +
                   '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="clone"><span class="ovl-home-mode-item-icon is-blue">'+ttsIcon("clone",18)+'</span><span class="ovl-home-mode-item-copy"><b>Voice Clone</b><small>Build a voice from a sample</small></span><span class="ovl-home-mode-check">✓</span></button>' +
-                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="image"><span class="ovl-home-mode-item-icon is-coral">'+ttsIcon("image",18)+'</span><span class="ovl-home-mode-item-copy"><b>Image</b><small>Generate a visual concept</small></span><span class="ovl-home-mode-check">✓</span></button>' +
-                  '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="video"><span class="ovl-home-mode-item-icon is-lilac">'+ttsIcon("video",18)+'</span><span class="ovl-home-mode-item-copy"><b>Video</b><small>Shape a moving scene</small></span><span class="ovl-home-mode-check">✓</span></button>' +
                   '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="dubbing"><span class="ovl-home-mode-item-icon is-blue">'+ttsIcon("captions",18)+'</span><span class="ovl-home-mode-item-copy"><b>Dubbing</b><small>Adapt speech across languages</small></span><span class="ovl-home-mode-check">✓</span></button>' +
                   '<button type="button" role="menuitemradio" aria-checked="false" data-home-tool-option="agents"><span class="ovl-home-mode-item-icon is-mint">'+ttsIcon("messages",18)+'</span><span class="ovl-home-mode-item-copy"><b>Avatar / Agent</b><small>Build a talking assistant</small></span><span class="ovl-home-mode-check">✓</span></button>' +
                 '</div>' +
@@ -568,8 +565,6 @@
           '<button class="ovl-shortcut" data-page="text"><span class="ovl-shortcut-icon ovl-shortcut-speech">'+ttsIcon("waveform",22)+'</span><span>Speech</span></button>' +
           '<button class="ovl-shortcut" data-page="music"><span class="ovl-shortcut-icon">'+ttsIcon("music",22)+'</span><span>Music</span></button>' +
           '<button class="ovl-shortcut" data-page="clone"><span class="ovl-shortcut-icon">'+ttsIcon("clone",22)+'</span><span>Voice Clone</span></button>' +
-          '<button class="ovl-shortcut" data-page="media"><span class="ovl-shortcut-icon">'+ttsIcon("image",22)+'</span><span>Image</span></button>' +
-          '<button class="ovl-shortcut" data-page="media"><span class="ovl-shortcut-icon">'+ttsIcon("video",22)+'</span><span>Video</span></button>' +
           '<button class="ovl-shortcut" data-page="dubbing"><span class="ovl-shortcut-icon">'+ttsIcon("captions",22)+'</span><span>Dubbing</span></button>' +
           '<button class="ovl-shortcut" data-page="agents"><span class="ovl-shortcut-icon">'+ttsIcon("messages",22)+'</span><span>Avatar</span></button>' +
           '<button class="ovl-shortcut ovl-shortcut-more" type="button" data-action="home-more" aria-expanded="false"><span class="ovl-shortcut-icon">'+ttsIcon("more",22)+'</span><span>More</span></button>' +
@@ -605,13 +600,12 @@
       event.preventDefault();
       const prompt=$("#homePrompt")?.value.trim()||"";
       const kind=$("#homePromptTool")?.value||"text";
-      const routes={text:"text",music:"music",clone:"clone",image:"media",video:"media",dubbing:"dubbing",agents:"agents"};
+      const routes={text:"text",music:"music",clone:"clone",dubbing:"dubbing",agents:"agents"};
       const target=routes[kind]||"text";
       if(!prompt && kind!=="clone"){toast("Describe what you would like to create first.");$("#homePrompt")?.focus();return;}
       navigate(target);
-      const field=$("#ttsText")||$("#workspacePrompt")||$("#mediaPrompt")||$("#agentInstructions");
+      const field=$("#ttsText")||$("#workspacePrompt")||$("#agentInstructions");
       if(field && prompt){field.value=prompt;field.dispatchEvent(new Event("input",{bubbles:true}));}
-      if(kind==="video"){const video=document.querySelector('[data-media-mode="video"]');video?.click();}
       if(state.homeAttachment){toast("Your file is selected. Add it in the upload area of the opened tool.");}
     });
     $("#homeAttachment")?.addEventListener("change",event=>{
@@ -633,7 +627,7 @@
     const fullName=user?.displayName||user?.email?.split("@")[0]||"OpenVoice member";
     const email=user?.email||"Signed-in workspace";
     const initial=(fullName.trim().charAt(0)||"O").toUpperCase();
-    const navIconNames={"Text to Speech":"waveform","Voice Creation":"sparkle","Sound Effects":"megaphone","Image & Video":"image","Voice Isolator":"waveform","Voice Changer":"waveform","Music":"music","Speech to Text":"captions","Dubbing":"captions","Templates & Apps":"grid","Audio Native":"messages","Productions":"layers","Agents":"messages","Voice Cloning":"clone","Voice Library":"clone","Projects":"clock","MCP and API":"settings"};
+    const navIconNames={"Text to Speech":"waveform","Voice Creation":"sparkle","Sound Effects":"megaphone","Voice Isolator":"waveform","Voice Changer":"waveform","Music":"music","Speech to Text":"captions","Dubbing":"captions","Templates & Apps":"grid","Audio Native":"messages","Productions":"layers","Agents":"messages","Voice Cloning":"clone","Voice Library":"clone","Projects":"clock","MCP and API":"settings"};
     const nav=(page,label,icon)=>'<button type="button" class="ovl-nav-link ' + (state.page===page?'active':'') + '" data-page="' + page + '" ' + (state.page===page?'aria-current="page"':'') + '><span class="ovl-nav-icon">' + (navIconNames[label]?ttsIcon(navIconNames[label],17):icon) + '</span><span>' + label + '</span></button>';
     return '<div class="ovl-app-layout">' +
       '<button class="ovl-sidebar-scrim" id="ovlSidebarScrim" type="button" data-action="sidebar-close" aria-label="Close navigation" hidden></button>' +
@@ -641,7 +635,7 @@
         '<div class="ovl-sidebar-head"><a href="/home/apps/" data-page="apphome" class="ovl-brand"><img class="ovl-brand-logo" src="/openvoicelabs-icon-64.png" alt=""><strong>OpenVoice<span class="brand-labs">Labs</span></strong></a><button type="button" class="ovl-sidebar-close" data-action="sidebar-close" aria-label="Close navigation">×</button></div>' +
         '<div class="ovl-workspace-switch"><span class="ovl-workspace-avatar">' + escapeHtml(initial) + '</span><span><b>Personal workspace</b><small>Free plan</small></span><span class="ovl-workspace-chevron">⌄</span></div>' +
         '<div class="ovl-side-label">PINNED</div><nav class="ovl-side-nav">' +
-          nav("text","Text to Speech","≋")+nav("voicedesign","Voice Creation","♩")+nav("soundfx","Sound Effects","✳")+nav("media","Image & Video","▧")+nav("isolator","Voice Isolator","◌")+nav("changer","Voice Changer","◉")+nav("music","Music","♫")+nav("transcribe","Speech to Text","▤")+nav("dubbing","Dubbing","文")+
+          nav("text","Text to Speech","≋")+nav("voicedesign","Voice Creation","♩")+nav("soundfx","Sound Effects","✳")+nav("isolator","Voice Isolator","◌")+nav("changer","Voice Changer","◉")+nav("music","Music","♫")+nav("transcribe","Speech to Text","▤")+nav("dubbing","Dubbing","文")+
           '<button type="button" class="ovl-nav-link ovl-more-nav" data-action="sidebar-more" aria-expanded="' + (state.sidebarMoreOpen?'true':'false') + '"><span class="ovl-nav-icon">' + ttsIcon("more",17) + '</span><span>More tools</span><b>' + (state.sidebarMoreOpen?'⌃':'›') + '</b></button>' +
           '<div class="ovl-side-subnav" id="ovlMoreLinks" ' + (state.sidebarMoreOpen?'':'hidden') + '>' + nav("apps","Templates & Apps","✣")+nav("audionative","Audio Native","◈")+nav("studio","Productions","▤")+nav("agents","Agents","✧")+nav("clone","Voice Cloning","◉")+nav("voices","Voice Library","♧")+nav("projects","Projects","▣") + '</div>' +
         '</nav>' +
@@ -1417,7 +1411,7 @@
 
   function appsPage() {
     const groups = [
-      {title:"Create",desc:"Make speech, music and creative audio.",items:[["text","Text to speech","Turn a script into natural-sounding speech.","TTS","voice"],["dialogue","Text to dialogue","Build conversations with multiple speakers.","DIALOGUE","dialogue"],["dubbing","Dubbing","Localize video and audio into other languages.","DUB","dubbing"],["studio","Studio","Arrange and refine complete audio projects.","STUDIO","studio"],["soundfx","Sound effects","Create sound ideas from a written prompt.","SFX","sound"],["music","Music","Explore original music and soundtrack workflows.","MUSIC","music"],["media","Image & video","Shape visual concepts alongside your voice work.","VISUAL","media"]]},
+      {title:"Create",desc:"Make speech, music and creative audio.",items:[["text","Text to speech","Turn a script into natural-sounding speech.","TTS","voice"],["dialogue","Text to dialogue","Build conversations with multiple speakers.","DIALOGUE","dialogue"],["dubbing","Dubbing","Localize video and audio into other languages.","DUB","dubbing"],["studio","Studio","Arrange and refine complete audio projects.","STUDIO","studio"],["soundfx","Sound effects","Create sound ideas from a written prompt.","SFX","sound"],["music","Music","Explore original music and soundtrack workflows.","MUSIC","music"]]},
       {title:"Voice",desc:"Design, transform and manage voice identities.",items:[["changer","Voice changer","Transform a recording with another vocal style.","CHANGE","voice"],["transcribe","Speech to text","Turn spoken audio into readable text.","STT","transcribe"],["isolator","Voice isolator","Separate speech from background sound.","ISOLATE","audio"],["voicedesign","Voice design","Describe and shape a new voice profile.","DESIGN","voice"],["clone","Voice cloning","Create a voice from recordings you have rights to use.","CLONE","voice"],["voices","Voice library","Browse available voice profiles.","LIBRARY","voice"],["myvoices","My voices","Manage your saved voice profiles.","MY VOICES","voice"],["remix","Voice remix","Explore alternate delivery and voice treatments.","REMIX","voice"],["pronunciation","Pronunciation","Manage pronunciation rules and guidance.","SPEAK","voice"]]},
       {title:"Build",desc:"Prototype agents and developer workflows.",items:[["agents","Agents","Design and test conversational voice agents.","AGENTS","agent"],["realtime","Realtime playground","Explore low-latency voice interaction flows.","REALTIME","agent"],["audionative","Audio Native","Prepare audio experiences for content.","AUDIO","audio"],["api","API keys","Explore developer integration settings.","API","code"],["align","Forced alignment","Align words and timestamps to audio.","ALIGN","audio"],["projects","Projects","Review your saved creative work.","PROJECTS","projects"]]}
     ];
@@ -1454,7 +1448,6 @@
       agents:{k:"CONVERSATIONAL AI",t:"Agents",d:"Design, test and deploy voice agents for websites, apps and phone workflows.",mode:"Agent instructions",prompt:"You are a helpful support assistant. Answer clearly, ask one question at a time, and escalate when needed.",primary:"Create agent",fields:["Agent name","Voice","Language","Model"],note:"Agent deployment requires a realtime speech backend, model provider and server-side credentials."},
       api:{k:"DEVELOPER PLATFORM",t:"API connections",d:"Use the authenticated speech and agent routes from your signed-in OpenVoiceLabs app.",mode:"API connection",prompt:"The current app API uses Firebase ID tokens. Public API keys and third-party access are not enabled yet.",primary:"View API examples",fields:["Text-to-speech","OpenRouter agent chat","Speech catalog","Firebase authentication"],note:"Live app routes use Firebase ID-token authentication. Public API-key management, transcription and realtime streaming are not enabled yet."},
       usage:{k:"WORKSPACE OVERVIEW",t:"Usage & billing",d:"Track generation activity, credits and workspace limits.",mode:"Usage overview",prompt:"Your usage data will appear here after connecting account and billing services.",primary:"View plans",fields:["Characters generated","Audio minutes","Storage","Credits remaining"],note:"Usage values are sample placeholders, not real account balances."},
-      media:{k:"CREATIVE MEDIA",t:"Image & video",d:"Build visual assets and video projects alongside your audio workflow.",mode:"Media prompt",prompt:"Describe the visual scene or video you want to create…",primary:"Create media",fields:["Aspect ratio","Style","Duration","Resolution"],note:"Image and video generation require a connected media provider."},
       align:{k:"AUDIO WORKFLOW",t:"Forced alignment",d:"Align a transcript to recorded speech with precise word-level timestamps.",mode:"Transcript alignment",prompt:"Paste the exact transcript that matches your uploaded audio…",primary:"Align transcript",fields:["Language","Timestamp precision","Speaker labels","Export format"],note:"Alignment requires an audio file and a connected alignment service."},
       remix:{k:"VOICE WORKFLOW",t:"Voice remix",d:"Explore variations of a voice while preserving its core identity.",mode:"Voice direction",prompt:"Describe the vocal style, tone and characteristics you want to explore…",primary:"Remix voice",fields:["Voice source","Style strength","Similarity","Output quality"],note:"Voice remixing requires a connected voice transformation model and permission to use the source voice."},
       pronunciation:{k:"VOICE CONTROLS",t:"Pronunciation",d:"Create a pronunciation dictionary for names, brands and specialist terms.",mode:"Dictionary entries",prompt:"Add a word and its preferred phonetic pronunciation…",primary:"Save dictionary",fields:["Dictionary name","Language","Term","Pronunciation"],note:"Dictionary storage and TTS pronunciation hooks require a connected account backend."},
@@ -1464,7 +1457,7 @@
     };
     const c=configs[type]; if(!c)return homePage();
     const clone=type==="clone";
-    const upload=clone||type==="studio"||type==="align"||type==="media"||type==="remix";
+    const upload=clone||type==="studio"||type==="align"||type==="remix";
     const special = type==="studio" ? '<div class="studio-toolbar"><span><i class="live-dot"></i> Draft timeline</span><button class="secondary-btn" data-action="studio-add-track">＋ Add track</button></div><div class="timeline-ruler"><span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span></div><div class="timeline-track"><div class="track-label"><b>VO</b><span>Voiceover</span></div><div class="track-lane"><div class="clip clip-voice">Voiceover script</div></div></div><div class="timeline-track"><div class="track-label"><b>♫</b><span>Music</span></div><div class="track-lane"><div class="clip clip-music">Background score</div></div></div><div class="timeline-track"><div class="track-label"><b>✳</b><span>Effects</span></div><div class="track-lane"><div class="clip clip-fx">Atmosphere</div></div></div>' :
       type==="clone" ? '<div class="consent-panel"><strong>Voice permission required</strong><p>Only upload your own voice or a recording you have explicit permission to clone.</p><label class="consent-check"><input id="cloneConsent" type="checkbox"> I confirm I have permission to use this voice.</label></div><div class="field-row"><div><div class="field-label">Voice name</div><input class="input" id="cloneName" placeholder="Studio narrator"></div><div><div class="field-label">Sample language</div><select class="select"><option>Auto detect</option><option>English</option><option>Tamil</option><option>Hindi</option></select></div></div>' :
       type==="agents" ? '<div class="capability-list"><label><input type="checkbox" checked> Answer from a knowledge base</label><label><input type="checkbox"> Transfer to a human agent</label><label><input type="checkbox"> Collect structured information</label></div><div class="agent-test"><div><strong>Agent test</strong><small>Test instructions after connecting a realtime model.</small></div><button class="secondary-btn" data-action="agent-test">Test setup</button></div>' :
@@ -1479,7 +1472,7 @@
       <div class="tool-layout">
         <section class="editor-panel workspace-editor">
           <div class="editor-title"><h3>${c.mode}</h3><small>OpenVoiceLabs workspace</small></div>
-          ${upload?`<label class="dropzone" for="workspaceFile"><span class="upload-icon">↑</span><strong id="workspaceFileName">${clone?"Upload a voice recording":"Add audio or video to your production"}</strong><small>Drag and drop or <u>browse files</u><br>MP3, WAV, M4A, MP4 · Local preview</small><input id="workspaceFile" type="file" accept="audio/*,video/*"></label>`:""}
+          ${upload?`<label class="dropzone" for="workspaceFile"><span class="upload-icon">↑</span><strong id="workspaceFileName">${clone?"Upload a voice recording":"Add an audio recording to your production"}</strong><small>Drag and drop or <u>browse files</u><br>MP3, WAV, M4A, MP4 · Local preview</small><input id="workspaceFile" type="file" accept="audio/*"></label>`:""}
           ${special}
           <div class="field-label">${c.mode}</div>
           <textarea class="textarea workspace-prompt" id="workspacePrompt" placeholder="${c.prompt}">${type==="dialogue"?c.prompt:type==="agents"?c.prompt:""}</textarea>
@@ -1824,36 +1817,6 @@
     recognition.start();
   }
 
-  function mediaStudioPage() {
-    return `
-      ${pageHeading("HIGGSFIELD CREATIVE WORKSPACE","Image & video studio","Create campaign visuals, product imagery and cinematic video concepts alongside your voice workflow.",'<button class="secondary-btn" data-action="media-connect">Connect generation</button>')}
-      <section class="media-studio-shell">
-        <div class="media-studio-heading"><div><span class="media-kicker">OPENVOICE VISUAL LAB</span><h2>From a thought to a <em>visual story.</em></h2><p>Shape the brief, choose a format and prepare a generation. Your creative controls are ready; live generation activates after secure server setup.</p></div><div class="media-provider-pill"><i></i><span><b>HIGGSFIELD</b><small>Provider connection pending</small></span></div></div>
-        <div class="media-workspace-grid">
-          <section class="media-controls-card">
-            <div class="media-mode-switch" role="tablist" aria-label="Media type"><button class="active" data-media-mode="image" role="tab" aria-selected="true">▧ &nbsp; Image</button><button data-media-mode="video" role="tab" aria-selected="false">▶ &nbsp; Video</button></div>
-            <label class="media-field-label" for="mediaPrompt">Describe your idea <span>Be specific</span></label>
-            <textarea id="mediaPrompt" class="media-prompt" maxlength="1800" placeholder="A premium product campaign with soft studio lighting, elegant composition and a cinematic atmosphere…"></textarea>
-            <div class="media-preset-row"><button type="button" data-media-preset="product">Product campaign</button><button type="button" data-media-preset="editorial">Editorial</button><button type="button" data-media-preset="cinematic">Cinematic</button></div>
-            <div class="media-field-label">Canvas ratio</div>
-            <div class="media-ratio-grid"><button class="active" data-media-ratio="16:9">16:9 <small>Landscape</small></button><button data-media-ratio="1:1">1:1 <small>Square</small></button><button data-media-ratio="9:16">9:16 <small>Portrait</small></button><button data-media-ratio="4:5">4:5 <small>Social</small></button></div>
-            <div class="media-options-row"><label>Visual direction<select id="mediaStyle" class="select"><option>Premium minimal</option><option>Cinematic commercial</option><option>Editorial photography</option><option>Dreamlike 3D</option><option>Product advertising</option></select></label><label id="mediaDurationWrap" hidden>Clip length<select id="mediaDuration" class="select"><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option></select></label></div>
-            <label class="media-upload-zone" for="mediaReference"><span>＋</span><b>Add a reference image or video</b><small>Optional · choose a file from your device</small><input id="mediaReference" type="file" accept="image/*,video/*"></label>
-            <div class="media-generate-row"><div><b>Ready to create?</b><small>No credits are used in preview mode.</small></div><button class="primary-btn" data-action="media-generate">Prepare generation <span>✦</span></button></div>
-            <p class="media-security-note"><span>♢</span> Higgsfield API key stays server-side. Generation is disabled until a secure backend is connected.</p>
-          </section>
-          <section class="media-preview-card">
-            <div class="media-preview-top"><div><span class="media-kicker">CREATIVE CANVAS</span><b id="mediaCanvasTitle">Image concept</b></div><span class="media-preview-badge">VISUAL PREVIEW</span></div>
-            <div class="media-preview-art" id="mediaPreviewArt"><div class="media-art-orbit orbit-one"></div><div class="media-art-orbit orbit-two"></div><div class="media-art-core"></div><div class="media-art-caption"><small>OPENVOICE / VISUAL LAB</small><strong>Make an idea<br><em>impossible to ignore.</em></strong></div></div>
-            <div class="media-preview-meta"><div><small>OUTPUT</small><b id="mediaOutputType">Image · 16:9</b></div><div><small>STYLE</small><b id="mediaOutputStyle">Premium minimal</b></div><div><small>STATUS</small><b><i></i> Preview only</b></div></div>
-            <div class="media-gallery-head"><b>Creative directions</b><span>Explore a starting point</span></div>
-            <div class="media-direction-grid"><button class="media-direction direction-amber" data-media-preset="editorial"><span>01 / EDITORIAL</span><b>Warm, tactile<br>storytelling</b></button><button class="media-direction direction-blue" data-media-preset="cinematic"><span>02 / CINEMATIC</span><b>Light in<br>motion</b></button><button class="media-direction direction-mint" data-media-preset="product"><span>03 / PRODUCT</span><b>Objects with<br>presence</b></button></div>
-          </section>
-        </div>
-      </section>
-      <section class="media-capabilities"><div><span class="media-kicker">ONE CREATIVE WORKSPACE</span><h2>More than a prompt box.</h2></div><div class="media-capability-grid"><article><span>01</span><b>Campaign imagery</b><p>Build polished product shots, brand visuals and social-ready creative directions.</p></article><article><span>02</span><b>Cinematic video</b><p>Prepare text-to-video and image-to-video concepts with clear creative controls.</p></article><article><span>03</span><b>Voice meets visuals</b><p>Bring your visual concepts into the same workspace as voiceovers and localization.</p></article></div></section>`;
-  }
-
   function updateAgentChatVoiceChoices(){
     const select=$("#agentChatVoiceType");
     if(!select)return;
@@ -2053,7 +2016,7 @@
     document.body.classList.toggle("workspace-screen",isProtectedPage(state.page));
     document.body.classList.toggle("workspace-home-screen",state.page==="apphome");
     document.body.classList.toggle("speech-recognition-screen",state.page==="transcribe");
-    const pages={signin:authPage,signup:authPage,home:homePage,apphome:appHomePage,apps:appsPage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),media:mediaStudioPage,align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
+    const pages={signin:authPage,signup:authPage,home:homePage,apphome:appHomePage,apps:appsPage,studio:()=>workspacePage("studio"),text:textPage,dialogue:()=>workspacePage("dialogue"),dubbing:dubbingPage,soundfx:()=>workspacePage("soundfx"),music:()=>workspacePage("music"),changer:()=>uploadPage("changer"),transcribe:()=>uploadPage("transcribe"),isolator:()=>uploadPage("isolator"),voicedesign:()=>workspacePage("voicedesign"),clone:()=>workspacePage("clone"),voices:voicesPage,myvoices:myVoicesPage,agents:agentsWorkspacePage,projects:projectsPage,api:()=>workspacePage("api"),usage:()=>workspacePage("usage"),settings:()=>workspacePage("settings"),align:()=>workspacePage("align"),remix:()=>workspacePage("remix"),pronunciation:()=>workspacePage("pronunciation"),realtime:()=>workspacePage("realtime"),audionative:()=>workspacePage("audionative")};
     let content=(pages[state.page]||homePage)();
     const appPage=isProtectedPage(state.page);
     if(state.ttsHandoffAudioBlob&&["dubbing","changer","transcribe","isolator"].includes(state.page)){
@@ -3253,8 +3216,6 @@ async function sendAgentChat(event){
   function handleAction(action,el){
     switch(action){
       case "create":openModal("create");break;
-      case "media-connect":toast("Add the Higgsfield API key to a secure server secret and deploy the generation backend. Never paste it into this page.");break;
-      case "media-generate":{const prompt=$("#mediaPrompt")?.value.trim();if(!prompt){toast("Describe the image or video you want to create first.");break}toast("Creative brief saved in this preview. Live Higgsfield generation is not enabled until the secure backend is connected.");break;}
       case "orb-start":startOrbCapture();break;
       case "orb-stop":stopOrbCapture();break;
       case "orb-demo":runOrbDemo();break;
@@ -3421,7 +3382,7 @@ async function sendAgentChat(event){
       case "agent-mic":startAgentRecognition();break;
       case "agent-speak-greeting":speakAgentText($("#agentGreeting")?.value.trim()||"Hello!");break;
       case "realtime-start":toast("Realtime sessions require a secure server-issued token.");break;
-      case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(["clone","align","media","remix"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a source file first.");break}if(kind==="clone"&&!$("#cloneConsent")?.checked){toast("Confirm you have permission to clone this voice.");break}if(["soundfx","music","voicedesign","dialogue","agents","align","media","remix","realtime","audionative"].includes(kind)&&!prompt){toast("Add the required prompt or content first.");break}toast("Your "+(pageNames[kind]||"workspace")+" is configured. Connect the backend to run this action.");break;}
+      case "workspace-generate":{const kind=el.dataset.kind;const prompt=$("#workspacePrompt")?.value.trim();if(["clone","align","remix"].includes(kind)&&!$("#workspaceFile")?.files?.length){toast("Add a source file first.");break}if(kind==="clone"&&!$("#cloneConsent")?.checked){toast("Confirm you have permission to clone this voice.");break}if(["soundfx","music","voicedesign","dialogue","agents","align","remix","realtime","audionative"].includes(kind)&&!prompt){toast("Add the required prompt or content first.");break}toast("Your "+(pageNames[kind]||"workspace")+" is configured. Connect the backend to run this action.");break;}
     }
   }
   document.addEventListener("click",e=>{
@@ -3446,8 +3407,6 @@ async function sendAgentChat(event){
         text:{label:"Speech",icon:"waveform"},
         music:{label:"Music",icon:"music"},
         clone:{label:"Voice Clone",icon:"clone"},
-        image:{label:"Image",icon:"image"},
-        video:{label:"Video",icon:"video"},
         dubbing:{label:"Dubbing",icon:"captions"},
         agents:{label:"Avatar / Agent",icon:"messages"}
       };
@@ -3480,32 +3439,6 @@ async function sendAgentChat(event){
     }
     const page=e.target.closest("[data-page]");
     if(page){e.preventDefault();closeModal();navigate(page.dataset.page);return}
-    const mediaMode=e.target.closest("[data-media-mode]");
-    if(mediaMode){
-      document.querySelectorAll("[data-media-mode]").forEach(x=>{const active=x===mediaMode;x.classList.toggle("active",active);x.setAttribute("aria-selected",active?"true":"false")});
-      const video=mediaMode.dataset.mediaMode==="video";
-      const title=$("#mediaCanvasTitle"),type=$("#mediaOutputType"),duration=$("#mediaDurationWrap"),prompt=$("#mediaPrompt"),button=document.querySelector('[data-action="media-generate"]');
-      if(title)title.textContent=video?"Video concept":"Image concept";
-      if(type)type.textContent=(video?"Video":"Image")+" · "+(document.querySelector("[data-media-ratio].active")?.dataset.mediaRatio||"16:9");
-      if(duration)duration.hidden=!video;
-      if(prompt)prompt.placeholder=video?"A slow cinematic camera move around a sculptural product, soft reflections and atmospheric light…":"A premium product campaign with soft studio lighting, elegant composition and a cinematic atmosphere…";
-      if(button)button.innerHTML=video?"Prepare video <span>✦</span>":"Prepare image <span>✦</span>";
-      $("#mediaPreviewArt")?.classList.toggle("is-video",video);
-      return;
-    }
-    const mediaRatio=e.target.closest("[data-media-ratio]");
-    if(mediaRatio){document.querySelectorAll("[data-media-ratio]").forEach(x=>x.classList.toggle("active",x===mediaRatio));const type=document.querySelector("[data-media-mode].active")?.dataset.mediaMode||"image";if($("#mediaOutputType"))$("#mediaOutputType").textContent=(type==="video"?"Video":"Image")+" · "+mediaRatio.dataset.mediaRatio;return;}
-    const mediaPreset=e.target.closest("[data-media-preset]");
-    if(mediaPreset){
-      const presets={
-        product:"A premium product campaign photographed in a refined studio, sculptural composition, tactile materials, soft directional lighting, confident negative space and a polished commercial finish.",
-        editorial:"An editorial creative direction with warm natural light, tactile surfaces, thoughtful composition, subtle imperfections and a premium magazine-art direction.",
-        cinematic:"A cinematic scene with expressive camera movement, atmospheric depth, dramatic yet natural lighting, rich tonal contrast and a beautifully composed focal subject."
-      };
-      if($("#mediaPrompt"))$("#mediaPrompt").value=presets[mediaPreset.dataset.mediaPreset]||"";
-      document.querySelectorAll("[data-media-preset]").forEach(x=>x.classList.toggle("selected",x===mediaPreset));
-      return;
-    }
     const homeTab=e.target.closest("[data-home-tab]");
     if(homeTab){
       const key=homeTab.dataset.homeTab;
