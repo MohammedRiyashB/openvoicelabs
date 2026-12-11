@@ -118,6 +118,7 @@
   let authRedirectError = "";
   let authPersistenceReady = Promise.resolve();
   let authNavigationStarted = false;
+  let authBootWatchdog = null;
 
   const ttsLanguageCatalog = [
     ["ar","Arabic","chatterbox"],["da","Danish","chatterbox"],["de","German","chatterbox"],["el","Greek","chatterbox"],
@@ -338,6 +339,7 @@
     const signedInUser=user||firebaseAuth?.currentUser||null;
     if(!signedInUser||authNavigationStarted)return;
     authNavigationStarted=true;
+    if(authBootWatchdog){window.clearTimeout(authBootWatchdog);authBootWatchdog=null;}
     authUser=signedInUser;
     authReady=true;
     try{sessionStorage.removeItem("ovl-pending-auth-route");}catch(_){}
@@ -379,7 +381,10 @@
     if (!firebaseAuth) { authReady = true; return; }
     authPersistenceReady = firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => {
       console.warn("Firebase LOCAL persistence is unavailable; trying SESSION persistence.", error);
-      return firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+      return firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(fallbackError=>{
+        console.warn("Firebase session persistence could not be set; continuing with the current auth session.",fallbackError);
+        return null;
+      });
     });
     authPersistenceReady.then(async () => {
       try{
@@ -391,9 +396,26 @@
         authRedirectError=authErrorText(error);
         if(state.page==="signin" || state.page==="signup")authMessage(authRedirectError);
       }
+    }).catch(error=>{
+      console.warn("Firebase redirect-result initialization failed.",error);
+      authRedirectError=authErrorText(error);
     });
+    authBootWatchdog=window.setTimeout(()=>{
+      if(authReady)return;
+      const restoredUser=firebaseAuth.currentUser||null;
+      authReady=true;
+      authUser=restoredUser;
+      authBootWatchdog=null;
+      if(!restoredUser&&isProtectedPage(state.page)){
+        try{sessionStorage.setItem("ovl-pending-auth-route",state.page);}catch(_){}
+        state.page="signin";
+        history.replaceState({page:"signin",ovlRoute:true},"",routePaths.signin);
+      }
+      render();
+    },12000);
     firebaseAuth.onAuthStateChanged(user => {
       authReady = true;
+      if(authBootWatchdog){window.clearTimeout(authBootWatchdog);authBootWatchdog=null;}
       authUser = user || null;
       updateAuthChrome();
       // The first render can happen before Firebase restores its persisted session.
@@ -3180,6 +3202,18 @@ async function sendAgentChat(event){
   bindTtsViewport();
   render();
   initFirebaseAuth();
+  window.addEventListener("pageshow",event=>{
+    if(!event.persisted)return;
+    const restoredPage=resolvePageFromPath(window.location.pathname);
+    state.page=restoredPage;
+    authUser=firebaseAuth?.currentUser||authUser||null;
+    authReady=!!authUser||!isProtectedPage(restoredPage)||!firebaseAuth;
+    if(isProtectedPage(restoredPage)&&!authUser&&firebaseAuth){
+      navigate("signin",{replace:true,skipAuth:true});
+      return;
+    }
+    render();
+  });
   window.addEventListener("popstate", () => {
     const nextPage = resolvePageFromPath(window.location.pathname);
     if (isProtectedPage(nextPage) && !(authUser || firebaseAuth?.currentUser)) {
