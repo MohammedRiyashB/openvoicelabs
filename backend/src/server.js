@@ -96,8 +96,8 @@ const VERIFIED_FREE_OPENROUTER_TTS_FALLBACKS = [
     voices: [],
     voiceMode: "prompt",
     voiceCount: 0,
-    formats: ["mp3", "pcm"],
-    speedRange: { min: 0.5, max: 2 },
+    formats: ["mp3"],
+    speedRange: null,
     supportsInstructions: true,
     languages: [],
     languageCount: 0,
@@ -113,8 +113,8 @@ const VERIFIED_FREE_OPENROUTER_TTS_FALLBACKS = [
     voices: [],
     voiceMode: "prompt",
     voiceCount: 0,
-    formats: ["mp3", "pcm"],
-    speedRange: { min: 0.5, max: 2 },
+    formats: ["mp3"],
+    speedRange: null,
     supportsInstructions: true,
     languages: [],
     languageCount: 0,
@@ -416,6 +416,82 @@ app.get("/api/v1/tts/openrouter-models", requireFirebaseUser, async (_req, res) 
   }
 });
 
+app.post("/api/v1/tts/auto-tag", requireFirebaseUser, rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 12,
+  standardHeaders: "draft-7",
+  legacyHeaders: false
+}), async (req, res) => {
+  const sourceText = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const language = typeof req.body?.language === "string" ? req.body.language.slice(0, 40) : "English";
+  const mode = ["subtle", "balanced", "expressive"].includes(req.body?.mode) ? req.body.mode : "balanced";
+  if (!sourceText || sourceText.length > 5000) return res.status(400).json({
+    error: "invalid_text",
+    message: "Enter a script between 1 and 5000 characters."
+  });
+  if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
+    error: "provider_not_configured",
+    message: "The script assistant is not configured right now."
+  });
+
+  const intensity = {
+    subtle: "Use only a few restrained cues where clearly useful.",
+    balanced: "Add a natural amount of useful delivery and emotion cues.",
+    expressive: "Use richer emotional and non-verbal cues, but keep them purposeful."
+  }[mode];
+
+  try {
+    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
+        "Content-Type": "application/json",
+        "HTTP-Referer": process.env.APP_URL || "https://openvoicelabs.web.app",
+        "X-Title": "OpenVoiceLabs"
+      },
+      body: JSON.stringify({
+        model: process.env.OPENROUTER_MODEL || "openrouter/free",
+        temperature: 0.35,
+        max_tokens: 1800,
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert spoken-performance editor. Add concise inline square-bracket speech directions and non-verbal cues to the user's exact script. Preserve every original word, sentence, punctuation mark and paragraph order. Never summarize, rewrite, translate, add dialogue, add speaker labels, or add explanations. Use natural cues such as [confident], [softly], [whispering], [excited], [laughs], [sighs], [pause], [sad]. Return only the annotated script, with no quotes or markdown."
+          },
+          {
+            role: "user",
+            content: "Language: " + language + ". " + intensity + "\n\nScript:\n" + sourceText
+          }
+        ]
+      }),
+      signal: AbortSignal.timeout(30000)
+    });
+    const payload = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error("Auto-tag request failed:", upstream.status, payload?.error?.message || payload?.message || "");
+      return res.status(upstream.status === 429 ? 429 : 502).json({
+        error: "auto_tag_unavailable",
+        message: "Auto-tag is temporarily unavailable. Please try again."
+      });
+    }
+    const message = payload?.choices?.[0]?.message?.content;
+    const taggedText = (typeof message === "string" ? message : Array.isArray(message)
+      ? message.map(part => typeof part?.text === "string" ? part.text : "").join("")
+      : "").trim().replace(/^```(?:text)?\s*/i, "").replace(/\s*```$/i, "");
+    if (!taggedText || taggedText.length > 5000) return res.status(502).json({
+      error: "auto_tag_invalid_response",
+      message: "Auto-tag could not prepare a usable version. Please try again."
+    });
+    return res.json({ taggedText });
+  } catch (error) {
+    console.error("Auto-tag service failed:", error?.message || error);
+    return res.status(error?.name === "TimeoutError" ? 504 : 502).json({
+      error: "auto_tag_unavailable",
+      message: "Auto-tag is temporarily unavailable. Please try again."
+    });
+  }
+});
+
 app.get("/api/v1/agents/models", requireFirebaseUser, async (_req, res) => {
   try {
     const catalog = await fetchOpenRouterChatCatalog();
@@ -625,6 +701,15 @@ function joinWavBuffers(buffers) {
 
 app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const requestedTurns = Array.isArray(req.body?.turns) ? req.body.turns.slice(0, 5)
+    .filter(turn => turn && typeof turn.text === "string" && turn.text.trim())
+    .map(turn => ({
+      text: turn.text.trim(),
+      instructions: typeof turn.instructions === "string" ? turn.instructions.trim().slice(0, 1200) : ""
+    })) : [];
+  const textToValidate = requestedTurns.length
+    ? requestedTurns.map(turn => turn.text).join("\n\n")
+    : text;
   const languageInput = typeof req.body?.language === "string" ? req.body.language.trim() : "en";
   const language = languageInput.toLowerCase() === "en-in" ? "en-IN" : languageInput.toLowerCase();
   const requestedProvider = typeof req.body?.provider === "string" ? req.body.provider.toLowerCase() : "auto";
@@ -634,8 +719,8 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   const temperature = req.body?.temperature === undefined ? 0.8 : Number(req.body.temperature);
   const pace = req.body?.pace === undefined ? 0.5 : Number(req.body.pace);
   const seed = req.body?.seed === undefined ? 0 : Number(req.body.seed);
-  if (!text || text.length > 5000) return res.status(400).json({
-    error: "invalid_text", message: "Enter text between 1 and 5000 characters."
+  if (!textToValidate || textToValidate.length > 5000) return res.status(400).json({
+    error: "invalid_text", message: "Enter dialogue between 1 and 5000 characters."
   });
   if (requestedProvider === "openrouter") {
     if (!process.env.OPENROUTER_API_KEY) return res.status(503).json({
@@ -660,7 +745,16 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
       if (!formats.includes(responseFormat)) return res.status(400).json({
         error: "unsupported_audio_format", message: "Choose an audio format supported by the selected model."
       });
-      const speechPayload = { model: modelId, input: text, response_format: responseFormat };
+      const speechPayload = {
+        model: modelId,
+        input: requestedTurns.length > 1
+          ? requestedTurns.map(turn => ({
+              text: turn.text,
+              ...(turn.instructions ? { instructions: turn.instructions } : {})
+            }))
+          : requestedTurns.length === 1 ? requestedTurns[0].text : text,
+        response_format: responseFormat
+      };
       if (voice) speechPayload.voice = voice;
       if (selectedModel.speedRange && req.body?.speed !== undefined) {
         const speed = Number(req.body.speed);
