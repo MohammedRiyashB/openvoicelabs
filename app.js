@@ -1630,7 +1630,7 @@
     let content=(pages[state.page]||homePage)();
     const appPage=isProtectedPage(state.page);
     if(state.ttsHandoffAudioBlob&&["dubbing","changer","transcribe","isolator","music","soundfx","media"].includes(state.page)){
-      content='<section class="tts-handoff-banner"><div class="tts-handoff-icon">'+ttsIcon("waveform",20)+'</div><div class="tts-handoff-copy"><strong>Voiceover attached</strong><span>'+escapeHtml(state.ttsHandoffAudioName||"Generated audio")+' · Ready to use in this workflow</span><audio controls preload="none" src="'+escapeHtml(state.ttsAudioUrl||"")+'"></audio></div><button type="button" data-action="tts-clear-handoff" aria-label="Remove attached audio">'+ttsIcon("close",16)+'</button></section>'+content;
+      content='<section class="tts-handoff-banner"><div class="tts-handoff-icon">'+ttsIcon("waveform",20)+'</div><div class="tts-handoff-copy"><strong>Voiceover attached</strong><span>'+escapeHtml(state.ttsHandoffAudioName||"Generated audio")+' · Ready to use in this workflow</span><audio controls preload="none" src="'+escapeHtml(state.ttsHandoffAudioUrl||"")+'"></audio></div><button type="button" data-action="tts-clear-handoff" aria-label="Remove attached audio">'+ttsIcon("close",16)+'</button></section>'+content;
     }
     $("#pageContent").innerHTML=appPage?appShell(content):content;
     const agentChatLanguage=$("#agentChatLanguage");
