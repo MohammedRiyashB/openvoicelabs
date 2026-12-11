@@ -727,23 +727,24 @@
   function renderTtsGenerationCards(){
     const items=state.ttsHistory||[];
     if(!items.length)return "";
-    const heights=[22,35,48,30,62,44,72,54,36,67,83,48,31,60,77,45,69,38,56,88,52,72,41,64,34,75,47,58,82,39,68,51,73,43,61,29,54,78,46,66,36,59,84,49];
     return items.map((item,index)=>{
       const stamp=new Date(item.createdAt||Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
       const peaks=Array.isArray(item.peaks)&&item.peaks.length?item.peaks:null;
-      const bars=heights.map((height,barIndex)=>{
-        const value=peaks?peaks[barIndex%peaks.length]:Math.max(16,Math.min(92,height+((index*11+barIndex*7)%17-8)));
-        return '<i style="--bar-height:'+value+'%"></i>';
-      }).join("");
+      const bars=peaks
+        ?peaks.map(value=>'<i style="--bar-height:'+Math.max(4,Math.min(100,value))+'%"></i>').join("")
+        :Array.from({length:44},()=>'<i class="tts-wave-pending"></i>').join("");
+      const waveformNote=item.waveformUnavailable
+        ?'<span class="tts-wave-analysis">Waveform preview unavailable on this device</span>'
+        :"";
       return '<article class="tts-generation-card" data-generation-id="'+escapeHtml(item.id)+'">'+
         '<div class="tts-generation-head"><strong>Generation '+(items.length-index)+'</strong><span>'+escapeHtml(stamp)+'</span></div>'+
         '<p>'+escapeHtml((item.text||"").slice(0,180))+'</p>'+
         '<div class="tts-wave-player">'+
           '<audio class="tts-wave-audio" preload="metadata" src="'+escapeHtml(item.url)+'"></audio>'+
           '<button type="button" class="tts-wave-play" data-tts-play aria-label="Play generation">'+ttsIcon("play",15)+'</button>'+
-          '<div class="tts-wave-track"><div class="tts-wave-bars" aria-hidden="true">'+bars+'</div>'+
+          '<div class="tts-wave-track"><div class="tts-wave-bars '+(peaks?"is-ready":"is-loading")+'" aria-label="'+(peaks?"Audio waveform":"Analysing audio waveform")+'" aria-hidden="true">'+bars+'</div>'+
             '<input class="tts-wave-seek" type="range" min="0" max="100" step="0.1" value="0" data-tts-seek aria-label="Seek audio">'+
-            '<span class="tts-wave-time" data-tts-time>0:00</span></div>'+
+            '<span class="tts-wave-time" data-tts-time>0:00</span>'+waveformNote+'</div>'+
           '<a class="tts-wave-download" href="'+escapeHtml(item.url)+'" download="'+escapeHtml(item.filename||"OpenVoiceLabs-Audio.mp3")+'" aria-label="Download audio" title="Download audio">'+ttsIcon("download",18)+'</a>'+
         '</div>'+
         '<div class="tts-generation-actions">'+
@@ -758,7 +759,7 @@
       '</article>';
     }).join("");
   }
-  function formatTtsTime(seconds){
+    function formatTtsTime(seconds){
     const value=Number.isFinite(Number(seconds))?Math.max(0,Math.floor(Number(seconds))):0;
     return Math.floor(value/60)+":"+String(value%60).padStart(2,"0");
   }
@@ -775,19 +776,24 @@
       for(let bucket=0;bucket<count;bucket++){
         const from=Math.floor(bucket*decoded.length/count);
         const to=Math.max(from+1,Math.floor((bucket+1)*decoded.length/count));
-        const stride=Math.max(1,Math.floor((to-from)/4000));
+        const stride=Math.max(1,Math.floor((to-from)/6000));
         let sum=0,samples=0;
         for(const channel of channels){
           for(let offset=from;offset<to;offset+=stride){
-            const value=channel[offset]||0;sum+=value*value;samples++;
+            const value=channel[offset]||0;
+            sum+=value*value;samples++;
           }
         }
         peaks.push(Math.sqrt(sum/Math.max(1,samples)));
       }
-      const maximum=Math.max(...peaks,0.0001);
-      return peaks.map(value=>Math.round(14+(value/maximum)*78));
-    }catch(_){return null;}
-    finally{if(context&&context.state!=="closed")try{await context.close();}catch(_){}}
+      const maximum=Math.max(...peaks,0.00001);
+      return peaks.map(value=>Math.round(7+Math.pow(value/maximum,0.68)*88));
+    }catch(error){
+      console.warn("TTS waveform analysis was unavailable:",error?.message||error);
+      return null;
+    }finally{
+      if(context&&context.state!=="closed")try{await context.close();}catch(_){}
+    }
   }
   function attachTtsAudioPlayers(root=document){
     root.querySelectorAll(".tts-generation-card").forEach(card=>{
@@ -2582,13 +2588,10 @@
         const removed=state.ttsHistory.splice(12);
         removed.forEach(entry=>{if(entry.url&&entry.blob!==state.ttsHandoffAudioBlob)URL.revokeObjectURL(entry.url);});
       }
+      if(status){status.hidden=false;status.textContent="Audio created. Analysing its waveform…";}
+      item.peaks=await extractTtsWaveformPeaks(blob);
+      item.waveformUnavailable=!item.peaks;
       renderTtsHistoryIntoPage();
-      extractTtsWaveformPeaks(blob).then(peaks=>{
-        if(!peaks)return;
-        item.peaks=peaks;
-        const card=document.querySelector('[data-generation-id="'+CSS.escape(item.id)+'"]');
-        card?.querySelectorAll(".tts-wave-bars i").forEach((bar,index)=>bar.style.setProperty("--bar-height",peaks[index%peaks.length]+"%"));
-      }).catch(()=>{});
       const player=$("#ttsGenerationList article:first-child audio");
       if(autoPlay&&player){try{await player.play();}catch(_){toast("Your audio is ready. Press play to listen.");}}
       if(status){status.hidden=false;status.textContent="Your audio is ready.";} 
@@ -2598,7 +2601,7 @@
       const message=/429|rate.?limit|busy/i.test(raw)?"The service is busy right now. Please try again in a moment."
         :/402|credit|payment/i.test(raw)?"This model is temporarily unavailable. Try again later."
         :/timeout/i.test(raw)?"Generation took too long. Try a shorter script."
-        :"We couldn’t create this audio. Please try again.";
+        :raw||"We couldn’t create this audio. Please try again.";
       if(status){status.hidden=false;status.textContent=message;}
       toast(message);
     }finally{
@@ -2982,7 +2985,10 @@ async function sendAgentChat(event){
       }
       case "tts-toggle-handoff":{
         const menu=document.querySelector('[data-generation-menu="'+CSS.escape(el.dataset.generationId)+'"]');
-        if(menu){menu.hidden=!menu.hidden;el.setAttribute("aria-expanded",menu.hidden?"false":"true");}
+        const shouldOpen=!!menu&&menu.hidden;
+        document.querySelectorAll(".tts-continue-menu").forEach(other=>{other.hidden=true;});
+        document.querySelectorAll(".tts-continue-trigger").forEach(trigger=>trigger.setAttribute("aria-expanded","false"));
+        if(menu){menu.hidden=!shouldOpen;el.setAttribute("aria-expanded",shouldOpen?"true":"false");}
         break;
       }
       case "tts-handoff":{
