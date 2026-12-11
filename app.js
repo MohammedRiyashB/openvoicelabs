@@ -929,7 +929,20 @@
         '<div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-open-voices">Choose voice style</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
       renderOpenRouterModelOptions();
       $("#ttsModelSearch")?.addEventListener("input",event=>{state.ttsModelSearch=event.target.value;renderOpenRouterModelOptions();});
-      $("#ttsProvider")?.addEventListener("change",event=>{state.ttsProvider=event.target.value;state.ttsOpenRouterVoice="";updateTtsModelHints();renderOpenRouterModelOptions();});
+      $("#ttsProvider")?.addEventListener("change",event=>{
+        state.ttsProvider=event.target.value;
+        state.ttsOpenRouterVoice="";
+        const model=selectedOpenRouterSpeechModel();
+        const formats=model?.formats?.length?model.formats:["mp3"];
+        if(!formats.includes(state.ttsOpenRouterFormat))state.ttsOpenRouterFormat=formats.includes("mp3")?"mp3":formats[0];
+        const formatSelect=$("#ttsOpenRouterFormat");
+        if(formatSelect){
+          formatSelect.innerHTML=formats.map(format=>'<option value="'+escapeHtml(format)+'">'+escapeHtml(format.toUpperCase())+'</option>').join("");
+          formatSelect.value=state.ttsOpenRouterFormat;
+        }
+        updateTtsModelHints();
+        renderOpenRouterModelOptions();
+      });
       $("#ttsOpenRouterFormat")?.addEventListener("change",event=>state.ttsOpenRouterFormat=event.target.value);
       $("#ttsOpenRouterInstructions")?.addEventListener("input",event=>state.ttsOpenRouterInstructions=event.target.value);
     }
