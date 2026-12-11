@@ -25,8 +25,9 @@ The pinned Coqui implementation constructs the FastPitch SpeakerManager from con
 
 The updated inference cell:
 1. Reads the actual extracted FastPitch config.
-2. Sets model_args.speakers_file and the compatible speaker_file aliases to the extracted speakers.pth path in a temporary runtime config.
-3. Loads the FastPitch and HiFi-GAN checkpoints with the pinned Synthesizer.
+2. Checks the FastPitchConfig root use_speaker_embedding flag is enabled.
+3. Sets both the known top-level speakers_file field and model_args.speakers_file to the extracted speakers.pth path in a temporary runtime config. This matters because FastPitchConfig copies the top-level multi-speaker fields into model_args during configuration construction.
+4. Loads the FastPitch and HiFi-GAN checkpoints with the pinned Synthesizer.
 4. Asserts the loaded SpeakerManager contains male and female and that the loaded map exactly matches speakers.pth.
 5. Asserts the FastPitch emb_g speaker embedding exists and each selected ID is within its row range.
 
