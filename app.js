@@ -917,19 +917,47 @@
     if(window.__ovlTtsViewportBound)return;
     window.__ovlTtsViewportBound=true;
     const editorSelector="#ttsText,[data-tts-turn-text]";
+    let expandedViewportHeight=Math.max(
+      window.innerHeight||0,
+      window.visualViewport?.height||0
+    );
+    const currentViewportHeight=()=>Math.max(
+      0,
+      window.visualViewport?.height||window.innerHeight||0
+    );
     const update=()=>{
-      const viewportHeight=window.visualViewport?.height||window.innerHeight;
-      const keyboardLikely=!!document.activeElement?.matches(editorSelector)&&viewportHeight<window.innerHeight*.82;
-      document.body.classList.toggle("tts-keyboard-open",keyboardLikely||!!document.activeElement?.matches(editorSelector));
+      const focused=!!document.activeElement?.matches?.(editorSelector);
+      const viewportHeight=currentViewportHeight();
+      if(!focused){
+        expandedViewportHeight=Math.max(expandedViewportHeight,viewportHeight);
+        document.body.classList.remove("tts-keyboard-open");
+        return;
+      }
+      // Do not equate editor focus with an open keyboard. Android keeps the
+      // textarea focused after the IME is dismissed; the old condition left
+      // the compact/blank editor layout stuck on screen.
+      const keyboardThreshold=Math.max(120,expandedViewportHeight*0.16);
+      const keyboardOpen=viewportHeight<expandedViewportHeight-keyboardThreshold;
+      document.body.classList.toggle("tts-keyboard-open",keyboardOpen);
+      if(!keyboardOpen)expandedViewportHeight=Math.max(expandedViewportHeight,viewportHeight);
     };
-    document.addEventListener("focusin",event=>{if(event.target.matches(editorSelector)){document.body.classList.add("tts-keyboard-open");update();}});
+    document.addEventListener("focusin",event=>{
+      if(event.target.matches?.(editorSelector))window.setTimeout(update,100);
+    });
     document.addEventListener("focusout",event=>{
-      if(event.target.matches(editorSelector))window.setTimeout(()=>{
-        if(!document.activeElement?.matches(editorSelector))document.body.classList.remove("tts-keyboard-open");
-      },120);
+      if(event.target.matches?.(editorSelector))window.setTimeout(update,140);
     });
     window.visualViewport?.addEventListener("resize",update);
     window.addEventListener("resize",update);
+    window.addEventListener("orientationchange",()=>{
+      window.setTimeout(()=>{
+        if(!document.activeElement?.matches?.(editorSelector)){
+          expandedViewportHeight=currentViewportHeight();
+        }
+        update();
+      },250);
+    });
+    update();
   }
   function getTtsCharacterCount(){
     return composeTtsTurns().reduce((sum,turn)=>sum+turn.text.length,0);
