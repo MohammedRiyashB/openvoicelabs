@@ -1102,7 +1102,7 @@
     const query=String(state.ttsModelSearch||"").trim().toLowerCase();
     const nativeModels=[
       {id:"native:chatterbox",name:"Global Multilingual V3",provider:"OpenVoiceLabs TTS",detail:"23 languages · natural multilingual speech · optional reference voice"},
-      {id:"native:qwen",name:"Qwen3-TTS 0.6B CustomVoice",provider:"OpenVoiceLabs Qwen",detail:"10 languages · built-in expressive voices · voice instructions"}
+      {id:"native:qwen",name:"Qwen3-TTS 0.6B CustomVoice",provider:"OpenVoiceLabs Qwen",detail:"10 languages · nine built-in voices · fast speech generation"}
     ].filter(model=>(model.name+" "+model.provider+" "+model.detail).toLowerCase().includes(query));
     const models=(state.ttsOpenRouterModels||[])
       .filter(model=>model.isFree===true)
