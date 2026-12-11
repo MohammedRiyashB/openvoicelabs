@@ -105,8 +105,11 @@ jobs:
               !backend.includes("requiredPricesPresent") ||
               !backend.includes("allPublishedPricesZero") ||
               !backend.includes("pricingStatus") ||
-              !backend.includes('.filter((model) => model.isFree === true)')) {
-            fail("OpenRouter speech catalogue must expose only models with verified $0 prices.");
+              !backend.includes('.filter((model) => model.isFree === true && model.pricingStatus === "free")') ||
+              !backend.includes("VERIFIED_FREE_OPENROUTER_TTS_FALLBACKS") ||
+              !backend.includes("fish-audio/s2.1-pro-free:free") ||
+              !backend.includes("fish-audio/s3-pro:free")) {
+            fail("OpenRouter speech catalogue must force the verified $0 fallback models and reject paid or unpriced models.");
           }
           for (const id of ["ttsOpenRouterVoiceSearch",
                             "agentChatModel", "agentSpeechModel", "agentSpeechModelOptions",
@@ -115,8 +118,10 @@ jobs:
           }
           if (app.includes("ttsOpenRouterModelSearch") ||
               app.includes("tts-openrouter-discovery") ||
-              !app.includes('group.label="OpenRouter · verified $0 TTS models ("')) {
-            fail("OpenRouter free TTS models must live in the shared Models dropdown, not a separate search panel.");
+              !app.includes('group.label="OpenRouter · verified $0 TTS models ("') ||
+              !app.includes("OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS") ||
+              !app.includes("ttsOpenRouterModels: OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS")) {
+            fail("OpenRouter free TTS models must be force-listed in the shared Models dropdown, not a separate search panel.");
           }
           if (app.includes('id="agentOpenRouterControls"') ||
               !backend.includes('output_modalities=speech') ||
