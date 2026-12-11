@@ -1,6 +1,42 @@
 (() => {
   const $ = (q, root=document) => root.querySelector(q);
   const $$ = (q, root=document) => [...root.querySelectorAll(q)];
+  const OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS = [
+    {
+      id: "fish-audio/s2.1-pro-free:free",
+      name: "Fish Audio: S2.1 Pro Free",
+      description: "Verified $0 Fish Audio TTS model for low-volume use.",
+      providers: ["Fish Audio"],
+      voices: [],
+      voiceMode: "prompt",
+      voiceCount: 0,
+      formats: ["mp3", "pcm"],
+      speedRange: { min: 0.5, max: 2 },
+      supportsInstructions: true,
+      languages: [],
+      languageCount: 0,
+      pricing: { prompt: "0", completion: "0" },
+      pricingStatus: "free",
+      isFree: true
+    },
+    {
+      id: "fish-audio/s3-pro:free",
+      name: "Fish Audio: S3 Pro Free",
+      description: "Verified $0 Fish Audio S3 Pro text-to-speech model.",
+      providers: ["Fish Audio"],
+      voices: [],
+      voiceMode: "prompt",
+      voiceCount: 0,
+      formats: ["mp3", "pcm"],
+      speedRange: { min: 0.5, max: 2 },
+      supportsInstructions: true,
+      languages: [],
+      languageCount: 0,
+      pricing: { prompt: "0", completion: "0" },
+      pricingStatus: "free",
+      isFree: true
+    }
+  ];
   const state = {
     page: "home",
     authMode: "signin",
@@ -22,10 +58,11 @@
     ttsGenerating: false,
     ttsLanguage: "en",
     ttsProvider: "auto",
-    ttsOpenRouterModels: [],
+    ttsOpenRouterModels: OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.map(model=>({...model})),
     ttsOpenRouterLoaded: false,
     ttsOpenRouterLoading: false,
     ttsOpenRouterError: "",
+    ttsOpenRouterLastAttemptAt: 0,
     ttsOpenRouterVoiceSearch: "",
     ttsOpenRouterVoice: "",
     ttsOpenRouterFormat: "mp3",
@@ -321,6 +358,12 @@
       authReady = true;
       authUser = user || null;
       updateAuthChrome();
+      // The first render can happen before Firebase restores its persisted session.
+      // Retry the speech catalogue after auth becomes available on a protected page.
+      if (user && (state.page === "text" || state.page === "agents" || state.page === "voices")) {
+        state.ttsOpenRouterLoaded = false;
+        state.ttsOpenRouterError = "";
+      }
       if (user && (state.page === "signin" || state.page === "signup")) {
         completeAuthNavigation(user);
         return;
@@ -1747,12 +1790,20 @@
   }
   async function loadOpenRouterSpeechModels(){
     if(state.ttsOpenRouterLoaded||state.ttsOpenRouterLoading)return;
+    if(state.ttsOpenRouterLastAttemptAt&&Date.now()-state.ttsOpenRouterLastAttemptAt<15000)return;
     state.ttsOpenRouterLoading=true;
+    state.ttsOpenRouterLastAttemptAt=Date.now();
     const status=$("#ttsOpenRouterCatalogStatus");
-    if(status)status.textContent="Loading live OpenRouter speech models…";
+    // Always paint verified free models first; the live catalogue enriches this list.
+    renderOpenRouterModelOptions();
+    if(status)status.textContent="Showing "+state.ttsOpenRouterModels.length+" verified free models · syncing live OpenRouter catalogue…";
     try{
-      const user=firebaseAuth?.currentUser;
-      if(!user)throw new Error("Sign in to load the OpenRouter voice catalogue.");
+      const user=firebaseAuth?.currentUser||authUser;
+      // Do not mark the catalogue as loaded before Firebase restores the signed-in user.
+      if(!user){
+        if(status)status.textContent="Verified free OpenRouter models are shown below. Live catalogue will sync after sign-in.";
+        return;
+      }
       if(!OPENVOICE_API_BASE)throw new Error("The Render backend URL is not configured.");
       const token=await user.getIdToken();
       const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/openrouter-models",{
@@ -1761,8 +1812,13 @@
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.message||"OpenRouter speech models could not be loaded.");
-      state.ttsOpenRouterModels=(Array.isArray(data.models)?data.models:[])
-        .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free");
+      const merged=new Map(OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.map(model=>[model.id,{...model}]));
+      (Array.isArray(data.models)?data.models:[])
+        .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")
+        .forEach(model=>merged.set(model.id,{...merged.get(model.id),...model}));
+      state.ttsOpenRouterModels=[...merged.values()]
+        .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")
+        .sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id)));
       state.ttsOpenRouterLoaded=true;
       state.ttsOpenRouterError="";
       syncOpenRouterLanguages(state.ttsOpenRouterModels);
@@ -1771,8 +1827,8 @@
       if(select&&state.ttsProvider.startsWith("openrouter:"))select.value=state.ttsProvider;
       const selectableVoiceCount=state.ttsOpenRouterModels.reduce((total,model)=>total+Number(model.voiceCount||model.voices?.length||0),0);
       if(status)status.textContent=state.ttsOpenRouterModels.length
-        ?state.ttsOpenRouterModels.length+" free OpenRouter speech models loaded · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Paid and unpriced models are excluded."
-        :"No confirmed zero-priced OpenRouter TTS models are available right now. Your Chatterbox, Svara and IndicF5 voices remain available.";
+        ?state.ttsOpenRouterModels.length+" verified free OpenRouter speech models available · "+selectableVoiceCount.toLocaleString()+" published voice IDs. Paid and unpriced models are excluded."
+        :"No verified free TTS models are currently published. Chatterbox, Svara and IndicF5 remain available.";
       updateTtsModelHints();
       syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
@@ -1780,8 +1836,13 @@
       if(state.page==="voices")render();
     }catch(error){
       state.ttsOpenRouterError=error.message||"Could not load OpenRouter models.";
-      state.ttsOpenRouterLoaded=true;
-      if(status)status.textContent=state.ttsOpenRouterError+" Reload the page to retry.";
+      // Keep the verified fallback choices visible and selectable even if the live API is down.
+      state.ttsOpenRouterModels=OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.map(model=>({...model}));
+      state.ttsOpenRouterLoaded=false;
+      renderOpenRouterModelOptions();
+      if(status)status.textContent=state.ttsOpenRouterModels.length
+        ?"Showing "+state.ttsOpenRouterModels.length+" verified free OpenRouter models. Live catalogue sync failed: "+state.ttsOpenRouterError
+        :state.ttsOpenRouterError;
       syncAgentSpeechModelOptions();
       updateAgentVoiceRequirementsIfVisible();
       updateAgentModelsStatus();
@@ -1866,8 +1927,8 @@
     [["speechExpression","speechExpressionValue"],["speechPace","speechPaceValue"],["speechTemperature","speechTemperatureValue"]].forEach(([inputId,valueId])=>{
       $("#"+inputId)?.addEventListener("input",e=>{const n=$("#"+valueId);if(n)n.textContent=Number(e.target.value).toFixed(2);});
     });
-    if(state.ttsOpenRouterLoaded)renderOpenRouterModelOptions();
-    else loadOpenRouterSpeechModels();
+    renderOpenRouterModelOptions();
+    loadOpenRouterSpeechModels();
     updateTtsModelHints();
   }
   function bindDubbingPage(){
