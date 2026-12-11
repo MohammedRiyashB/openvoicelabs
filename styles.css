@@ -2976,13 +2976,13 @@ body.workspace-screen .app-shell,body.workspace-screen .main-area{min-height:100
 .tts-wave-bars{width:100%;height:34px;display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:hidden;pointer-events:none}
 .tts-wave-bars i{flex:1;min-width:2px;max-width:5px;height:var(--bar-height);border-radius:6px;background:#c9c9c9;transition:background .08s}
 .tts-wave-bars i.played{background:#1b1b1b}
-.tts-wave-bars i.tts-wave-pending{
+#ttsWorkspace .tts-wave-bars i.tts-wave-pending{
   height:3px!important;opacity:.22;background:#a8a8a8;border-radius:4px;
   animation:ttsWavePending 1.1s ease-in-out infinite alternate;
 }
-.tts-wave-bars i.tts-wave-pending:nth-child(3n){animation-delay:.16s}
-.tts-wave-bars i.tts-wave-pending:nth-child(4n){animation-delay:.28s}
-.tts-wave-analysis{
+#ttsWorkspace .tts-wave-bars i.tts-wave-pending:nth-child(3n){animation-delay:.16s}
+#ttsWorkspace .tts-wave-bars i.tts-wave-pending:nth-child(4n){animation-delay:.28s}
+#ttsWorkspace .tts-wave-analysis{
   position:absolute;left:0;bottom:0;color:#999;font:8px/1 Inter,sans-serif;
   white-space:nowrap;pointer-events:none;
 }
