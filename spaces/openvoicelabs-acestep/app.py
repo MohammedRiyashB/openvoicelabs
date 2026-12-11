@@ -68,17 +68,20 @@ def get_storage_root() -> Path:
 
 
 STORAGE_ROOT = get_storage_root()
+os.environ["ACESTEP_PROJECT_ROOT"] = str(STORAGE_ROOT)
 print(f"[OpenVoiceLabs] Model storage: {STORAGE_ROOT}")
 print("[OpenVoiceLabs] Initializing ACE-Step 1.5 Turbo + 0.6B LM on ZeroGPU.")
 
-dit_handler = AceStepHandler(persistent_storage_path=str(STORAGE_ROOT))
+# Current upstream AceStepHandler no longer accepts persistent_storage_path.
+# Its project root is resolved through ACESTEP_PROJECT_ROOT instead.
+dit_handler = AceStepHandler()
 llm_handler = LLMHandler(persistent_storage_path=str(STORAGE_ROOT))
 
 init_status, dit_ready = dit_handler.initialize_service(
-    project_root=str(UPSTREAM),
+    project_root=str(STORAGE_ROOT),
     config_path=DIT_MODEL,
     device="auto",
-    use_flash_attention=dit_handler.is_flash_attention_available(),
+    use_flash_attention=False,
     compile_model=False,
     offload_to_cpu=False,
     offload_dit_to_cpu=False,
@@ -86,8 +89,11 @@ init_status, dit_ready = dit_handler.initialize_service(
 if not dit_ready:
     raise RuntimeError(f"ACE-Step DiT initialization failed: {init_status}")
 
+from acestep.model_downloader import get_checkpoints_dir
+checkpoint_dir = str(get_checkpoints_dir())
+
 lm_status, lm_ready = llm_handler.initialize(
-    checkpoint_dir=dit_handler._get_checkpoint_dir(),
+    checkpoint_dir=checkpoint_dir,
     lm_model_path=LM_MODEL,
     backend="pt",
     device="auto",
@@ -100,7 +106,6 @@ if not lm_ready:
 print("[OpenVoiceLabs] ACE-Step 1.5 models are ready.")
 
 
-@spaces.GPU(duration=120)
 def generate_song(
     prompt: str,
     lyrics: str,
@@ -111,7 +116,11 @@ def generate_song(
     audio_format: str,
     progress: gr.Progress = gr.Progress(),
 ) -> str:
-    """Generate one audio track and return its cached file path."""
+    """Generate one audio track and return its cached file path.
+
+    The current upstream acestep.inference.generate_music function already
+    carries the ZeroGPU decorator; do not nest a second GPU allocation here.
+    """
     prompt = str(prompt or "").strip()
     lyrics = str(lyrics or "").strip()
     if not prompt:
