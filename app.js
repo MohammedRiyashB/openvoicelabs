@@ -735,12 +735,7 @@
           <div class="tts-output-status" id="ttsOutputStatus" role="status" aria-live="polite" hidden></div>
         </div>
         <select id="ttsProvider" hidden aria-hidden="true" tabindex="-1"></select>
-        <div id="ttsOpenRouterControls" hidden></div><p id="ttsOpenRouterCatalogStatus" hidden></p>
       </div>`;
-  }
-
-  function OPENVOICE_API_FREE_TTS_FALLBACK(){
-    return (state.ttsOpenRouterModels||[]).find(item=>item.id==="fish-audio/s3-pro:free"&&item.isFree===true)||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free")||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS[0];
   }
 
   function renderTtsDialogueEditor(){
@@ -2572,7 +2567,7 @@
     return state.ttsOpenRouterModels.find(model=>model.id===id)||null;
   }
   function selectedSpeechProvider(){
-    return "openrouter";
+    return state.ttsProvider==="native:qwen"?"qwen":"chatterbox";
   }
   function syncOpenRouterLanguages(models){
     const selects=["#ttsLanguage","#agentLanguage","#agentChatLanguage"].map(selector=>$(selector)).filter(Boolean);
@@ -2835,7 +2830,6 @@
   }
   function bindVoiceSearch(){
     $("#voiceSearch")?.addEventListener("input",e=>{state.voiceSearch=e.target.value;const grid=$("#voiceGrid");if(grid)grid.innerHTML=voiceCards()});
-    loadOpenRouterSpeechModels();
   }
   function bindProjectSearch(){
     $("#projectSearch")?.addEventListener("input",e=>{state.projectSearch=e.target.value;const pos=e.target.selectionStart;render();const field=$("#projectSearch");field?.focus();field?.setSelectionRange(pos,pos)});
