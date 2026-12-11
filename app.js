@@ -1132,6 +1132,54 @@
     return nativeHtml+remoteHtml;
   }
 
+  function renderNativeTtsControls(){
+    if(state.ttsProvider!=="native:qwen")return "";
+    const speakers=["Vivian","Serena","Uncle_Fu","Dylan","Eric","Ryan","Aiden","Ono_Anna","Sohee"];
+    return '<label class="tts-qwen-speaker-field"><span>Qwen built-in voice</span><select id="ttsQwenSpeaker" class="select">'+
+      speakers.map(name=>'<option value="'+name+'" '+(state.ttsQwenSpeaker===name?'selected':'')+'>'+name.replace("_"," ")+'</option>').join("")+
+      '</select><small>Choose one of Qwen3-TTS 0.6B CustomVoice’s nine preset speakers.</small></label>';
+  }
+
+  async function checkTtsBackendStatus(force=false){
+    if(!OPENVOICE_API_BASE){
+      state.ttsBackendStatus="disconnected";
+      state.ttsBackendSpaces=[];
+      const status=$("#ttsBackendConnectionStatus");
+      if(status)status.textContent="Render backend URL is not configured.";
+      return;
+    }
+    if(!force&&state.ttsBackendCheckedAt&&Date.now()-state.ttsBackendCheckedAt<30000)return;
+    state.ttsBackendCheckedAt=Date.now();
+    const status=$("#ttsBackendConnectionStatus");
+    if(status)status.textContent="Checking Render backend → Hugging Face Spaces…";
+    try{
+      const response=await fetch(OPENVOICE_API_BASE+"/api/health/tts-spaces",{
+        cache:"no-store",
+        signal:AbortSignal.timeout(20000)
+      });
+      const data=await response.json().catch(()=>({}));
+      state.ttsBackendSpaces=Array.isArray(data.spaces)?data.spaces:[];
+      state.ttsBackendStatus=data.status==="connected"?"connected":"partial";
+      const tts=state.ttsBackendSpaces.find(item=>item.provider==="chatterbox");
+      const qwen=state.ttsBackendSpaces.find(item=>item.provider==="qwen");
+      const label=item=>item?.connected?"connected":"not responding";
+      if(status){
+        status.textContent="Render backend "+(response.ok?"connected":"reachable · partial")+" · Chatterbox "+label(tts)+" · Qwen "+label(qwen);
+        status.dataset.status=state.ttsBackendStatus;
+      }
+      const list=$("#ttsModelList");
+      if(list)list.innerHTML=renderTtsModelList();
+    }catch(error){
+      state.ttsBackendStatus="disconnected";
+      if(status){
+        status.textContent=error?.name==="TimeoutError"
+          ?"Render connection check timed out. Speech generation may still work; retry the check."
+          :"Cannot reach the Render TTS backend. Check the Render service URL and deployment.";
+        status.dataset.status="disconnected";
+      }
+    }
+  }
+
   function openTtsDrawer(kind="voices"){
     const body=$("#modalBody"),backdrop=$("#modalBackdrop"),modal=$("#modalBackdrop .modal");
     if(!body||!backdrop||!modal)return;
