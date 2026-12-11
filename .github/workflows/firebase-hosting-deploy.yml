@@ -138,8 +138,8 @@ jobs:
               !app.includes('provider:nativeProvider,') ||
               !app.includes('model:model.id,') ||
               !app.includes('const model={id:nativeProvider==="qwen"?"qwen3-tts-0.6b-customvoice":"chatterbox-multilingual-v3"}') ||
-              !app.includes('data-model-id="native:chatterbox"') ||
-              !app.includes('data-model-id="native:qwen"')) {
+              !app.includes('{id:"native:chatterbox"') ||
+              !app.includes('{id:"native:qwen"')) {
             fail("The main TTS workspace must use only the connected native Hugging Face speech models.");
           }
 
