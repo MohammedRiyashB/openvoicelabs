@@ -7,7 +7,7 @@
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const initials = v => String(v || "U").trim().split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "U";
   const readDrafts = () => { try { return JSON.parse(localStorage.getItem("ovl_music_drafts") || "[]"); } catch (_) { return []; } };
-  const s = {page:pageFor(location.pathname.replace(/\/+$/,"") || "/"),user:null,authReady:false,prompt:"",title:"",lyrics:"",lyricsMode:"auto",genre:"Pop",mood:"Hopeful",language:"English",vocals:"With vocals",mobile:false,search:"",drafts:readDrafts()};
+  const s = {page:pageFor(location.pathname.replace(/\/+$/,"") || "/"),user:null,authReady:false,prompt:"",title:"",lyrics:"",lyricsMode:"auto",genre:"Pop",mood:"Hopeful",language:"English",vocals:"With vocals",mobile:false,search:"",drafts:readDrafts(),musicStatus:'',musicBusy:false,musicAudioUrl:'',musicAudioName:'openvoicelabs-music.mp3'};
   const auth = (() => { try { return window.firebase?.apps?.length ? window.firebase.auth() : null; } catch (_) { return null; } })();
   s.authReady=!auth;
   function toast(msg) {
@@ -36,7 +36,7 @@
     const langs=["English","Tamil","Hindi","Telugu","Malayalam","Kannada","Bengali","Marathi","Spanish","French","Japanese","Korean","Arabic","Instrumental / No language"];
     const options=langs.map(x=>'<option '+(s.language===x?"selected":"")+'>'+x+'</option>').join("");
     const lyrics=s.lyricsMode==="manual"?'<div class="field"><label for="song-lyrics">Your lyrics</label><textarea id="song-lyrics" placeholder="Verse 1&#10;Write your words here...">'+esc(s.lyrics)+'</textarea></div>':'<div class="info-note"><strong>Auto lyrics selected.</strong> Your song concept will guide the lyric direction. You can switch to custom lyrics at any time.</div>';
-    return '<div class="page-title-row"><div><span class="eyebrow">Song workshop</span><h1>Create a song</h1><p>Describe the sound you want to hear. Make it personal.</p></div><button class="btn light small" data-action="save">Save draft</button></div><div class="create-layout"><div><section class="panel"><div class="panel-head"><h3>01 / Your idea</h3><small>THE STARTING POINT</small></div><div class="field"><label for="song-prompt">Describe your song</label><textarea id="song-prompt" placeholder="A soulful Tamil pop song about a late-night drive through the city, nostalgic synths, gentle beat and a huge emotional chorus...">'+esc(s.prompt)+'</textarea><span class="field-hint">Describe the story, instruments, energy and the kind of chorus you imagine.</span></div><div class="field"><label for="song-title">Song title <span class="field-hint">(optional)</span></label><input id="song-title" value="'+esc(s.title)+'" placeholder="Give your track a name"></div></section><section class="panel"><div class="panel-head"><h3>02 / Sound & style</h3><small>SHAPE YOUR VIBE</small></div><div class="field"><label>Genre</label>'+chips(genres,s.genre,"genre")+'</div><div class="field"><label>Mood</label>'+chips(moods,s.mood,"mood")+'</div><div class="two-col"><div class="field"><label for="song-language">Language</label><select id="song-language">'+options+'</select></div><div class="field"><label>Vocal style</label><div class="segmented"><button class="'+(s.vocals==="With vocals"?"active":"")+'" data-action="vocals" data-value="With vocals">With vocals</button><button class="'+(s.vocals==="Instrumental"?"active":"")+'" data-action="vocals" data-value="Instrumental">Instrumental</button></div></div></div></section><section class="panel"><div class="panel-head"><h3>03 / Lyrics</h3><small>WORDS OR MUSIC ONLY</small></div><div class="field"><label>Lyrics mode</label><div class="segmented"><button class="'+(s.lyricsMode==="auto"?"active":"")+'" data-action="lyrics-mode" data-value="auto">Generate lyrics from my idea</button><button class="'+(s.lyricsMode==="manual"?"active":"")+'" data-action="lyrics-mode" data-value="manual">I will write my own</button></div></div>'+lyrics+'</section></div><aside class="sticky-side"><section class="panel"><div class="panel-head"><h3>Song preview</h3><small>YOUR BRIEF</small></div><div class="preview-art"><div class="preview-disc"></div></div><div class="preview-copy"><b>'+esc(s.title||"Untitled song")+'</b><p>'+esc(s.genre)+' · '+esc(s.mood)+' · '+esc(s.language)+'</p></div><div class="info-note"><strong>Generation connection pending.</strong> The frontend is ready for a music model/API. Audio generation will be enabled after its backend endpoint is connected.</div><button class="btn dark" style="width:100%;margin-top:14px" data-action="generate">✳ Generate song <span>→</span></button><div class="status-box" id="generation-status" role="status"></div></section><section class="panel"><div class="panel-head"><h3>Quick guide</h3></div><div class="muted" style="font-size:10px">Try describing:<br><br>• Genre and instruments<br>• Mood and energy<br>• Story or lyrical theme<br>• Vocal character<br>• How the chorus should feel</div></section></aside></div>';
+    return '<div class="page-title-row"><div><span class="eyebrow">Song workshop</span><h1>Create a song</h1><p>Describe the sound you want to hear. Make it personal.</p></div><button class="btn light small" data-action="save">Save draft</button></div><div class="create-layout"><div><section class="panel"><div class="panel-head"><h3>01 / Your idea</h3><small>THE STARTING POINT</small></div><div class="field"><label for="song-prompt">Describe your song</label><textarea id="song-prompt" placeholder="A soulful Tamil pop song about a late-night drive through the city, nostalgic synths, gentle beat and a huge emotional chorus...">'+esc(s.prompt)+'</textarea><span class="field-hint">Describe the story, instruments, energy and the kind of chorus you imagine.</span></div><div class="field"><label for="song-title">Song title <span class="field-hint">(optional)</span></label><input id="song-title" value="'+esc(s.title)+'" placeholder="Give your track a name"></div></section><section class="panel"><div class="panel-head"><h3>02 / Sound & style</h3><small>SHAPE YOUR VIBE</small></div><div class="field"><label>Genre</label>'+chips(genres,s.genre,"genre")+'</div><div class="field"><label>Mood</label>'+chips(moods,s.mood,"mood")+'</div><div class="two-col"><div class="field"><label for="song-language">Language</label><select id="song-language">'+options+'</select></div><div class="field"><label>Vocal style</label><div class="segmented"><button class="'+(s.vocals==="With vocals"?"active":"")+'" data-action="vocals" data-value="With vocals">With vocals</button><button class="'+(s.vocals==="Instrumental"?"active":"")+'" data-action="vocals" data-value="Instrumental">Instrumental</button></div></div></div></section><section class="panel"><div class="panel-head"><h3>03 / Lyrics</h3><small>WORDS OR MUSIC ONLY</small></div><div class="field"><label>Lyrics mode</label><div class="segmented"><button class="'+(s.lyricsMode==="auto"?"active":"")+'" data-action="lyrics-mode" data-value="auto">Generate lyrics from my idea</button><button class="'+(s.lyricsMode==="manual"?"active":"")+'" data-action="lyrics-mode" data-value="manual">I will write my own</button></div></div>'+lyrics+'</section></div><aside class="sticky-side"><section class="panel"><div class="panel-head"><h3>Song preview</h3><small>YOUR BRIEF</small></div><div class="preview-art"><div class="preview-disc"></div></div><div class="preview-copy"><b>'+esc(s.title||"Untitled song")+'</b><p>'+esc(s.genre)+' · '+esc(s.mood)+' · '+esc(s.language)+'</p></div><div class="info-note"><strong>ACE-Step 1.5 · Kaggle GPU</strong> Your song will be queued through OpenVoiceLabs and generated by the connected Kaggle worker.</div><button class="btn dark" style="width:100%;margin-top:14px" data-action="generate">✳ Generate song <span>→</span></button><div class="status-box show" id="generation-status" role="status">'+esc(s.musicStatus||'Ready to generate.')+'</div>'+(s.musicAudioUrl ? '<div class="field" style="margin-top:14px"><audio controls preload="metadata" style="width:100%" src="'+esc(s.musicAudioUrl)+'"></audio><a class="btn light small" style="display:inline-flex;margin-top:10px" href="'+esc(s.musicAudioUrl)+'" download="'+esc(s.musicAudioName)+'">Download audio ↓</a></div>' : '')+</section><section class="panel"><div class="panel-head"><h3>Quick guide</h3></div><div class="muted" style="font-size:10px">Try describing:<br><br>• Genre and instruments<br>• Mood and energy<br>• Story or lyrical theme<br>• Vocal character<br>• How the chorus should feel</div></section></aside></div>';
   }
   function explore(){return '<div class="page-title-row"><div><span class="eyebrow">Find your next direction</span><h1>Explore sounds</h1><p>Browse styles and creative starting points.</p></div><button class="btn small" data-page="create">＋ Create a song</button></div><div class="mini-grid">'+artwork("Neon afterglow","Dream pop · atmospheric","c1","✧")+artwork("Sunday sunlight","Indie folk · warm","c2","☼")+artwork("Green horizon","Ambient · cinematic","c3","◌")+artwork("Midnight letters","R&B · mellow","c4","♡")+artwork("City heartbeat","Hip-hop · energetic","c2","⌁")+artwork("Quiet morning","Lo-fi · peaceful","c3","☁")+artwork("Velvet skies","Soul · romantic","c4","✿")+artwork("Last light","Cinematic · epic","c1","✦")+'</div><div class="section"><div class="info-note"><strong>Discover feed placeholder.</strong> Real community tracks can appear here after a music catalog is connected.</div></div>';}
   function library(){
@@ -62,6 +62,64 @@
     s.drafts.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:s.title.trim()||"Untitled song",prompt:s.prompt.trim(),lyrics:s.lyrics,lyricsMode:s.lyricsMode,genre:s.genre,mood:s.mood,language:s.language,vocals:s.vocals,savedAt:new Date().toISOString()});
     try{localStorage.setItem("ovl_music_drafts",JSON.stringify(s.drafts));}catch(_){}
     toast("Draft saved to My Library on this device.");
+  }
+  function setMusicStatus(message){
+    s.musicStatus=message;
+    const box=document.getElementById("generation-status");
+    if(box){box.textContent=message;box.classList.add("show");}
+  }
+  async function generateMusic(){
+    capture();
+    if(s.musicBusy)return;
+    if(!s.prompt.trim()){toast("Describe your song idea first.");document.getElementById("song-prompt")?.focus();return;}
+    if(!auth?.currentUser){toast("Please sign in before generating.");go("signin");return;}
+    s.musicBusy=true;s.musicAudioUrl="";s.musicStatus="Connecting to OpenVoiceLabs…";
+    const button=document.querySelector('[data-action="generate"]');
+    if(button){button.disabled=true;button.textContent="Queuing song…";}
+    setMusicStatus("Submitting your song to the generation queue…");
+    try{
+      const token=await auth.currentUser.getIdToken(true);
+      const languageCodes={English:"en",Tamil:"ta",Hindi:"hi",Telugu:"te",Malayalam:"ml",Kannada:"kn",Bengali:"bn",Marathi:"mr",Spanish:"es",French:"fr",Japanese:"ja",Korean:"ko",Arabic:"ar"};
+      const prompt=[s.prompt.trim(),"Genre: "+s.genre,"Mood: "+s.mood,"Vocal direction: "+s.vocals,s.vocals==="Instrumental"?"Instrumental only; no singing or vocals.":""].filter(Boolean).join(". ");
+      const base=(window.OPENVOICELABS_API_URL||"https://openvoicelabs-api.onrender.com");
+      const response=await fetch(base+"/api/v1/music/jobs",{
+        method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+        body:JSON.stringify({prompt,lyrics:s.lyricsMode==="manual"?s.lyrics:"",audio_duration:60,thinking:true,vocal_language:languageCodes[s.language]||"en",audio_format:"mp3"})
+      });
+      const created=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(created.message||created.error||"Could not create a music job.");
+      const jobId=created.jobId;
+      if(!jobId)throw new Error("The backend did not return a job ID.");
+      setMusicStatus("Song queued. Waiting for the Kaggle GPU worker…");
+      const started=Date.now();
+      while(Date.now()-started<30*60*1000){
+        await new Promise(resolve=>setTimeout(resolve,5000));
+        const statusResponse=await fetch(base+"/api/v1/music/jobs/"+encodeURIComponent(jobId),{headers:{"Authorization":"Bearer "+token}});
+        const statusData=await statusResponse.json().catch(()=>({}));
+        if(!statusResponse.ok)throw new Error(statusData.message||statusData.error||"Could not read generation status.");
+        if(statusData.status==="failed")throw new Error(statusData.error||"Music generation failed.");
+        if(statusData.status==="succeeded"){
+          setMusicStatus("Generation complete. Loading your audio…");
+          const audioResponse=await fetch(base+"/api/v1/music/jobs/"+encodeURIComponent(jobId)+"/audio",{headers:{"Authorization":"Bearer "+token}});
+          if(!audioResponse.ok)throw new Error("The song finished, but the audio download failed.");
+          const blob=await audioResponse.blob();
+          s.musicAudioUrl=URL.createObjectURL(blob);
+          s.musicAudioName=(s.title.trim()||"openvoicelabs-music").replace(/[^a-z0-9-_]+/gi,"-")+".mp3";
+          setMusicStatus("Your song is ready. Play it or download the MP3 below.");
+          render();
+          return;
+        }
+        setMusicStatus(statusData.status==="running"?"ACE-Step is generating your song on the Kaggle GPU…":"Song queued. Waiting for the Kaggle GPU worker…");
+      }
+      throw new Error("Generation is taking longer than 30 minutes. Check your library or try again.");
+    }catch(error){
+      setMusicStatus(error.message||"Music generation failed.");
+      toast(error.message||"Music generation failed.");
+    }finally{
+      s.musicBusy=false;
+      const btn=document.querySelector('[data-action="generate"]');
+      if(btn){btn.disabled=false;btn.innerHTML='✳ Generate song <span>→</span>';}
+    }
   }
   function authMessage(e){
     const m={"auth/invalid-email":"Enter a valid email address.","auth/user-not-found":"No account was found for this email.","auth/wrong-password":"The password is incorrect.","auth/invalid-credential":"Email or password is incorrect.","auth/email-already-in-use":"An account already exists with this email.","auth/weak-password":"Choose a stronger password with at least 6 characters.","auth/too-many-requests":"Too many attempts. Please try again later.","auth/popup-closed-by-user":"Google sign-in was closed.","auth/unauthorized-domain":"Add this website domain to Firebase Authentication's authorized domains."};
@@ -104,12 +162,7 @@
     else if(a==="vocals"){s.vocals=b.dataset.value;render();}
     else if(a==="lyrics-mode"){capture();s.lyricsMode=b.dataset.value;render();}
     else if(a==="save")save();
-    else if(a==="generate"){
-      capture();const box=document.getElementById("generation-status");
-      if(!s.prompt.trim()){toast("Describe your song idea first.");document.getElementById("song-prompt")?.focus();return;}
-      if(box){box.textContent="Your music brief is ready. The generation service is not connected yet, so no audio has been created. Connect a music model endpoint to enable Generate.";box.classList.add("show");}
-      toast("Music brief ready — connect a music backend to generate audio.");
-    }
+    else if(a==="generate"){generateMusic();}
     else if(a==="open-draft"){
       const d=s.drafts.find(x=>x.id===b.dataset.id);
       if(d){s.prompt=d.prompt||"";s.title=d.title==="Untitled song"?"":d.title;s.lyrics=d.lyrics||"";s.lyricsMode=d.lyricsMode||"auto";s.genre=d.genre||"Pop";s.mood=d.mood||"Hopeful";s.language=d.language||"English";s.vocals=d.vocals||"With vocals";go("create");}
