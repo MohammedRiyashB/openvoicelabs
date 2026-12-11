@@ -104,7 +104,7 @@ async function requestFreeOpenRouterText(messages, options = {}) {
     const swapIndex = crypto.randomInt(index + 1);
     [freeModels[index], freeModels[swapIndex]] = [freeModels[swapIndex], freeModels[index]];
   }
-  const candidates = [...new Set(["openrouter/free", ...freeModels.slice(0, 3).map((model) => model.id)])];
+  const candidates = [...new Set(["openrouter/free", ...freeModels.slice(0, 1).map((model) => model.id)])];
   let lastStatus = 502;
   let lastMessage = "The free OpenRouter models could not complete this request.";
 
@@ -124,7 +124,7 @@ async function requestFreeOpenRouterText(messages, options = {}) {
           temperature: Number.isFinite(Number(options.temperature)) ? Number(options.temperature) : 0.55,
           max_tokens: Math.min(2600, Math.max(300, Number(options.maxTokens) || 1400))
         }),
-        signal: AbortSignal.timeout(28000)
+        signal: AbortSignal.timeout(22000)
       });
       const payload = await upstream.json().catch(() => ({}));
       if (!upstream.ok) {
