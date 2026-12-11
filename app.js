@@ -1776,7 +1776,11 @@
     }
     $("#modalBackdrop").classList.add("open");$("#modalBackdrop").setAttribute("aria-hidden","false");
   }
-  function closeModal(){$("#modalBackdrop").classList.remove("open");$("#modalBackdrop").setAttribute("aria-hidden","true")}
+  function closeModal(){
+    $("#modalBackdrop").classList.remove("open","tts-sheet-backdrop");
+    $("#modalBackdrop").setAttribute("aria-hidden","true");
+    $("#modalBackdrop .modal")?.classList.remove("tts-sheet-modal");
+  }
   function readAudioDataUrl(file){
     return new Promise((resolve,reject)=>{
       if(!file)return resolve("");
@@ -1794,10 +1798,7 @@
     return state.ttsOpenRouterModels.find(model=>model.id===id)||null;
   }
   function selectedSpeechProvider(){
-    const lang=state.ttsLanguage||"en";
-    if(state.ttsProvider.startsWith("openrouter:"))return "openrouter";
-    if(state.ttsProvider!=="auto")return state.ttsProvider;
-    return ttsLanguageCatalog.find(item=>item.code===lang)?.provider||"chatterbox";
+    return "openrouter";
   }
   function syncOpenRouterLanguages(models){
     const selects=["#ttsLanguage","#agentLanguage","#agentChatLanguage"].map(selector=>$(selector)).filter(Boolean);
@@ -1838,35 +1839,35 @@
   function openRouterPricingStatus(model){
     return model?.pricingStatus|| (model?.isFree===true?"free":"unlisted");
   }
+  function publicSpeechModelName(model){
+    return String(model?.name||model?.id||"")
+      .replace(/^Fish Audio:\\s*/i,"")
+      .replace(/\\s*\\(free\\)\\s*$/i,"")
+      .replace(/\\s+Free$/i,"")
+      .trim();
+  }
   function renderOpenRouterModelOptions(){
     const select=$("#ttsProvider");
     if(!select)return;
-    const current=state.ttsProvider||"auto";
-    const freeModels=(state.ttsOpenRouterModels||[])
+    const models=(state.ttsOpenRouterModels||[])
       .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")
       .slice()
-      .sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id)));
-    const selected=freeModels.find(model=>"openrouter:"+model.id===current);
-    if(current.startsWith("openrouter:")&&!selected){
-      state.ttsProvider="auto";
-      select.value="auto";
+      .sort((a,b)=>publicSpeechModelName(a).localeCompare(publicSpeechModelName(b)));
+    if(!models.length){
+      select.innerHTML='<option value="">No models available</option>';
+      return;
     }
-    select.querySelector(".tts-openrouter-options")?.remove();
-    if(freeModels.length){
-      const group=document.createElement("optgroup");
-      group.className="tts-openrouter-options";
-      group.label="OpenRouter · verified $0 TTS models ("+freeModels.length+")";
-      group.innerHTML=freeModels.map(model=>{
-        const providers=Array.isArray(model.providers)&&model.providers.length
-          ?" · "+model.providers.join(", ")
-          :"";
-        const voiceCount=Number(model.voiceCount||model.voices?.length||0);
-        const voices=voiceCount?" · "+voiceCount+" voices":"";
-        return '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name||model.id)+' · FREE'+escapeHtml(providers)+voices+'</option>';
-      }).join("");
-      select.append(group);
+    const current=state.ttsProvider||"openrouter:fish-audio/s3-pro:free";
+    select.innerHTML=models.map(model=>
+      '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(publicSpeechModelName(model))+'</option>'
+    ).join("");
+    if(models.some(model=>"openrouter:"+model.id===current))select.value=current;
+    else{
+      const preferred=models.find(model=>model.id==="fish-audio/s3-pro:free")||models[0];
+      state.ttsProvider="openrouter:"+preferred.id;
+      select.value=state.ttsProvider;
     }
-    if(selected)select.value=current;
+    updateTtsModelHints();
   }
   function updateAgentVoiceRequirementsIfVisible(){
     if($("#agentVoice"))updateAgentVoiceRequirements();
@@ -1992,85 +1993,48 @@
     }
   }
   function updateTtsModelHints(){
-    const info=ttsLanguageCatalog.find(item=>item.code===(state.ttsLanguage||"en"))||ttsLanguageCatalog[4];
-    const providerSelect=$("#ttsProvider");
-    if(providerSelect){
-      const chatterboxOption=providerSelect.querySelector('option[value="chatterbox"]');
-      const indicOption=providerSelect.querySelector('option[value="indicf5"]');
-      const svaraOption=providerSelect.querySelector('option[value="svara"]');
-      if(chatterboxOption)chatterboxOption.disabled=!info.providers.includes("chatterbox");
-      if(indicOption)indicOption.disabled=!info.providers.includes("indicf5");
-      if(svaraOption)svaraOption.disabled=!info.providers.includes("svara");
-      if(providerSelect.value!=="auto"&&!providerSelect.value.startsWith("openrouter:")&&!info.providers.includes(providerSelect.value)){providerSelect.value="auto";state.ttsProvider="auto";}
-    }
-    const provider=selectedSpeechProvider();
-    const indic=provider==="indicf5";
-    const svara=provider==="svara";
-    const openRouter=provider==="openrouter";
-    const openRouterModel=selectedOpenRouterSpeechModel();
-    const svaraControls=$("#ttsSvaraControls");
-    if(svaraControls)svaraControls.hidden=!svara;
-    const openRouterControls=$("#ttsOpenRouterControls");
-    if(openRouterControls)openRouterControls.hidden=!openRouter;
-    const expressionControl=$("#speechExpressionControl");
-    if(expressionControl)expressionControl.hidden=svara||openRouter;
-    const guidanceControl=$("#speechGuidanceControl");
-    if(guidanceControl)guidanceControl.hidden=openRouter;
-    const temperatureControl=$("#speechTemperatureControl");
-    if(temperatureControl)temperatureControl.hidden=openRouter;
-    const guidanceLabel=$("#speechGuidanceLabel");
-    if(guidanceLabel)guidanceLabel.textContent=svara?"Top-p sampling":"CFG / pace guidance";
-    const guidanceHelp=$("#speechGuidanceHelp");
-    if(guidanceHelp)guidanceHelp.textContent=svara?"Sampling focus for Svara speech generation":"Generation guidance for Chatterbox / IndicF5";
-    const referencePanel=$("#ttsReferencePanel");
-    if(referencePanel)referencePanel.hidden=svara||openRouter;
-    const wrap=$("#ttsReferenceTextWrap");
-    if(wrap)wrap.hidden=!indic;
-    const model=$("#ttsOutputModel");
-    if(model)model.textContent=openRouter?(openRouterModel?.name||"OpenRouter TTS"):indic?"AI4Bharat IndicF5":svara?"Svara TTS":"Chatterbox Multilingual";
-    if(openRouter)renderOpenRouterSpeechControls();
-    const note=document.querySelector(".tts-reference-note");
-    if(note)note.textContent=openRouter
-      ?"OpenRouter provides hosted speech models from multiple providers. Choose a model and one of its published voices."
-      :svara
-        ?"Svara uses built-in Male/Female speaker styles and emotion tags. It does not use uploaded voice samples."
-        :indic
-          ?"IndicF5 needs both the reference recording and its exact transcript. Use a voice you own or have explicit permission to use."
-          :"Chatterbox includes a language-matched default voice. Add your own reference recording to guide the speaker style; no transcript is required.";
-    const subtitle=document.querySelector(".tts-reference-panel .editor-title small");
-    if(subtitle)subtitle.textContent=indic?"Required for Indian-language generation":"Optional · style speech with a recording you own";
+    const selected=selectedOpenRouterSpeechModel();
+    const label=$("#ttsModelChipName");
+    if(label)label.textContent=publicSpeechModelName(selected)||"S3 Pro";
+    const select=$("#ttsProvider");
+    if(select&&selected&&select.value!=="openrouter:"+selected.id)select.value="openrouter:"+selected.id;
   }
   function bindTextPage(){
-    const input=$("#ttsText"),count=$("#charCount");
-    input?.addEventListener("input",()=>count.textContent=`${input.value.length.toLocaleString()} / 5,000 characters`);
-    $("#ttsLanguage")?.addEventListener("change",e=>{state.ttsLanguage=e.target.value;updateTtsModelHints();});
-    $("#ttsProvider")?.addEventListener("change",e=>{
-      state.ttsProvider=e.target.value;
-      if(state.ttsProvider.startsWith("openrouter:")){
-        state.ttsOpenRouterVoice="";
-        state.ttsOpenRouterVoiceSearch="";
-        state.ttsOpenRouterInstructions="";
-      }
-      updateTtsModelHints();
-    });
-    $("#ttsVoiceSample")?.addEventListener("change",async e=>{
-      const file=e.target.files?.[0];if(!file)return;
-      try{
-        state.ttsReferenceAudioBase64=await readAudioDataUrl(file);
-        state.ttsReferenceAudioName=file.name;
-        if($("#ttsVoiceSampleName"))$("#ttsVoiceSampleName").textContent=file.name;
-      }catch(error){e.target.value="";toast(error.message);}
-    });
-    $("#ttsReferenceText")?.addEventListener("input",e=>state.ttsReferenceText=e.target.value);
-    $("#ttsGender")?.addEventListener("change",e=>state.ttsGender=e.target.value);
-    $("#ttsEmotion")?.addEventListener("change",e=>state.ttsEmotion=e.target.value);
-    $("#ttsVoiceConsent")?.addEventListener("change",e=>state.ttsVoiceConsent=e.target.checked);
-    [["speechExpression","speechExpressionValue"],["speechPace","speechPaceValue"],["speechTemperature","speechTemperatureValue"]].forEach(([inputId,valueId])=>{
-      $("#"+inputId)?.addEventListener("input",e=>{const n=$("#"+valueId);if(n)n.textContent=Number(e.target.value).toFixed(2);});
-    });
+    const input=$("#ttsText");
+    if(input&&!input.dataset.openVoiceBound){
+      input.dataset.openVoiceBound="true";
+      input.addEventListener("input",()=>{state.ttsText=input.value;updateTtsEditor();});
+      input.addEventListener("scroll",()=>{
+        const backdrop=$("#ttsEditorBackdrop");
+        if(backdrop){backdrop.scrollTop=input.scrollTop;backdrop.scrollLeft=input.scrollLeft;}
+      });
+    }
+    const language=$("#ttsLanguage");
+    if(language&&!language.dataset.openVoiceBound){
+      language.dataset.openVoiceBound="true";
+      language.addEventListener("change",event=>{state.ttsLanguage=event.target.value;});
+    }
+    const turnWrap=$("#ttsAdditionalTurns");
+    if(turnWrap&&!turnWrap.dataset.openVoiceBound){
+      turnWrap.dataset.openVoiceBound="true";
+      turnWrap.addEventListener("input",event=>{
+        const block=event.target.closest("[data-turn-id]");
+        if(!block)return;
+        const turn=state.ttsTurns.find(item=>item.id===block.dataset.turnId);
+        if(turn&&event.target.matches("[data-tts-turn-text]"))turn.text=event.target.value;
+        updateTtsEditor();
+      });
+      turnWrap.addEventListener("change",event=>{
+        const block=event.target.closest("[data-turn-id]");
+        if(!block)return;
+        const turn=state.ttsTurns.find(item=>item.id===block.dataset.turnId);
+        if(turn&&event.target.matches("[data-tts-turn-style]"))turn.style=event.target.value;
+      });
+    }
+    updateTtsEditor();
     renderOpenRouterModelOptions();
-    loadOpenRouterSpeechModels();
     updateTtsModelHints();
+    loadOpenRouterSpeechModels();
   }
   function bindDubbingPage(){
     const f=$("#dubFile");f?.addEventListener("change",()=>{state.dubbingFile=f.files?.[0]?.name||"";render()});
@@ -2104,55 +2068,62 @@
   }
 
   function currentTtsSettings(){
+    const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free");
+    const extra=String(state.ttsOpenRouterInstructions||"").trim();
+    const turns=composeTtsTurns().map(turn=>({text:turn.text,instructions:buildTtsInstructions(turn.style,extra)}));
     return {
-      language:state.ttsLanguage||$("#ttsLanguage")?.value||"en",
-      provider:selectedSpeechProvider(),
-      model:selectedOpenRouterSpeechModel()?.id||"",
-      voice:state.ttsOpenRouterVoice||"",
+      language:state.ttsLanguage||"en",
+      provider:"openrouter",
+      model:model?.id||"fish-audio/s3-pro:free",
+      voice:"",
       responseFormat:state.ttsOpenRouterFormat||"mp3",
       speed:Number(state.ttsOpenRouterSpeed||1),
-      instructions:state.ttsOpenRouterInstructions||"",
-      exaggeration:Number($("#speechExpression")?.value||0.5),
-      pace:Number($("#speechPace")?.value||0.5),
-      temperature:Number($("#speechTemperature")?.value||0.8),
-      referenceAudioBase64:["svara","openrouter"].includes(selectedSpeechProvider())?"":(state.ttsReferenceAudioBase64||""),
-      voiceConsent:!["svara","openrouter"].includes(selectedSpeechProvider())&&$("#ttsVoiceConsent")?.checked===true,
-      gender:$("#ttsGender")?.value||state.ttsGender||"Female",
-      emotion:$("#ttsEmotion")?.value||state.ttsEmotion||"neutral",
-      referenceText:($("#ttsReferenceText")?.value||state.ttsReferenceText||"").trim()
+      instructions:buildTtsInstructions(state.ttsVoiceStyle,extra),
+      turns:turns.length>1?turns:[],
+      exaggeration:0.5,
+      pace:0.5,
+      temperature:0.8,
+      referenceAudioBase64:"",
+      voiceConsent:false,
+      gender:"Female",
+      emotion:"neutral",
+      referenceText:""
     };
   }
 
   async function generateTtsSpeech(text,{autoPlay=false,settings=null}={}){
     if(state.ttsGenerating)return;
-    const button=$("#ttsGenerateButton");
-    const originalButton=button?.innerHTML||"Generate speech";
-    const status=$("#ttsOutputStatus");
+    const button=$("#ttsGenerateButton"),status=$("#ttsOutputStatus");
     const options=settings||currentTtsSettings();
+    if(!options.model){toast("Choose a speech model in Settings.");return;}
     state.ttsGenerating=true;
-    if(button){button.disabled=true;button.textContent="Generating speech…";}
-    const activeOpenRouterModel=options.provider==="openrouter"?state.ttsOpenRouterModels.find(model=>model.id===options.model):null;
-    if(status)status.textContent="Connecting to "+(options.provider==="openrouter"?(activeOpenRouterModel?.name||"OpenRouter TTS"):options.provider==="indicf5"?"AI4Bharat IndicF5":options.provider==="svara"?"Svara TTS":"Chatterbox Multilingual")+" · "+(ttsLanguageCatalog.find(v=>v.code===options.language)?.name||options.language)+"…";
+    updateTtsEditor();
+    if(button){button.disabled=true;button.innerHTML='Creating audio <span class="tts-button-spinner"></span>';}
+    if(status)status.textContent="Creating your audio…";
     try{
       const blob=await openVoiceAudio(text,options);
       const nextUrl=URL.createObjectURL(blob);
-      if(state.ttsAudioUrl)URL.revokeObjectURL(state.ttsAudioUrl);
       state.ttsAudioUrl=nextUrl;
-      const player=$("#ttsGeneratedAudio");
-      if(player){player.src=nextUrl;player.hidden=false;player.load();}
-      const download=$("#ttsDownload");
-      const audioExtension=blob.type.includes("mpeg")?"mp3":blob.type.includes("wav")?"wav":blob.type.includes("pcm")?"pcm":"audio";
-      if(download){download.href=nextUrl;download.download="OpenVoiceLabs-Speech."+audioExtension;download.hidden=false;}
-      if(status)status.textContent="Speech generated successfully. Play it here or download the "+audioExtension.toUpperCase()+" audio file.";
+      const audioExtension=blob.type.includes("mpeg")?"mp3":blob.type.includes("wav")?"wav":blob.type.includes("pcm")?"pcm":"mp3";
+      const item={id:"tts-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),text,url:nextUrl,filename:"OpenVoiceLabs-Audio."+audioExtension,createdAt:new Date().toISOString()};
+      state.ttsHistory.unshift(item);
+      renderTtsHistoryIntoPage();
+      const player=$("#ttsGenerationList article:first-child audio");
       if(autoPlay&&player){try{await player.play();}catch(_){toast("Your audio is ready. Press play to listen.");}}
+      if(status)status.textContent="Your audio is ready.";
       toast("Speech generated successfully.");
     }catch(error){
-      const message=error?.message||"Speech generation failed. Please try again.";
+      const raw=String(error?.message||"");
+      const message=/429|rate.?limit|busy/i.test(raw)?"The service is busy right now. Please try again in a moment."
+        :/402|credit|payment/i.test(raw)?"This model is temporarily unavailable. Try again later."
+        :/timeout/i.test(raw)?"Generation took too long. Try a shorter script."
+        :"We couldn’t create this audio. Please try again.";
       if(status)status.textContent=message;
       toast(message);
     }finally{
       state.ttsGenerating=false;
-      if(button){button.disabled=false;button.innerHTML=originalButton;}
+      updateTtsEditor();
+      if(button){button.disabled=!composeTtsTurns().length;button.innerHTML='Generate speech <span>✦</span>';}
     }
   }
 
@@ -2364,8 +2335,9 @@ print(response.json()["languages"])
       text,
       language:options.language||"en",
       provider:options.provider||"auto",
-      model:options.model||"",
+      model:options.model||"fish-audio/s3-pro:free",
       voice:options.voice||"",
+      turns:Array.isArray(options.turns)?options.turns:[],
       responseFormat:options.responseFormat||"mp3",
       speed:Number(options.speed??1),
       instructions:options.instructions||"",
@@ -2485,11 +2457,45 @@ async function sendAgentChat(event){
       case "use-voice":closeModal();navigate("voices");break;
       case "preview":previewTtsAudio();break;
       case "generate":{
-        const txt=$("#ttsText")?.value.trim();if(!txt){toast("Write a script before generating.");$("#ttsText")?.focus();break}
-        generateTtsSpeech(txt);break;
+        const turns=composeTtsTurns();
+        if(!turns.length){toast("Write your script before generating.");$("#ttsText")?.focus();break;}
+        const payload=currentTtsSettings();
+        const script=turns.map((turn,index)=>"Speaker "+(index+1)+": "+turn.text).join("\\n\\n");
+        generateTtsSpeech(script,{settings:payload});
+        break;
       }
-      case "clear-text":if($("#ttsText")){$("#ttsText").value="";$("#charCount").textContent="0 / 5,000 characters"}break;
-      case "sample-text":if($("#ttsText")){$("#ttsText").value="Every great story deserves to be heard. With OpenVoice, your words can travel further, sound more human, and connect with people everywhere.";$("#charCount").textContent=$("#ttsText").value.length+" / 5,000 characters"}break;
+      case "tts-open-voices":openTtsDrawer("voices");break;
+      case "tts-open-settings":openTtsDrawer("settings");break;
+      case "tts-open-history":openTtsDrawer("history");break;
+      case "tts-save-voice":saveTtsVoiceStyle();break;
+      case "tts-add-speaker":{
+        if(state.ttsTurns.length>=5){toast("You can add up to five speakers.");break;}
+        const id="speaker-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);
+        state.ttsTurns.push({id,text:"",style:"warm"});
+        const wrap=$("#ttsAdditionalTurns");if(wrap)wrap.innerHTML=renderTtsSpeakerTurns();
+        updateTtsEditor();
+        wrap?.querySelector("[data-tts-turn-text]:last-child")?.focus();
+        break;
+      }
+      case "tts-remove-speaker":{
+        state.ttsTurns=state.ttsTurns.filter(turn=>turn.id!==el.dataset.turnId);
+        const wrap=$("#ttsAdditionalTurns");if(wrap)wrap.innerHTML=renderTtsSpeakerTurns();
+        updateTtsEditor();break;
+      }
+      case "tts-auto-tag":autoTagTtsText();break;
+      case "tts-auto-tag-menu":{
+        state.ttsAutoTagMenuOpen=!state.ttsAutoTagMenuOpen;
+        const menu=$("#ttsAutoTagMenu");if(menu)menu.hidden=!state.ttsAutoTagMenuOpen;
+        break;
+      }
+      case "tts-auto-tag-mode":{
+        state.ttsAutoTagMode=el.dataset.mode||"balanced";
+        state.ttsAutoTagMenuOpen=false;
+        const menu=$("#ttsAutoTagMenu");if(menu)menu.hidden=true;
+        autoTagTtsText();break;
+      }
+      case "clear-text":state.ttsText="";if($("#ttsText"))$("#ttsText").value="";updateTtsEditor();break;
+      case "sample-text":state.ttsText="Every great story deserves to be heard. Let your ideas travel further with a voice that feels clear, expressive and natural.";updateTtsEditor();$("#ttsText")?.focus();break;
       case "dub-next":
         if(state.dubStep===1&&!state.dubbingFile){toast("Choose an audio or video file first.");break}
         if(state.dubStep<3){state.dubStep++;render()}else toast("Dubbing API connection point is ready.");break;
@@ -2607,6 +2613,29 @@ async function sendAgentChat(event){
     const preset=e.target.closest("[data-prompt]");if(preset){const field=$("#workspacePrompt");if(field)field.value=preset.dataset.prompt;return}
     const tab=e.target.closest("[data-tab]");
     if(tab){const parent=tab.closest(".workspace-tabs");parent?.querySelectorAll(".workspace-tab").forEach(x=>x.classList.toggle("active",x===tab));toast(tab.dataset.tab==="create"?"Create workspace selected":tab.dataset.tab==="history"?"History will appear when projects are connected":"Workspace settings selected");return}
+    const voiceTab=e.target.closest("[data-tts-voice-tab]");
+    if(voiceTab){state.ttsVoiceTab=voiceTab.dataset.ttsVoiceTab;state.ttsVoiceSearch="";openTtsDrawer("voices");return;}
+    const voiceStyle=e.target.closest("[data-tts-voice-style]");
+    if(voiceStyle){
+      state.ttsVoiceStyle=voiceStyle.dataset.ttsVoiceStyle;
+      closeModal();
+      const pill=document.querySelector(".tts-voice-pill"),style=selectedTtsVoiceStyle();
+      if(pill){pill.querySelector(".tts-voice-pill-copy strong").textContent=style.name;pill.querySelector(".tts-voice-avatar").textContent=style.name==="Auto-select voice"?"◉":style.name.charAt(0);}
+      return;
+    }
+    const promptPreset=e.target.closest("[data-tts-preset]");
+    if(promptPreset){
+      const samples={
+        command:"[confident] Take a breath, look ahead, and remember why we started. The room is yours. Lead with clarity, and let every word matter.",
+        betrayal:"[hurt] I trusted you with the one thing I could never replace. [pause] I only wish you had told me the truth.",
+        laugh:"Wait… you really thought that would work? [laughs] I have to admit, I did not see that coming.",
+        predicament:"[tense, whispering] Stay close. Keep your voice down. We have one chance to get this right.",
+        mystery:"[softly] At the end of the hallway, a light was still glowing. Nobody had lived in that house for years.",
+        overlap:"[urgent] We need to leave before they come back. [calm but firm] Not until we find what we came for."
+      };
+      state.ttsText=samples[promptPreset.dataset.ttsPreset]||"";
+      updateTtsEditor();$("#ttsText")?.focus();return;
+    }
     const action=e.target.closest("[data-action]");
     if(action){e.preventDefault();handleAction(action.dataset.action,action);return}
     const filter=e.target.closest("[data-filter]");
@@ -2633,6 +2662,10 @@ async function sendAgentChat(event){
 
   if (isProtectedPage(state.page)) document.body.classList.add("app-booting");
   if (isProtectedPage(state.page) && !firebaseAuth) state.page = "signin";
+  try{
+    const saved=JSON.parse(localStorage.getItem("ovl-tts-saved-voice-styles")||"[]");
+    if(Array.isArray(saved))state.ttsSavedVoiceStyles=saved.filter(id=>ttsVoiceStyles.some(style=>style.id===id));
+  }catch(_){}
   render();
   initFirebaseAuth();
   window.addEventListener("popstate", () => {
