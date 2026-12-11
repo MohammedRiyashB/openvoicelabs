@@ -56,7 +56,7 @@
     sidebarMoreOpen: false,
     ttsAudioUrl: null,
     ttsGenerating: false,
-    ttsLanguage: "en",
+    ttsLanguage: "auto",
     ttsProvider: "openrouter:fish-audio/s3-pro:free",
     ttsText: "",
     ttsTurns: [],
@@ -142,7 +142,7 @@
     {id:"dramatic",name:"Expressive performer",description:"Emotion-led delivery with strong contrast.",instructions:"Use expressive performance choices with clear emotional contrast while keeping the words easy to understand."}
   ];
   const fishS3LanguageCatalog = [
-    ["en","English","Native"],["ja","Japanese","Native"],["de","German","Native"],["ko","Korean","Native"],["es","Spanish","Native"],["ru","Russian","Native"],["ar","Arabic","Native"],["fr","French","Native"],["pt","Portuguese","Native"],["hi","Hindi","Native"],["zh","Chinese (Mandarin)","Native"],
+    ["auto","Auto-detect","Automatic"],["en","English","Native"],["ja","Japanese","Native"],["de","German","Native"],["ko","Korean","Native"],["es","Spanish","Native"],["ru","Russian","Native"],["ar","Arabic","Native"],["fr","French","Native"],["pt","Portuguese","Native"],["hi","Hindi","Native"],["zh","Chinese (Mandarin)","Native"],
     ["bn","Bengali","Fluent"],["tr","Turkish","Fluent"],["id","Indonesian","Fluent"],["vi","Vietnamese","Fluent"],["th","Thai","Fluent"],["el","Greek","Fluent"],["pl","Polish","Fluent"],["nl","Dutch","Fluent"],["it","Italian","Fluent"],["cs","Czech","Fluent"],["az","Azerbaijani","Fluent"],["sr","Serbo-Croatian","Fluent"],["sq","Albanian","Fluent"],["he","Hebrew","Fluent"],["fa","Persian","Fluent"],
     ["ur","Urdu","Conversational"],["da","Danish","Conversational"],["ta","Tamil","Conversational"],["sv","Swedish","Conversational"],["te","Telugu","Conversational"],["uk","Ukrainian","Conversational"],["ml","Malayalam","Conversational"],["ca","Catalan","Conversational"],["ne","Nepali","Conversational"],["mr","Marathi","Conversational"],["pa","Punjabi","Conversational"],["cy","Welsh","Conversational"],["am","Amharic","Conversational"],["kn","Kannada","Conversational"],
     ["or","Odia","Extended"],["tl","Tagalog","Extended"],["gu","Gujarati","Extended"],["ro","Romanian","Extended"],["fi","Finnish","Extended"],["yue","Cantonese","Extended"],["no","Norwegian","Extended"],["sk","Slovak","Extended"],["ms","Malay","Extended"],["hu","Hungarian","Extended"],["lt","Lithuanian","Extended"],["lv","Latvian","Extended"],["gl","Galician","Extended"],["jv","Javanese","Extended"],["uz","Uzbek","Extended"],["hy","Armenian","Extended"],["bg","Bulgarian","Extended"],["mk","Macedonian","Extended"],["eu","Basque","Extended"],["sl","Slovenian","Extended"],["ug","Uyghur","Extended"],["et","Estonian","Extended"],["km","Khmer","Extended"],["si","Sinhala","Extended"],["mi","Maori","Extended"],["as","Assamese","Extended"],["my","Burmese","Extended"],["la","Latin","Extended"]
@@ -747,8 +747,9 @@
     return turns;
   }
   function buildTtsInstructions(styleId,extra=""){
-    const style=selectedTtsVoiceStyle(styleId),language=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"the selected language";
-    return ["Speak in "+language+".",style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
+    const style=selectedTtsVoiceStyle(styleId),language=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)?.name||"";
+    const languageDirection=language&&state.ttsLanguage!=="auto"?"Speak in "+language+".":"";
+    return [languageDirection,style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
   }
   async function autoTagTtsText(){
     const input=$("#ttsText"),raw=String(input?.value||state.ttsText||"").trim();
