@@ -4141,3 +4141,102 @@ body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
     white-space:nowrap;
   }
 }
+
+
+/* TTS toolbar: one compact voice selector, with automatic language detection. */
+#ttsWorkspace .tts-config-row{
+  display:flex!important;
+  grid-template-columns:none!important;
+  grid-auto-columns:auto!important;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  gap:0;
+  margin:0 0 14px;
+}
+#ttsWorkspace .tts-voice-pill{
+  display:flex!important;
+  flex:0 1 280px!important;
+  width:min(280px,100%)!important;
+  max-width:280px;
+  min-width:0!important;
+  height:48px!important;
+  min-height:48px!important;
+  align-items:center;
+  gap:10px!important;
+  padding:7px 13px!important;
+  border:1px solid #e2e5e9!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.98)!important;
+  color:#17191d!important;
+  box-shadow:0 1px 2px rgba(16,24,40,.045)!important;
+  overflow:hidden;
+}
+#ttsWorkspace .tts-voice-avatar{
+  flex:0 0 28px!important;
+  width:28px!important;
+  height:28px!important;
+  border-radius:50%;
+  font-size:11px!important;
+}
+#ttsWorkspace .tts-voice-pill-copy{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+#ttsWorkspace .tts-voice-pill-copy strong{
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#191b20;
+  font-size:13px!important;
+  font-weight:650;
+  line-height:1.2;
+}
+#ttsWorkspace .tts-voice-pill-copy small{
+  display:block!important;
+  color:#858b95;
+  font-size:10px!important;
+  line-height:1.2;
+}
+#ttsWorkspace .tts-voice-pill .tts-pill-chevron{
+  flex:0 0 16px;
+  width:16px;
+  color:#777f8a;
+}
+#ttsWorkspace .tts-voice-pill:hover{
+  border-color:#cbd0d8!important;
+  background:#fff!important;
+  box-shadow:0 2px 7px rgba(16,24,40,.055)!important;
+}
+#ttsWorkspace .tts-voice-pill:focus-visible{
+  outline:2px solid #a79adf!important;
+  outline-offset:3px;
+}
+#modalBackdrop .tts-auto-language-note{
+  margin:0 0 14px;
+  color:#777f8a;
+  font-size:12px;
+  line-height:1.45;
+}
+@media(max-width:420px){
+  #ttsWorkspace .tts-config-row{margin-bottom:12px}
+  #ttsWorkspace .tts-voice-pill{
+    flex-basis:280px!important;
+    width:min(280px,100%)!important;
+    height:46px!important;
+    min-height:46px!important;
+    padding:6px 12px!important;
+  }
+  #ttsWorkspace .tts-voice-avatar{
+    width:27px!important;
+    height:27px!important;
+    flex-basis:27px!important;
+  }
+  #ttsWorkspace .tts-voice-pill-copy strong{font-size:12px!important}
+  #ttsWorkspace .tts-voice-pill-copy small{font-size:9px!important}
+}
