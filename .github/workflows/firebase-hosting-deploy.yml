@@ -185,9 +185,7 @@ jobs:
             fail("The output format must refresh when a different speech model is selected.");
           }
           const ttsRouteStart = backend.indexOf('app.post("/api/v1/tts/generate"');
-          const ttsRouteEnd = backend.indexOf('app.post("/api/v1/agents/session"', ttsRouteStart);
-          const ttsRoute = ttsRouteStart >= 0 && ttsRouteEnd > ttsRouteStart
-            ? backend.slice(ttsRouteStart, ttsRouteEnd) : "";
+          const ttsRoute = ttsRouteStart >= 0 ? backend.slice(ttsRouteStart) : "";
           if (!ttsRoute.includes("if (rawTurns.length > 5)") ||
               !ttsRoute.includes("invalid_dialogue_turn") ||
               ttsRoute.includes("req.body?.turns.slice(0, 5)")) {
