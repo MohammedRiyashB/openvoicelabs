@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Read Hugging Face Space build and runtime logs (refresh)
+      - name: Read Hugging Face Space build and runtime logs (1.7B verification)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
