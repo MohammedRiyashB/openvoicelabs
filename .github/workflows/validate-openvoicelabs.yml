@@ -42,9 +42,9 @@ jobs:
               req = Path(f"spaces/{name}/requirements.txt").read_text()
               assert "@spaces.GPU" in app, f"{name}: missing GPU handler"
               assert app.index("import spaces") < app.index("import torch"), f"{name}: import spaces before torch"
-          assert "from_pretrained(" in app, f"{name}: model loader missing"
+              assert "from_pretrained(" in app, f"{name}: model loader missing"
               assert "gradio==" not in req, f"{name}: don't pin Gradio in ZeroGPU requirements"
-              assert "\nspaces\n" not in req, f"{name}: don't pin spaces package"
+              assert "\\nspaces\\n" not in req, f"{name}: don't pin spaces package"
           qwen_req = Path("spaces/openvoicelabs-qwen/requirements.txt").read_text()
           assert "torch==" not in qwen_req and "torchaudio" in qwen_req
           print("Both ZeroGPU apps pass static checks.")
