@@ -542,3 +542,92 @@ body.auth-screen #pageContent{outline:0}
   .neo-brutal-home .api-kind-tabs button,.neo-brutal-home .api-language-tabs button{padding:6px;font-size:7px}
   .neo-brutal-home .localize-language-tabs button{font-size:7px}
 }
+
+
+/* Clear brand identity and readable capability-card actions on the marketing/auth pages. */
+.neo-auth-viewport .auth-brand-lockup{
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  width:max-content;
+  max-width:100%;
+  margin:0 0 23px;
+  color:var(--neo-ink);
+  font:950 15px/1 Manrope,Inter,sans-serif;
+  letter-spacing:-.5px;
+  text-decoration:none;
+}
+.neo-auth-viewport .auth-brand-lockup img{
+  display:block;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  object-fit:contain;
+  border:1.5px solid var(--neo-ink);
+  border-radius:9px;
+  background:#fffdf8;
+  box-shadow:3px 3px 0 var(--neo-ink);
+}
+.neo-auth-viewport .auth-brand-lockup>span{
+  color:var(--neo-ink);
+  font-weight:950;
+}
+.neo-auth-viewport .auth-brand-lockup .brand-labs{
+  color:#654db8;
+}
+.neo-auth-viewport .auth-heading{
+  margin-top:0;
+}
+.neo-brutal-home .capability-card{
+  color:var(--neo-ink)!important;
+}
+.neo-brutal-home .capability-card h3,
+.neo-brutal-home .capability-card p{
+  color:#171714!important;
+  text-shadow:none!important;
+}
+.neo-brutal-home .capability-card .capability-kicker{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  padding:5px 8px;
+  border:1.3px solid var(--neo-ink);
+  border-radius:5px;
+  background:#fffdf8;
+  color:#4a378d!important;
+  font-size:9px;
+  font-weight:950;
+  letter-spacing:1px;
+}
+.neo-brutal-home .capability-card>button,
+.neo-brutal-home .capability-card .dark-cta{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:42px;
+  padding:10px 13px;
+  border:1.7px solid #171714!important;
+  border-radius:7px;
+  background:#171714!important;
+  color:#e8f7a2!important;
+  font:900 10px/1.2 Manrope,Inter,sans-serif;
+  text-decoration:none;
+  box-shadow:3px 3px 0 #171714;
+  text-shadow:none!important;
+  transition:transform .15s,box-shadow .15s,background .15s;
+}
+.neo-brutal-home .capability-card>button:hover,
+.neo-brutal-home .capability-card .dark-cta:hover{
+  transform:translate(-2px,-2px);
+  background:#42336f!important;
+  color:#fff!important;
+  box-shadow:5px 5px 0 #171714;
+}
+.neo-brutal-home .capability-card>button:focus-visible,
+.neo-brutal-home .capability-card .dark-cta:focus-visible,
+.neo-auth-viewport .auth-brand-lockup:focus-visible{
+  outline:3px solid #7654d5;
+  outline-offset:3px;
+}
