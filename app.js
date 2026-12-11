@@ -818,11 +818,16 @@
     undo.dataset.action="tts-undo-clear";undo.textContent="Undo";status.append(undo);
   }
   function selectTtsLanguage(code){
-    const item=fishS3LanguageCatalog.find(language=>language.code===code);if(!item)return;
+    const item=fishS3LanguageCatalog.find(language=>language.code===code);
+    if(!item){toast("That language is not available. Search again.");return;}
     state.ttsLanguage=code;
+    state.ttsLanguageSearch="";
     state.ttsRecentLanguages=[code,...(state.ttsRecentLanguages||[]).filter(value=>value!==code)].slice(0,8);
     try{localStorage.setItem("ovl-tts-recent-languages",JSON.stringify(state.ttsRecentLanguages));}catch(_){}
-    const label=document.querySelector(".tts-language-pill-label");if(label)label.textContent=item.name;
+    const label=document.querySelector(".tts-language-pill-label");
+    if(label)label.textContent=item.name;
+    const trigger=document.querySelector('[data-action="tts-open-languages"]');
+    if(trigger)trigger.setAttribute("aria-label","Speech language: "+item.name+". Change language.");
     closeModal();
   }
   function bindTtsViewport(){
@@ -879,16 +884,26 @@
   function renderTtsLanguageList(){
     const query=String(state.ttsLanguageSearch||"").trim().toLowerCase();
     const recent=(state.ttsRecentLanguages||[]).filter(code=>fishS3LanguageCatalog.some(item=>item.code===code));
-    const quick=recent.slice(0,6).map(code=>fishS3LanguageCatalog.find(item=>item.code===code));
-    const filtered=fishS3LanguageCatalog.filter(item=>!query||(item.name+" "+item.code+" "+(item.tier||"")).toLowerCase().includes(query));
-    const quickMarkup=!query?'<div class="tts-language-quick">'+quick.map(item=>'<button type="button" data-tts-language="'+escapeHtml(item.code)+'" class="'+(state.ttsLanguage===item.code?"active":"")+'">'+escapeHtml(item.name)+'</button>').join("")+'</div>':"";
-    return quickMarkup+'<div class="tts-language-list">'+filtered.map(item=>
-      '<button type="button" class="tts-language-option '+(state.ttsLanguage===item.code?"selected":"")+'" data-tts-language="'+escapeHtml(item.code)+'">'+
-        '<span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.tier||"Available")+'</small></span>'+
-        '<span class="tts-language-code">'+escapeHtml(item.code.toUpperCase())+'</span>'+
-        (state.ttsLanguage===item.code?'<span class="tts-language-check">✓</span>':"")+
-      '</button>'
-    ).join("")+'</div>';
+    const quick=recent.slice(0,6).map(code=>fishS3LanguageCatalog.find(item=>item.code===code)).filter(Boolean);
+    const filtered=fishS3LanguageCatalog.filter(item=>
+      !query||(item.name+" "+item.code+" "+(item.tier||"")).toLowerCase().includes(query)
+    );
+    const quickMarkup=!query&&quick.length
+      ?'<section class="tts-language-quick-section"><div class="tts-language-section-label">RECENT</div><div class="tts-language-quick">'+
+        quick.map(item=>'<button type="button" data-tts-language="'+escapeHtml(item.code)+'" aria-pressed="'+(state.ttsLanguage===item.code?'true':'false')+'" class="'+(state.ttsLanguage===item.code?"active":"")+'">'+escapeHtml(item.name)+'</button>').join("")+
+        '</div></section>'
+      :"";
+    if(!filtered.length){
+      return quickMarkup+'<div class="tts-language-empty"><span>'+ttsIcon("search",22)+'</span><strong>No languages found</strong><p>Try another language name or language code.</p><button type="button" data-action="tts-clear-language-search">Clear search</button></div>';
+    }
+    return quickMarkup+'<div class="tts-language-section-label tts-language-all-label">'+(query?"SEARCH RESULTS":"ALL LANGUAGES")+' <span>'+filtered.length+'</span></div>'+
+      '<div class="tts-language-list" role="listbox" aria-label="Available languages">'+filtered.map(item=>
+        '<button type="button" role="option" aria-selected="'+(state.ttsLanguage===item.code?'true':'false')+'" class="tts-language-option '+(state.ttsLanguage===item.code?"selected":"")+'" data-tts-language="'+escapeHtml(item.code)+'">'+
+          '<span class="tts-language-name"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.tier||"Available")+'</small></span>'+
+          '<span class="tts-language-code">'+escapeHtml(item.code.toUpperCase())+'</span>'+
+          (state.ttsLanguage===item.code?'<span class="tts-language-check" aria-hidden="true">✓</span>':"")+
+        '</button>'
+      ).join("")+'</div>';
   }
   function openTtsDrawer(kind="voices"){
     const body=$("#modalBody"),backdrop=$("#modalBackdrop"),modal=$("#modalBackdrop .modal");
@@ -2766,7 +2781,13 @@ async function sendAgentChat(event){
       case "tts-open-voices":openTtsDrawer("voices");break;
       case "tts-open-settings":openTtsDrawer("settings");break;
       case "tts-open-history":openTtsDrawer("history");break;
-      case "tts-open-languages":openTtsDrawer("languages");break;
+      case "tts-open-languages":state.ttsLanguageSearch="";openTtsDrawer("languages");break;
+      case "tts-clear-language-search":{
+        state.ttsLanguageSearch="";
+        const search=$("#ttsLanguageSearch");if(search)search.value="";
+        const results=$("#ttsLanguageResults");if(results)results.innerHTML=renderTtsLanguageList();
+        search?.focus();break;
+      }
       case "tts-save-voice":saveTtsVoiceStyle();break;
       case "tts-add-speaker":{
         const focusId=beginTtsDialogue();if(focusId)refreshTtsDialogueEditor(focusId);break;
