@@ -1166,7 +1166,7 @@
       const qwen=state.ttsBackendSpaces.find(item=>item.provider==="qwen");
       const label=item=>item?.connected?"connected":"not responding";
       if(status){
-        status.textContent="Render backend "+(response.ok?"connected":"reachable · partial")+" · Chatterbox "+label(tts)+" · Qwen "+label(qwen);
+        status.textContent="Render backend "+(response.ok?"connected":"reachable · partial")+" · Global Multilingual V3 "+label(tts)+" · Qwen "+label(qwen);
         status.dataset.status=state.ttsBackendStatus;
       }
       const list=$("#ttsModelList");
