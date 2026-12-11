@@ -844,7 +844,7 @@
   }
   function refreshTtsDialogueEditor(focusId=""){
     const host=$("#ttsDialogueEditor");
-    if(host)host.innerHTML=renderTtsDialogueEditor();
+    if(host){host.innerHTML=renderTtsDialogueEditor();enhanceCompactSelects(host);}
     const addLabel=$("#ttsAddSpeakerRow button span");
     if(addLabel)addLabel.textContent=state.ttsTurns.length?"Add dialogue turn":"Add speaker";
     updateTtsEditor();
@@ -937,7 +937,7 @@
     const characterCount=getTtsCharacterCount();
     const count=$("#charCount");if(count){count.textContent=characterCount.toLocaleString()+" / 5,000";count.classList.toggle("over-limit",characterCount>5000);}
     const button=$("#ttsGenerateButton");
-    if(button){button.disabled=!composeTtsTurns().length||characterCount>5000||state.ttsGenerating||state.ttsAutoTagging;button.setAttribute("aria-busy",state.ttsGenerating||state.ttsAutoTagging?"true":"false");}
+    if(button){button.disabled=!composeTtsTurns().length||characterCount>5000||state.ttsGenerating||state.ttsAutoTagging||state.ttsPromptGenerating;button.setAttribute("aria-busy",state.ttsGenerating||state.ttsAutoTagging||state.ttsPromptGenerating?"true":"false");}
     const add=$("#ttsAddSpeakerRow button span");
     if(add)add.textContent=state.ttsTurns.length?"Add dialogue turn":"Add speaker";
     const prompts=$("#ttsPromptPresets");
@@ -1043,7 +1043,7 @@
     return [languageDirection,speakerDirection,style.instructions,String(extra||"").trim()].filter(Boolean).join(" ");
   }
   async function autoTagTtsText(){
-    if(state.ttsGenerating||state.ttsAutoTagging)return;
+    if(state.ttsGenerating||state.ttsAutoTagging||state.ttsPromptGenerating)return;
     const isDialogue=state.ttsTurns.length>0;
     const sourceTurns=isDialogue
       ?state.ttsTurns.map(turn=>({id:turn.id,text:String(turn.text||"").trim()})).filter(turn=>turn.text)
@@ -1066,7 +1066,7 @@
           method:"POST",
           headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
           body:JSON.stringify({text:sourceTurns[index].text,language:"auto-detect",mode:state.ttsAutoTagMode}),
-          signal:AbortSignal.timeout(30000)
+          signal:AbortSignal.timeout(75000)
         });
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.message||"Auto-tag could not update this script.");
@@ -1125,7 +1125,7 @@
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
         body:JSON.stringify({preset:presetId,referenceText:referenceText.slice(0,2400),languageHint}),
-        signal:AbortSignal.timeout(50000)
+        signal:AbortSignal.timeout(75000)
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.message||"The AI could not prepare this script. Please try again.");
@@ -2569,7 +2569,7 @@
   }
 
   async function generateTtsSpeech(text,{autoPlay=false,settings=null}={}){
-    if(state.ttsGenerating||state.ttsAutoTagging)return;
+    if(state.ttsGenerating||state.ttsAutoTagging||state.ttsPromptGenerating)return;
     const button=$("#ttsGenerateButton"),status=$("#ttsOutputStatus");
     const options=settings||currentTtsSettings();
     if(!options.model){toast("Choose a speech model in Settings.");return;}
