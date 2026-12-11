@@ -1,5 +1,12 @@
-gradio==6.33.0
-spaces
-qwen-tts
+# Keep PyTorch and torchaudio ABI-matched on Hugging Face ZeroGPU.
+torch==2.8.0
+torchaudio==2.8.0
+transformers==4.57.3
+accelerate==1.12.0
+einops
+librosa
 soundfile
+sox
+onnxruntime
 numpy
+qwen-tts==0.1.1
