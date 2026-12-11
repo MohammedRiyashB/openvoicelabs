@@ -1180,3 +1180,170 @@ body.workspace-home-screen .ovl-home-more button:hover{
  background:#f0eaff!important;
 }
 .agents-persona-menu small{color:#777267!important;font-size:8px!important}
+
+
+/* Compact Text-to-Speech workspace with an always-reachable generation action. */
+body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
+  padding:14px 14px calc(22px + env(safe-area-inset-bottom));
+}
+#ttsWorkspace.tts-workspace{
+  width:min(100%,920px);
+  gap:9px;
+  padding-bottom:8px;
+}
+#ttsWorkspace .tts-classic-toolbar{
+  min-height:44px;
+  gap:8px;
+  margin-bottom:0;
+}
+#ttsWorkspace .tts-voice-pill{
+  height:46px;
+  min-height:46px;
+  padding:6px 9px;
+  gap:8px;
+}
+#ttsWorkspace .tts-voice-avatar{
+  width:31px;
+  height:31px;
+  flex-basis:31px;
+}
+#ttsWorkspace .tts-classic-engine-note{
+  font-size:8px;
+}
+#ttsWorkspace .tts-editor-stack{
+  min-height:clamp(150px,22vh,225px);
+  max-height:36vh;
+}
+#ttsWorkspace .tts-editor-backdrop,
+#ttsWorkspace .tts-editor-input,
+#ttsWorkspace .tts-editor-placeholder{
+  padding:13px 14px;
+  font-size:clamp(15px,1.6vw,17px);
+  line-height:1.48;
+}
+#ttsWorkspace .tts-classic-editor-meta{
+  margin-top:2px;
+  font-size:8px;
+  line-height:1.35;
+}
+#ttsWorkspace .tts-add-speaker-row{
+  min-height:27px;
+  margin:2px 0;
+}
+#ttsWorkspace .tts-add-speaker-row button{
+  min-height:27px;
+  padding:4px 9px;
+  font-size:8px;
+}
+#ttsWorkspace .tts-prompt-presets{
+  gap:5px;
+  margin-top:0;
+}
+#ttsWorkspace .tts-prompt-presets button{
+  min-height:30px;
+  padding:6px 9px;
+  font-size:8px;
+}
+#ttsWorkspace .tts-dock-stack{
+  bottom:0;
+  z-index:30;
+  margin-top:3px;
+  padding:7px 0 max(5px,env(safe-area-inset-bottom));
+  border-top:1.5px solid var(--neo-ink);
+}
+#ttsWorkspace .tts-bottom-tools{
+  min-height:31px;
+  margin-bottom:6px;
+}
+#ttsWorkspace .tts-auto-tag-button,
+#ttsWorkspace .tts-auto-tag-chevron,
+#ttsWorkspace .tts-icon-button{
+  min-height:31px;
+  padding:5px 8px;
+  font-size:8px;
+}
+#ttsWorkspace .tts-icon-button{
+  width:32px;
+}
+#ttsWorkspace .tts-generate-dock{
+  margin:0;
+}
+#ttsWorkspace .tts-generate-button{
+  min-height:50px;
+  padding:11px 15px;
+  border-width:1.7px;
+  border-radius:8px;
+  font-size:13px;
+  box-shadow:3px 3px 0 var(--neo-ink);
+  touch-action:manipulation;
+}
+#ttsWorkspace .tts-output-status{
+  margin-top:6px;
+  font-size:9px;
+  line-height:1.4;
+}
+@media(max-width:760px){
+  body.workspace-screen .ovl-page-content:has(#ttsWorkspace){
+    min-height:calc(100dvh - 58px);
+    padding:10px 10px calc(14px + env(safe-area-inset-bottom));
+  }
+  #ttsWorkspace.tts-workspace{
+    gap:7px;
+    padding-bottom:0;
+  }
+  #ttsWorkspace .tts-classic-toolbar{
+    min-height:40px;
+    justify-content:space-between;
+  }
+  #ttsWorkspace .tts-voice-pill{
+    height:43px;
+    min-height:43px;
+    max-width:min(70vw,280px);
+  }
+  #ttsWorkspace .tts-editor-stack{
+    min-height:clamp(138px,20vh,190px);
+    max-height:32vh;
+  }
+  #ttsWorkspace .tts-editor-backdrop,
+  #ttsWorkspace .tts-editor-input,
+  #ttsWorkspace .tts-editor-placeholder{
+    padding:11px 12px;
+    font-size:15px;
+    line-height:1.45;
+  }
+  #ttsWorkspace .tts-classic-editor-meta{
+    gap:8px;
+  }
+  #ttsWorkspace .tts-add-speaker-row{
+    min-height:25px;
+  }
+  #ttsWorkspace .tts-prompt-presets{
+    margin-top:0;
+    gap:4px;
+  }
+  #ttsWorkspace .tts-dock-stack{
+    position:sticky;
+    bottom:0;
+    margin:4px -2px 0;
+    padding:7px 8px max(8px,env(safe-area-inset-bottom));
+    border:1.5px solid var(--neo-ink);
+    border-radius:9px;
+    background:rgba(255,253,248,.97);
+    box-shadow:3px 3px 0 var(--neo-ink);
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+  }
+  #ttsWorkspace .tts-bottom-tools{
+    min-height:30px;
+    margin-bottom:6px;
+  }
+  #ttsWorkspace .tts-generate-button{
+    width:100%;
+    min-height:51px;
+    padding:12px 14px;
+    font-size:13px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #ttsWorkspace .tts-generate-button{transition:none}
+}
