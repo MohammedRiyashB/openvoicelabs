@@ -2918,8 +2918,9 @@ const response = await fetch("https://openvoicelabs-api.onrender.com/api/v1/tts/
   },
   body: JSON.stringify({
     text: "Hello from OpenVoiceLabs",
-    language: "en",
-    provider: "auto"
+    language: "auto",
+    provider: "openrouter",
+    model: "fish-audio/s2.1-pro-free:free"
   })
 });
 const audioBlob = await response.blob();`,
@@ -2969,8 +2970,7 @@ const response = await fetch("https://openvoicelabs-api.onrender.com/api/v1/tts/
   headers: { Authorization: "Bearer " + idToken }
 });
 const catalog = await response.json();
-console.log(catalog.providers);
-console.log(catalog.languages);`,
+console.log(catalog.models);`,
       python:`import requests
 
 firebase_id_token = "<Firebase ID token from your signed-in app>"
