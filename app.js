@@ -1898,8 +1898,19 @@
     openCompactSelect=null;
   }
   function enhanceCompactSelects(root=document){
-    root.querySelectorAll("select:not([data-compact-select]):not([multiple]):not([size])").forEach(select=>{
-      if(!select.options.length)return;
+    // Hidden implementation selects must never create a visible custom dropdown.
+    // This specifically prevents the TTS backend model select (#ttsProvider)
+    // from becoming the stray "S3 Pro" trigger beneath Generate Speech.
+    root.querySelectorAll('select#ttsProvider,select[hidden],select[aria-hidden="true"]').forEach(select=>{
+      const wrapper=select.closest(".ovl-compact-select");
+      if(wrapper){
+        wrapper.replaceWith(select);
+        select.classList.remove("ovl-compact-select-source");
+        delete select.dataset.compactSelect;
+      }
+    });
+    root.querySelectorAll("select:not([data-compact-select]):not([multiple]):not([size]):not([hidden]):not([aria-hidden='true'])").forEach(select=>{
+      if(!select.options.length||select.closest("[hidden]"))return;
       select.dataset.compactSelect="true";
       const wrapper=document.createElement("div");
       wrapper.className="ovl-compact-select";
