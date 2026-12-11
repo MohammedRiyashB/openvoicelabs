@@ -29,4 +29,23 @@ jobs:
             --connect-timeout 15 --max-time 80 \
             "$URL"
           echo
-          echo "OpenVoiceLabs API health endpoint responded successfully."
+          echo "Checking authenticated OpenRouter speech connectivity"
+          OPENROUTER_HEALTH="$(curl --fail --silent --show-error \
+            --retry 2 --retry-all-errors --retry-delay 4 \
+            --connect-timeout 15 --max-time 35 \
+            "https://openvoicelabs-api.onrender.com/api/health/openrouter")"
+          echo "$OPENROUTER_HEALTH"
+          printf '%s' "$OPENROUTER_HEALTH" | node -e '
+            let body = "";
+            process.stdin.on("data", chunk => body += chunk);
+            process.stdin.on("end", () => {
+              const health = JSON.parse(body);
+              if (health.connected !== true ||
+                  health.authenticated !== true ||
+                  !(health.freeSpeechModelCount > 0)) {
+                console.error("OpenRouter speech health check did not pass.");
+                process.exit(1);
+              }
+            });
+          '
+          echo "OpenRouter API key and free speech model catalogue verified."
