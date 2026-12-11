@@ -1117,7 +1117,7 @@
     }else if(kind==="models"){
       state.ttsModelSearch="";
       body.innerHTML='<div class="tts-drawer-content tts-model-drawer"><div class="tts-drawer-grabber"></div>'+
-        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">FREE MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Only models with confirmed $0 pricing are shown.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">FREE MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Only models with a confirmed $0 cost are shown.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsModelSearch" type="search" placeholder="Search free speech models…"></label>'+
         '<div class="tts-model-library-meta"><span>OPENROUTER CATALOGUE</span><b>'+((state.ttsOpenRouterModels||[]).filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free").length)+' FREE MODELS</b></div>'+
         '<div class="tts-model-list" id="ttsModelList">'+renderTtsModelList()+'</div>'+
