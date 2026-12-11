@@ -762,7 +762,7 @@
       if(!user)throw new Error("Please sign in to use Auto-tag.");
       if(!OPENVOICE_API_BASE)throw new Error("The speech service is unavailable right now.");
       const token=await user.getIdToken();
-      const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/auto-tag",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({text:raw,language:state.ttsLanguage,mode:state.ttsAutoTagMode}),signal:AbortSignal.timeout(30000)});
+      const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/auto-tag",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({text:raw,language:state.ttsLanguage==="auto"?"auto-detect":state.ttsLanguage,mode:state.ttsAutoTagMode}),signal:AbortSignal.timeout(30000)});
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.message||"Auto-tag could not update this script.");
       state.ttsText=String(data.taggedText||raw).slice(0,5000);
@@ -1907,7 +1907,7 @@
   }
   function publicSpeechModelName(model){
     return String(model?.name||model?.id||"")
-      .replace(/^Fish Audio:\s*/i,"")
+      .replace(/^Fish Audio(?:\s*:\s*|\s+)/i,"")
       .replace(/\s*\(free\)\s*$/i,"")
       .replace(/\s+Free$/i,"")
       .trim();
