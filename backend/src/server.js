@@ -382,7 +382,7 @@ app.get("/api/health", (_req, res) => res.json({
     openRouterSpeech: Boolean(process.env.OPENROUTER_API_KEY),
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
-    ttsProviders: ["Chatterbox Multilingual", "AI4Bharat IndicF5", "Svara TTS", "OpenRouter Free TTS"],
+    ttsProviders: ["OpenVoiceLabs Chatterbox Multilingual V3", "OpenVoiceLabs Qwen3-TTS 0.6B", "AI4Bharat IndicF5", "Svara TTS", "OpenRouter Free TTS"],
     languageCount: Object.keys(LANGUAGE_NAMES).length
   }
 }));
