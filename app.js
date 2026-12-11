@@ -61,7 +61,7 @@
     ttsPromptGenerating: false,
     ttsPromptPresetOrder: [],
     ttsLanguage: "auto",
-    ttsProvider: "openrouter:fish-audio/s3-pro:free",
+    ttsProvider: "native:chatterbox",
     ttsQwenSpeaker: "Ryan",
     ttsBackendStatus: "unknown",
     ttsBackendSpaces: [],
@@ -1115,23 +1115,11 @@
       {id:"native:chatterbox",name:"Global Multilingual V3",provider:"OpenVoiceLabs TTS",detail:"23 languages · natural multilingual speech · optional reference voice"},
       {id:"native:qwen",name:"Qwen3-TTS 0.6B CustomVoice",provider:"OpenVoiceLabs Qwen",detail:"10 languages · nine built-in voices · fast speech generation"}
     ].filter(model=>(model.name+" "+model.provider+" "+model.detail).toLowerCase().includes(query));
-    const models=(state.ttsOpenRouterModels||[])
-      .filter(model=>model.isFree===true)
-      .filter(model=>!query||(publicSpeechModelName(model)+" "+model.id+" "+(model.providers||[]).join(" ")).toLowerCase().includes(query))
-      .sort((a,b)=>publicSpeechModelName(a).localeCompare(publicSpeechModelName(b)));
-    const current=selectedOpenRouterSpeechModel()?.id||"";
-    const nativeHtml=nativeModels.map((model,index)=>{const selected=state.ttsProvider===model.id;return '<button type="button" class="tts-model-option '+(selected?"selected":"")+'" data-action="tts-select-model" data-model-id="'+model.id+'" aria-pressed="'+(selected?"true":"false")+'"><span class="tts-model-option-mark">'+(selected?"✓":String(index+1).padStart(2,"0"))+'</span><span class="tts-model-option-copy"><strong>'+model.name+'</strong><small>'+model.provider+'</small><em>'+model.detail+'</em></span><span class="tts-model-free-tag">CONNECTED</span></button>'}).join("");
-    if(!models.length&&!nativeHtml)return '<div class="tts-model-empty"><strong>No models found</strong><p>Try another search.</p></div>';
-    const remoteHtml=models.map((model,index)=>{
-      const selected=model.id===current;
-      const provider=(model.providers||["OpenRouter"]).join(" · ");
-      const voiceNote=model.voiceMode==="prompt"?"Prompt-driven voice":(model.voiceCount||model.voices?.length||0)+" voice options";
-      return '<button type="button" class="tts-model-option '+(selected?"selected":"")+'" data-action="tts-select-model" data-model-id="'+escapeHtml(model.id)+'" aria-pressed="'+(selected?"true":"false")+'">'+
-        '<span class="tts-model-option-mark">'+(selected?"✓":String(index+1).padStart(2,"0"))+'</span>'+
-        '<span class="tts-model-option-copy"><strong>'+escapeHtml(publicSpeechModelName(model))+'</strong><small>'+escapeHtml(provider)+' · '+escapeHtml(voiceNote)+'</small><em>'+escapeHtml(model.description||"Free text-to-speech model")+'</em></span>'+
-        '<span class="tts-model-free-tag">FREE · $0</span></button>';
+    if(!nativeModels.length)return '<div class="tts-model-empty"><strong>No models found</strong><p>Try another search.</p></div>';
+    return nativeModels.map((model,index)=>{
+      const selected=state.ttsProvider===model.id;
+      return '<button type="button" class="tts-model-option '+(selected?"selected":"")+'" data-action="tts-select-model" data-model-id="'+model.id+'" aria-pressed="'+(selected?"true":"false")+'"><span class="tts-model-option-mark">'+(selected?"✓":String(index+1).padStart(2,"0"))+'</span><span class="tts-model-option-copy"><strong>'+model.name+'</strong><small>'+model.provider+'</small><em>'+model.detail+'</em></span><span class="tts-model-free-tag">CONNECTED</span></button>';
     }).join("");
-    return nativeHtml+remoteHtml;
   }
 
   function renderNativeTtsControls(){
@@ -1207,13 +1195,13 @@
     }else if(kind==="models"){
       state.ttsModelSearch="";
       body.innerHTML='<div class="tts-drawer-content tts-model-drawer"><div class="tts-drawer-grabber"></div>'+
-        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">FREE MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Only models with a confirmed $0 cost are shown.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">FREE MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Choose a model hosted by your OpenVoiceLabs Hugging Face Spaces.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsModelSearch" type="search" placeholder="Search free speech models…"></label>'+
-        '<div class="tts-model-library-meta"><span>RENDER → HUGGING FACE + OPENROUTER</span><b>2 SPACE MODELS</b></div>'+
+        '<div class="tts-model-library-meta"><span>RENDER → HUGGING FACE SPACES</span><b>2 CONNECTED MODELS</b></div>'+
         '<div class="tts-backend-connection" id="ttsBackendConnectionStatus" role="status">Checking Render and Hugging Face connections…</div>'+
         '<div class="tts-native-voice-control" id="ttsNativeVoiceControl">'+renderNativeTtsControls()+'</div>'+
         '<div class="tts-model-list" id="ttsModelList">'+renderTtsModelList()+'</div>'+
-        '<div class="tts-model-drawer-foot"><span><i></i> Free-only catalogue</span><button type="button" data-action="close-modal">Done</button></div></div>';
+        '<div class="tts-model-drawer-foot"><span><i></i> Native Spaces</span><button type="button" data-action="close-modal">Done</button></div></div>';
       $("#ttsModelSearch")?.addEventListener("input",event=>{state.ttsModelSearch=event.target.value;const list=$("#ttsModelList");if(list)list.innerHTML=renderTtsModelList();});
       $("#ttsQwenSpeaker")?.addEventListener("change",event=>{state.ttsQwenSpeaker=event.target.value;});
       checkTtsBackendStatus(true);
@@ -2775,23 +2763,13 @@
     }
   }
   function updateTtsModelHints(){
-    if(state.ttsProvider==="native:chatterbox"||state.ttsProvider==="native:qwen"){
-      const nativeQwen=state.ttsProvider==="native:qwen";
-      const label=$("#ttsModelChipName");
-      if(label)label.textContent=nativeQwen?"Qwen3-TTS 0.6B CustomVoice":"Global Multilingual V3";
-      const meta=$("#ttsModelChipMeta");
-      if(meta)meta.textContent=nativeQwen?"OPENVOICELABS QWEN · HUGGING FACE":"OPENVOICELABS TTS · HUGGING FACE";
-      const select=$("#ttsProvider");
-      if(select&&select.value!==state.ttsProvider)select.value=state.ttsProvider;
-      return;
-    }
-    const selected=selectedOpenRouterSpeechModel()||OPENVOICE_API_FREE_TTS_FALLBACK();
+    const nativeQwen=state.ttsProvider==="native:qwen";
     const label=$("#ttsModelChipName");
-    if(label)label.textContent=publicSpeechModelName(selected)||"Automatic";
+    if(label)label.textContent=nativeQwen?"Qwen3-TTS 0.6B CustomVoice":"Global Multilingual V3";
     const meta=$("#ttsModelChipMeta");
-    if(meta)meta.textContent=((selected?.providers||["OpenRouter"]).join(" · ").toUpperCase())+" · $0";
+    if(meta)meta.textContent=nativeQwen?"OPENVOICELABS QWEN · HUGGING FACE":"OPENVOICELABS TTS · HUGGING FACE";
     const select=$("#ttsProvider");
-    if(select&&selected&&select.value!=="openrouter:"+selected.id)select.value="openrouter:"+selected.id;
+    if(select){select.innerHTML='<option value="'+state.ttsProvider+'">OpenVoiceLabs model</option>';select.value=state.ttsProvider;}
   }
   function bindTextPage(){
     const input=$("#ttsText");
@@ -2837,9 +2815,7 @@
     updateTtsEditor();
     checkTtsBackendStatus();
     attachTtsAudioPlayers($("#ttsGenerationList")||document);
-    renderOpenRouterModelOptions();
     updateTtsModelHints();
-    loadOpenRouterSpeechModels();
   }
   function bindDubbingPage(){
     const f=$("#dubFile");
@@ -2880,10 +2856,9 @@
   }
 
   function currentTtsSettings(){
-    const native=String(state.ttsProvider||"").startsWith("native:");
     const nativeProvider=state.ttsProvider==="native:qwen"?"qwen":"chatterbox";
-    const model=native?{id:nativeProvider==="qwen"?"qwen3-tts-0.6b-customvoice":"chatterbox-multilingual-v3"}:(selectedOpenRouterSpeechModel()||OPENVOICE_API_FREE_TTS_FALLBACK());
-    const extra=String(state.ttsOpenRouterInstructions||"").trim();
+    const model={id:nativeProvider==="qwen"?"qwen3-tts-0.6b-customvoice":"chatterbox-multilingual-v3"};
+    const extra="";
     const sourceTurns=composeTtsTurns();
     const turns=sourceTurns.map(turn=>({
       text:turn.text,
@@ -2891,11 +2866,11 @@
     }));
     return {
       language:state.ttsLanguage&&state.ttsLanguage!=="auto"?state.ttsLanguage:"en",
-      provider:native?nativeProvider:"openrouter",
-      model:model?.id||"fish-audio/s3-pro:free",
-      voice:nativeProvider==="qwen"?(state.ttsQwenSpeaker||"Ryan"):(state.ttsOpenRouterVoice||""),
-      responseFormat:state.ttsOpenRouterFormat||"mp3",
-      speed:Number(state.ttsOpenRouterSpeed||1),
+      provider:nativeProvider,
+      model:model.id,
+      voice:nativeProvider==="qwen"?(state.ttsQwenSpeaker||"Ryan"):"",
+      responseFormat:"wav",
+      speed:1,
       instructions:buildTtsInstructions(sourceTurns[0]?.style||state.ttsVoiceStyle,extra),
       turns:state.ttsTurns.length?turns:[],
       exaggeration:0.5,
@@ -3317,7 +3292,7 @@ async function sendAgentChat(event){
         const code=el.dataset.languageCode;
         if(ttsLanguageCatalog.some(item=>item.code===code)){
           state.ttsLanguage="auto";
-          state.ttsProvider="openrouter:fish-audio/s3-pro:free";
+          state.ttsProvider="native:chatterbox";
           navigate("text");
         }
         break;
@@ -3335,30 +3310,19 @@ async function sendAgentChat(event){
       case "tts-open-voices":openTtsDrawer("voices");break;
       case "tts-open-models":openTtsDrawer("models");break;
       case "tts-select-model":{
-        if(el.dataset.modelId==="native:chatterbox"||el.dataset.modelId==="native:qwen"){
-          state.ttsProvider=el.dataset.modelId;
-          state.ttsOpenRouterVoiceSearch="";
-          const allowed=el.dataset.modelId==="native:qwen"?["en","zh","ja","ko","de","fr","ru","pt","es","it"]:["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
-          const languageWasAdjusted=state.ttsLanguage!=="auto"&&!allowed.includes(state.ttsLanguage);
-          if(languageWasAdjusted)state.ttsLanguage="en";
-          renderOpenRouterModelOptions();
-          updateTtsModelHints();
-          renderOpenRouterSpeechControls();
-          const nativeVoiceControl=$("#ttsNativeVoiceControl");if(nativeVoiceControl)nativeVoiceControl.innerHTML=renderNativeTtsControls();
-          $("#ttsQwenSpeaker")?.addEventListener("change",event=>{state.ttsQwenSpeaker=event.target.value;});
-          closeModal();
-          toast((el.dataset.modelId==="native:qwen"?"Qwen3-TTS":"Global Multilingual V3")+" selected."+(languageWasAdjusted?" Language changed to English because the previous language is unsupported by this model.":""));
+        if(el.dataset.modelId!=="native:chatterbox"&&el.dataset.modelId!=="native:qwen"){
+          toast("Select one of the connected OpenVoiceLabs speech models.");
           break;
         }
-        const model=(state.ttsOpenRouterModels||[]).find(item=>item.id===el.dataset.modelId&&item.isFree===true&&openRouterPricingStatus(item)==="free");
-        if(!model){toast("That speech model is not currently verified as free.");break;}
-        state.ttsProvider="openrouter:"+model.id;
-        state.ttsOpenRouterVoiceSearch="";
-        renderOpenRouterModelOptions();
+        state.ttsProvider=el.dataset.modelId;
+        const allowed=el.dataset.modelId==="native:qwen"?["en","zh","ja","ko","de","fr","ru","pt","es","it"]:["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
+        const languageWasAdjusted=state.ttsLanguage!=="auto"&&!allowed.includes(state.ttsLanguage);
+        if(languageWasAdjusted)state.ttsLanguage="en";
         updateTtsModelHints();
-        renderOpenRouterSpeechControls();
+        const nativeVoiceControl=$("#ttsNativeVoiceControl");if(nativeVoiceControl)nativeVoiceControl.innerHTML=renderNativeTtsControls();
+        $("#ttsQwenSpeaker")?.addEventListener("change",event=>{state.ttsQwenSpeaker=event.target.value;});
         closeModal();
-        toast(publicSpeechModelName(model)+" selected.");
+        toast((el.dataset.modelId==="native:qwen"?"Qwen3-TTS":"Global Multilingual V3")+" selected."+(languageWasAdjusted?" Language changed to English because the previous language is unsupported by this model.":""));
         break;
       }
       case "tts-open-settings":openTtsDrawer("settings");break;
