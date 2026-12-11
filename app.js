@@ -699,7 +699,7 @@
   function textPage() {
     const selectedStyle=selectedTtsVoiceStyle();
     return `
-      <div class="tts-workspace tts-workspace-neo tts-classic-layout" id="ttsWorkspace" data-tts-engine="fish-audio/s3-pro:free">
+      <div class="tts-workspace tts-workspace-neo tts-classic-layout" id="ttsWorkspace" data-tts-engine="chatterbox-multilingual-v3">
         <div class="tts-classic-toolbar">
           <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Selected voice style: ${escapeHtml(selectedStyle.name)}. Explore voices and delivery styles." aria-haspopup="dialog" title="Explore voices and delivery styles">
             <span class="tts-voice-avatar">${ttsIcon("waveform",17)}</span>
@@ -1195,7 +1195,7 @@
     }else if(kind==="models"){
       state.ttsModelSearch="";
       body.innerHTML='<div class="tts-drawer-content tts-model-drawer"><div class="tts-drawer-grabber"></div>'+
-        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">FREE MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Choose a model hosted by your OpenVoiceLabs Hugging Face Spaces.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">CONNECTED MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Choose a model hosted by your OpenVoiceLabs Hugging Face Spaces.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsModelSearch" type="search" placeholder="Search free speech models…"></label>'+
         '<div class="tts-model-library-meta"><span>RENDER → HUGGING FACE SPACES</span><b>2 CONNECTED MODELS</b></div>'+
         '<div class="tts-backend-connection" id="ttsBackendConnectionStatus" role="status">Checking Render and Hugging Face connections…</div>'+
