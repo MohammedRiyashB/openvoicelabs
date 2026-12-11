@@ -221,14 +221,6 @@
   function authPage() {
     const signup = state.page === "signup";
     return '<div class="auth-viewport neo-auth-viewport"><div class="auth-layout">' +
-      '<aside class="auth-showcase" aria-label="OpenVoice Labs introduction">' +
-        '<a class="auth-brand" href="/" data-page="home" aria-label="OpenVoice Labs home"><span class="auth-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>OpenVoice<span>Labs</span></span></a>' +
-        '<div class="auth-showcase-index"><span>OVL / SOUND STUDIO</span><b>01—03</b></div>' +
-        '<div class="auth-showcase-copy"><span class="auth-kicker"><i></i> YOUR CREATIVE SPACE</span><h2>Give your ideas<br><em>a voice.</em></h2><p>Make expressive speech, shape audio and build conversations that sound like you imagined them.</p></div>' +
-        '<div class="auth-sound-art" aria-hidden="true"><div class="auth-art-orbit orbit-one"></div><div class="auth-art-orbit orbit-two"></div><div class="auth-art-disc"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="auth-art-sticker">SOUND<br>ON <b>✳</b></div><div class="auth-art-caption">VOICE / FORM / FEELING</div></div>' +
-        '<div class="auth-feature-stamps"><div><b>01</b><span>CREATE</span></div><div><b>02</b><span>CONVERSE</span></div><div><b>03</b><span>BUILD</span></div></div>' +
-        '<div class="auth-showcase-footer"><span>MAKE SOMETHING PEOPLE CAN HEAR.</span><span>© OPENVOICE LABS</span></div>' +
-      '</aside>' +
       '<section class="auth-panel" aria-labelledby="authTitle">' +
         '<div class="auth-card"><div class="auth-card-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>' +
           '<div class="auth-heading"><span class="auth-form-kicker">' + (signup ? "CREATE YOUR SPACE / 01" : "WELCOME BACK / 02") + '</span><h1 id="authTitle">' + (signup ? "Create your account" : "Welcome back") + '</h1><p>' + (signup ? "One account. A whole studio of sounds to make." : "Pick up where your next great sound begins.") + '</p></div>' +
@@ -1991,18 +1983,34 @@
     root.className="ovl-member-intro-overlay "+(isNewMember?"is-first-join":"is-returning");
     root.id="ovlMemberIntroOverlay";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","Your OpenVoice Labs member ID card");
     root.innerHTML='<div class="ovl-id-card-stage"><div class="ovl-id-create-status" id="ovlIdCreateStatus"><span class="ovl-id-status-dot"></span><span>'+(isNewMember?"CREATING YOUR OPENVOICE ID":"WELCOME BACK · YOUR MEMBER ID")+'</span></div>'+
-      '<article class="ovl-member-id-card"><div class="ovl-id-card-top"><span class="ovl-id-brand"><img src="/openvoicelabs-icon-64.png" alt=""><b>OpenVoice<span>Labs</span></b></span><span class="ovl-id-card-type">MEMBER IDENTITY<br><strong>'+issuedYear+' / OVL</strong></span></div>'+
+      '<article class="ovl-member-id-card" role="button" tabindex="0" aria-label="Tap the ID card to enter your studio"><div class="ovl-id-card-top"><span class="ovl-id-brand"><img src="/openvoicelabs-icon-64.png" alt=""><b>OpenVoice<span>Labs</span></b></span><span class="ovl-id-card-type">MEMBER IDENTITY<br><strong>'+issuedYear+' / OVL</strong></span></div>'+
       '<div class="ovl-id-card-main"><div class="ovl-id-avatar">'+escapeHtml(name.charAt(0).toUpperCase())+'</div><div class="ovl-id-member-copy"><small>MEMBER NAME</small><h2>'+escapeHtml(name)+'</h2><span>'+escapeHtml(email)+'</span></div></div>'+
       '<div class="ovl-id-card-details"><div><small>DATE OF JOIN</small><b>'+escapeHtml(joined)+'</b></div><div><small>MEMBER ID</small><b>'+escapeHtml(memberId)+'</b></div><div><small>MEMBERSHIP</small><b>CREATOR · FREE</b></div></div>'+
       '<div class="ovl-id-card-footer"><span>MAKE SOMETHING PEOPLE CAN HEAR.</span><b>IDENTITY VERIFIED <i>✳</i></b></div><div class="ovl-id-card-scan"></div></article>'+
-      '<div class="ovl-id-created-caption" id="ovlIdCreatedCaption">'+(isNewMember?"YOUR ID CARD IS READY":"YOUR OPENVOICE ID")+'</div><div class="ovl-id-create-progress"><i></i></div></div>';
+      '<div class="ovl-id-created-caption" id="ovlIdCreatedCaption">'+(isNewMember?"YOUR ID CARD IS READY":"YOUR OPENVOICE ID")+'</div><div class="ovl-id-create-progress"><i></i></div><div class="ovl-id-tap-hint" aria-hidden="true"><span class="ovl-id-tap-hand">☝</span><span>TAP THE ID CARD</span></div></div>';
     document.body.appendChild(root);
     const status=root.querySelector("#ovlIdCreateStatus"),caption=root.querySelector("#ovlIdCreatedCaption");
-    const finish=()=>{if(!root.isConnected)return;root.classList.add("is-exiting");window.setTimeout(()=>{root.remove();memberIdCardPending=false;},820);};
+    const card=root.querySelector(".ovl-member-id-card");
+    const enterStudio=()=>{
+      if(!root.isConnected||!root.classList.contains("is-ready")||root.dataset.dismissRequested==="true")return;
+      root.dataset.dismissRequested="true";
+      root.classList.add("is-exiting");
+      window.setTimeout(()=>{root.remove();memberIdCardPending=false;navigate("apphome",{replace:true});},520);
+    };
+    card?.addEventListener("click",enterStudio);
+    card?.addEventListener("keydown",event=>{
+      if(event.key==="Enter"||event.key===" "){event.preventDefault();enterStudio();}
+    });
     if(isNewMember){
-      window.setTimeout(()=>{if(!root.isConnected)return;root.classList.add("is-ready");if(status)status.innerHTML='<span class="ovl-id-status-dot"></span><span>YOUR MEMBER ID HAS BEEN CREATED</span>';if(caption)caption.textContent="YOUR ID CARD IS READY";},1750);
-      window.setTimeout(finish,3900);
-    }else{root.classList.add("is-ready");window.setTimeout(finish,2300);}
+      window.setTimeout(()=>{
+        if(!root.isConnected)return;
+        root.classList.add("is-ready");
+        if(status)status.innerHTML='<span class="ovl-id-status-dot"></span><span>YOUR MEMBER ID HAS BEEN CREATED</span>';
+        if(caption)caption.textContent="YOUR ID CARD IS READY";
+      },1750);
+    }else{
+      root.classList.add("is-ready");
+    }
   }
 
   function render() {
