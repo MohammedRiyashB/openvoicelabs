@@ -360,6 +360,19 @@ try {
   console.error("Firebase Admin initialization failed:", error.message);
 }
 
+function detectTtsLanguageCode(text) {
+  const value = String(text || "");
+  const checks = [
+    [/[஀-௿]/, "ta"], [/[ఀ-౿]/, "te"],
+    [/[ಀ-೿]/, "kn"], [/[ഀ-ൿ]/, "ml"],
+    [/[ऀ-ॿ]/, "hi"], [/[ঀ-৿]/, "bn"],
+    [/[઀-૿]/, "gu"], [/[਀-੿]/, "pa"],
+    [/[؀-ۿ]/, "ar"], [/[぀-ヿ]/, "ja"],
+    [/[가-힯]/, "ko"], [/[一-鿿]/, "zh"]
+  ];
+  return checks.find(([pattern]) => pattern.test(value))?.[1] || "en";
+}
+
 function requireFirebaseUser(req, res, next) {
   if (!firebaseAuth) return res.status(503).json({
     error: "auth_not_configured", message: "Configure FIREBASE_SERVICE_ACCOUNT_JSON in the Render environment."
@@ -1193,8 +1206,9 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
   const textToValidate = requestedTurns.length
     ? requestedTurns.map(turn => turn.text).join("\n\n")
     : text;
-  const languageInput = typeof req.body?.language === "string" ? req.body.language.trim() : "en";
-  const language = languageInput.toLowerCase() === "en-in" ? "en-IN" : languageInput.toLowerCase();
+  const languageInput = typeof req.body?.language === "string" ? req.body.language.trim() : "auto";
+  const normalizedLanguage = languageInput.toLowerCase() === "en-in" ? "en-IN" : languageInput.toLowerCase();
+  const language = normalizedLanguage === "auto" ? detectTtsLanguageCode(textToValidate) : normalizedLanguage;
   const requestedProvider = typeof req.body?.provider === "string" ? req.body.provider.toLowerCase() : "auto";
   const gender = req.body?.gender === "Male" ? "Male" : "Female";
   const emotion = typeof req.body?.emotion === "string" ? req.body.emotion.toLowerCase() : "neutral";
@@ -1456,13 +1470,25 @@ app.post("/api/v1/tts/generate", requireFirebaseUser, async (req, res) => {
     });
     return res.status(200).send(audioBuffer);
   } catch (error) {
-    console.error("TTS generation failed:", provider, error?.message || error);
-    const timedOut = error?.name === "TimeoutError" || /timeout/i.test(error?.message || "");
-    return res.status(timedOut ? 504 : 502).json({
-      error: timedOut ? "tts_timeout" : "tts_provider_error",
-      message: timedOut
-        ? "Speech generation took too long. The hosted model may be busy; try a shorter script."
-        : (error?.message || "The hosted speech model is unavailable. Please retry shortly.")
+    const detail = String(error?.message || "");
+    console.error("TTS generation failed:", provider, detail);
+    const timedOut = error?.name === "TimeoutError" || /timeout/i.test(detail);
+    const quotaLimited = /zerogpu.*(limit|quota)|exceeded.*(zerogpu|gpu).*(limit|quota)|gpu.*quota/i.test(detail);
+    const authFailed = /token.*(invalid|expired|unauthorized)|401 unauthorized|403 forbidden/i.test(detail);
+    const missingToken = !HF_TOKEN;
+    const status = timedOut ? 504 : quotaLimited ? 429 : (authFailed || missingToken) ? 503 : 502;
+    const message = timedOut
+      ? "Speech generation took too long. The hosted model may be busy; try a shorter script."
+      : quotaLimited
+        ? "The Hugging Face ZeroGPU quota for the account configured in Render is exhausted. The Spaces are reachable, but this account must wait for its quota reset or use eligible paid compute."
+        : missingToken
+          ? "HF_TOKEN is missing from the Render backend. Add a Hugging Face read token to the openvoicelabs-api Render environment."
+          : authFailed
+            ? "Hugging Face rejected the token configured in Render. Replace HF_TOKEN with a valid read token that can access these Spaces."
+            : (detail || "The hosted speech model is unavailable. Please retry shortly.");
+    return res.status(status).json({
+      error: timedOut ? "tts_timeout" : quotaLimited ? "hf_zerogpu_quota_exhausted" : authFailed || missingToken ? "hf_auth_error" : "tts_provider_error",
+      message
     });
   }
 });
