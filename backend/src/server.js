@@ -403,7 +403,7 @@ app.get("/api/health", (_req, res) => res.json({
     musicGeneration: {
       provider: "ACE-Step 1.5",
       space: ACE_STEP_SPACE,
-      authMode: "anonymous_public_space"
+      authMode: process.env.HF_TOKEN || process.env.HUGGINGFACEHUB_API_TOKEN ? "authenticated_hf_token" : "anonymous_public_space"
     },
     languageCount: Object.keys(LANGUAGE_NAMES).length
   }
@@ -1088,8 +1088,13 @@ app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
 
 async function getSpaceClient(space) {
   if (!spaceClients.has(space)) {
-    // Connect to public Spaces anonymously; never send an owner HF token.
-    const promise = Client.connect(space);
+    // Prefer an owner-configured Hugging Face token when present. This avoids
+    // relying on the shared anonymous ZeroGPU allowance for this Space.
+    // Keep HF_TOKEN only on the Render backend; never expose it to the browser.
+    const hfToken = String(process.env.HF_TOKEN || process.env.HUGGINGFACEHUB_API_TOKEN || "").trim();
+    const promise = hfToken
+      ? Client.connect(space, { hf_token: hfToken })
+      : Client.connect(space);
     spaceClients.set(space, promise);
   }
   try { return await spaceClients.get(space); }
