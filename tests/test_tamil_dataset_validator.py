@@ -57,12 +57,18 @@ def make_dataset(root: Path) -> None:
             )
 
 
-def test_valid_two_speaker_dataset_passes(tmp_path: Path) -> None:
+def test_valid_two_speaker_dataset_passes_with_explicit_smoke_threshold(tmp_path: Path) -> None:
     make_dataset(tmp_path)
     report = validate_dataset(tmp_path, min_train=1, min_validation=1)
     assert report["status"] == "PASS"
     assert report["speakers"]["tamil_male"]["train"] == 1
     assert report["speakers"]["tamil_female"]["validation"] == 1
+
+
+def test_default_thresholds_block_too_small_dataset(tmp_path: Path) -> None:
+    make_dataset(tmp_path)
+    with pytest.raises(ValueError, match="need at least 5000"):
+        validate_dataset(tmp_path)
 
 
 def test_missing_manifest_is_blocked(tmp_path: Path) -> None:

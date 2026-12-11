@@ -29,7 +29,7 @@ The earlier Qwen3-TTS 0.6B Base files remain archived in this repository but are
 - MODEL_DECISION.md — Tamil model and training-path decision.
 - OpenVoice_M1_Tamil_Baseline_Compare.ipynb — isolated Python 3.10 setup and upstream Tamil male/female model smoke test.
 - OpenVoice_M1_Tamil_Male_Female_Preflight.ipynb — optional gated Rasa/IndicF5 reference benchmark.
-- validate_hf_dataset.py — strict two-speaker data gate.
+- validate_hf_dataset.py — strict two-speaker data gate (5,000 train + 500 validation utterances minimum per speaker).
 - DATA_POLICY.md — data provenance and speaker-consent requirements.
 - model_registry.json — pinned model roles and release status.
 

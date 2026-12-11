@@ -8,7 +8,7 @@ language:
 
 # OpenVoiceLabs Tamil Male/Female Speech Dataset
 
-**Status: initialized but empty.** No training recordings or manifests are currently stored in this repository. The training gate must remain blocked until the two speaker splits have passed validation.
+**Status: initialized but empty.** No training recordings or manifests are currently stored in this repository. The training gate must remain blocked until each speaker has at least 5,000 training utterances and 500 held-out validation utterances, with every WAV and source ID passing validation.
 
 ## Target voices
 
@@ -48,6 +48,6 @@ AI4Bharat Rasa documents separate Tamil Female and Male collections, around 29.9
 
 Use accurate verbatim transcripts, clean speech, no music or overlapping speakers, and keep the Rasa test split separate as validation. Audio may be 48 kHz; the model pipeline must explicitly resample to its required rate. Keep source metadata and preserve attribution.
 
-The current manifest schema is OpenVoiceLabs' canonical provenance/validation format. It is not a claim that any specific trainer can consume JSONL directly; a model-specific conversion step is required and must be tested before training.
+Default validation thresholds are 5,000 training and 500 validation utterances per speaker; smaller thresholds are allowed only for explicitly marked synthetic smoke tests. The current manifest schema is OpenVoiceLabs' canonical provenance/validation format. It is not a claim that any specific trainer can consume JSONL directly; a model-specific conversion step is required and must be tested before training.
 
 The repository must not declare a final dataset licence until every included source and any additional terms have been reviewed.

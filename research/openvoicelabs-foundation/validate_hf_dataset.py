@@ -54,8 +54,8 @@ def _check_audio(path: Path, errors: list[str], label: str, *, reference: bool =
 def validate_dataset(
     root: Path,
     *,
-    min_train: int = 100,
-    min_validation: int = 10,
+    min_train: int = 5000,
+    min_validation: int = 500,
 ) -> dict[str, Any]:
     root = Path(root).resolve()
     errors: list[str] = []
@@ -200,8 +200,8 @@ def main() -> int:
         )
         report = validate_dataset(
             root,
-            min_train=int(os.getenv("MIN_TRAIN_PER_SPEAKER", "100")),
-            min_validation=int(os.getenv("MIN_VALIDATION_PER_SPEAKER", "10")),
+            min_train=int(os.getenv("MIN_TRAIN_PER_SPEAKER", "5000")),
+            min_validation=int(os.getenv("MIN_VALIDATION_PER_SPEAKER", "500")),
         )
     except Exception as exc:
         print("DATASET PREFLIGHT: BLOCKED")
