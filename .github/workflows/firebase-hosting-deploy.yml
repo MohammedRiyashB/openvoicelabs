@@ -149,6 +149,50 @@ jobs:
           if (!html.includes("interactive-widget=resizes-content")) {
             fail("The mobile workspace must use a keyboard-aware dynamic viewport.");
           }
+
+          const dialogueRendererCount = (app.match(/function renderTtsSpeakerTurns\\(/g) || []).length;
+          const tagRendererCount = (app.match(/function renderTtsTagBackdrop\\(/g) || []).length;
+          if (dialogueRendererCount !== 1 || tagRendererCount !== 1) {
+            fail("TTS editor renderer functions must have one unambiguous implementation.");
+          }
+          if (!app.includes('const textarea=event.target.closest("[data-tts-turn-text]")') ||
+              !app.includes('textarea.parentElement.querySelector("[data-tts-turn-backdrop]")') ||
+              !app.includes('state.ttsTurns.length>=5')) {
+            fail("Speaker turn editing, live tag highlighting and the five-turn limit must be wired consistently.");
+          }
+          const cardsStart = app.indexOf("function renderTtsGenerationCards()");
+          const cardsEnd = app.indexOf("function formatTtsTime(", cardsStart);
+          const generationCards = cardsStart >= 0 && cardsEnd > cardsStart
+            ? app.slice(cardsStart, cardsEnd) : "";
+          for (const destination of ["dubbing", "changer", "transcribe", "isolator"]) {
+            if (!generationCards.includes('data-target="' + destination + '"')) {
+              fail("TTS audio handoff is missing its supported destination: " + destination + ".");
+            }
+          }
+          for (const destination of ["soundfx", "music", "media"]) {
+            if (generationCards.includes('data-target="' + destination + '"')) {
+              fail("TTS audio handoff must not offer a destination that cannot accept the generated file: " + destination + ".");
+            }
+          }
+          if (!app.includes('if(status){status.hidden=false;status.textContent=message;}') ||
+              !app.includes('if(button)button.innerHTML=\'Generate speech <span>\'+ttsIcon("sparkle",15)+\'</span>\';') ||
+              !app.includes('AbortSignal.timeout(100000)') ||
+              !app.includes('if(!contentType.startsWith("audio/"))')) {
+            fail("Generation errors, button reset, request timeout and audio response validation must be visible and safe.");
+          }
+          if (!app.includes('const formatSelect=$("#ttsOpenRouterFormat")') ||
+              !app.includes('formatSelect.value=state.ttsOpenRouterFormat')) {
+            fail("The output format must refresh when a different speech model is selected.");
+          }
+          const ttsRouteStart = backend.indexOf('app.post("/api/v1/tts/generate"');
+          const ttsRouteEnd = backend.indexOf('app.post("/api/v1/agents/session"', ttsRouteStart);
+          const ttsRoute = ttsRouteStart >= 0 && ttsRouteEnd > ttsRouteStart
+            ? backend.slice(ttsRouteStart, ttsRouteEnd) : "";
+          if (!ttsRoute.includes("if (rawTurns.length > 5)") ||
+              !ttsRoute.includes("invalid_dialogue_turn") ||
+              ttsRoute.includes("req.body?.turns.slice(0, 5)")) {
+            fail("The TTS backend must reject excess/empty dialogue turns instead of silently truncating them.");
+          }
           for (const internalLabel of ["Chatterbox", "IndicF5", "Svara", "verified $0", "pricing"]) {
             if (ttsPage.includes(internalLabel)) fail("Internal provider or pricing copy leaked into the TTS page: " + internalLabel + ".");
           }
