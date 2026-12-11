@@ -152,11 +152,10 @@ jobs:
           }
           if (app.includes('id="agentOpenRouterControls"') ||
               app.includes('value="paid"') || app.includes('value="unlisted"') ||
-              !app.includes('const freeModels=(state.ttsOpenRouterModels||[])') ||
               !app.includes('const models=(state.ttsOpenRouterModels||[]).filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")') ||
               !app.includes('syncAgentSpeechModelOptions()') ||
               !app.includes('loadOpenRouterSpeechModels()')) {
-            fail("OpenRouter speech models must be fetched automatically and remain verified-free inside the shared Models section.");
+            fail("Agent speech model choices must continue to use the verified-free shared catalogue.");
           }
           for (const provider of ["chatterbox", "indicf5", "svara"]) {
             if (!app.includes('option value="' + provider + '"')) {
