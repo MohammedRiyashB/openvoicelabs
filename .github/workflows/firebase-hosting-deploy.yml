@@ -67,7 +67,7 @@ jobs:
             fail("OpenRouter TTS catalogue and authenticated speech route must be present.");
           }
           const agentDemoStart = backend.indexOf('app.post("/api/v1/agents/demo"');
-          const agentDemoEnd = backend.indexOf('app.post("/api/v1/tts/demo"', agentDemoStart);
+          const agentDemoEnd = backend.indexOf('app.get("/api/v1/tts/catalog"', agentDemoStart);
           const agentDemoRoute = agentDemoStart >= 0 && agentDemoEnd > agentDemoStart
             ? backend.slice(agentDemoStart, agentDemoEnd) : "";
           if (!agentDemoRoute.includes("requestFreeOpenRouterText(") ||
