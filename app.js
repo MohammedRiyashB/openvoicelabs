@@ -997,7 +997,6 @@
       const tab=state.ttsVoiceTab||"explore";
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
         '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">VOICE LIBRARY</span><h2>Explore voices</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
-        '<p class="tts-auto-language-note">S3 Pro automatically detects your script language across all 68 supported languages. No language selection is needed.</p>'+
         '<div class="tts-drawer-tabs"><button type="button" data-tts-voice-tab="explore" class="'+(tab==="explore"?"active":"")+'">Explore</button><button type="button" data-tts-voice-tab="myvoices" class="'+(tab==="myvoices"?"active":"")+'">My Voices</button></div>'+
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsVoiceSearch" type="search" value="'+escapeHtml(state.ttsVoiceSearch||"")+'" placeholder="Search voice styles…"></label>'+
         '<div class="tts-voice-filter-row"><span>Voice styles</span><span>'+(tab==="myvoices"?(state.ttsSavedVoiceStyles||[]).length+" saved":"Explore delivery styles")+'</span></div>'+
