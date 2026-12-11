@@ -155,6 +155,21 @@ jobs:
           if (dialogueRendererCount !== 1 || tagRendererCount !== 1) {
             fail("TTS editor renderer functions must have one unambiguous implementation.");
           }
+          const composerCount = (app.match(/function composeTtsTurns\\(/g) || []).length;
+          if (composerCount !== 1 || !app.includes("sourceTurns[0]?.style")) {
+            fail("The TTS dialogue composer must be unique and preserve each turn's delivery style and speaker.");
+          }
+          if (!app.includes("ttsAutoTagging: false") ||
+              !app.includes("state.ttsAutoTagging=true") ||
+              !app.includes("state.ttsAutoTagging=false") ||
+              !app.includes("||state.ttsAutoTagging")) {
+            fail("Auto-tag and Generate must be locked against overlapping requests.");
+          }
+          if (!app.includes("async function extractTtsWaveformPeaks") ||
+              !app.includes("item.peaks=peaks") ||
+              !app.includes("state.ttsHistory.splice(12)")) {
+            fail("Generated audio must have an actual decoded waveform and bounded in-session history.");
+          }
           if (!app.includes('const textarea=event.target.closest("[data-tts-turn-text]")') ||
               !app.includes('textarea.parentElement.querySelector("[data-tts-turn-backdrop]")') ||
               !app.includes('state.ttsTurns.length>=5')) {
