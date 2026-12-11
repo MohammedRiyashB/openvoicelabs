@@ -1433,7 +1433,7 @@
       return matches&&(filter==="All languages"||
         (filter==="Chatterbox"&&v.providers.includes("chatterbox"))||
         (filter==="IndicF5"&&v.providers.includes("indicf5"))||
-        (filter==="Svara TTS"&&v.providers.includes("svara"));
+        (filter==="Svara TTS"&&v.providers.includes("svara")));
     });
     if(!list.length)return '<div class="empty-state">No supported languages match your search.</div>';
     return list.map(v=>{
