@@ -1,0 +1,111 @@
+name: OpenVoiceLabs HF Spaces — Monitor & Warm
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openvoicelabs-hf-spaces-warm
+  cancel-in-progress: true
+
+jobs:
+  monitor-and-warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE_TTS: ${{ vars.HF_SPACE_TTS }}
+      HF_SPACE_QWE: ${{ vars.HF_SPACE_QWE }}
+    steps:
+      - name: Check both Hugging Face Spaces and request warm-up
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          token = os.environ.get("HF_TOKEN", "").strip()
+          spaces = {
+              "OpenVoiceLabs-TTS": os.environ.get("HF_SPACE_TTS", "").strip(),
+              "OpenVoiceLabs-Qwe": os.environ.get("HF_SPACE_QWE", "").strip(),
+          }
+
+          if not token:
+              sys.exit("Missing repository secret HF_TOKEN.")
+          missing = [label for label, repo in spaces.items() if not repo or "/" not in repo]
+          if missing:
+              sys.exit(
+                  "Configure repository variables HF_SPACE_TTS and HF_SPACE_QWE "
+                  "with exact owner/space IDs. Missing/invalid: " + ", ".join(missing)
+              )
+
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "User-Agent": "OpenVoiceLabs-HF-Space-Monitor/1.0",
+          }
+
+          def request(url, timeout=35):
+              req = urllib.request.Request(url, headers=headers, method="GET")
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout) as response:
+                      return response.status, response.read(2048).decode("utf-8", "replace")
+              except urllib.error.HTTPError as exc:
+                  return exc.code, exc.read(2048).decode("utf-8", "replace")
+              except Exception as exc:
+                  print(f"Request error for {url}: {exc}")
+                  return 0, ""
+
+          failures = []
+          for label, repo in spaces.items():
+              encoded_repo = urllib.parse.quote(repo, safe="/")
+              api_url = f"https://huggingface.co/api/spaces/{encoded_repo}"
+              status, body = request(api_url)
+              if status != 200:
+                  print(f"ERROR {label}: Hugging Face API returned HTTP {status}")
+                  failures.append(label)
+                  continue
+
+              try:
+                  info = json.loads(body)
+              except json.JSONDecodeError:
+                  print(f"ERROR {label}: invalid Space metadata response")
+                  failures.append(label)
+                  continue
+
+              runtime = info.get("runtime") or {}
+              stage = runtime.get("stage", "unknown")
+              hardware = runtime.get("hardware", "unknown")
+              print(f"{label}: repo={repo} runtime={stage} hardware={hardware}")
+
+              owner, space_name = repo.split("/", 1)
+              host = f"{owner}-{space_name}".lower().replace("_", "-")
+              app_url = f"https://{host}.hf.space/"
+              warm_status, _ = request(app_url, timeout=40)
+
+              if 200 <= warm_status < 400:
+                  print(f"OK {label}: app endpoint responded HTTP {warm_status}")
+              elif warm_status in (0, 502, 503, 504):
+                  print(
+                      f"NOTICE {label}: endpoint HTTP {warm_status}; "
+                      "the Space may be starting, sleeping, queued, or unavailable."
+                  )
+              else:
+                  print(f"NOTICE {label}: app endpoint returned HTTP {warm_status}")
+
+              time.sleep(2)
+
+          if failures:
+              sys.exit("Space metadata checks failed for: " + ", ".join(failures))
+
+          print("Both Space metadata checks completed. Warm-up requests do not guarantee 24/7 uptime.")
+          PY
