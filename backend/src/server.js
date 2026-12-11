@@ -13,7 +13,7 @@ const CHATTERBOX_SPACE = process.env.HF_TTS_SPACE || "Earthaioa/OpenVoiceLabs-TT
 const QWEN_SPACE = process.env.HF_QWEN_TTS_SPACE || "Earthaioa/OpenVoiceLabs-Qwen";
 const QWEN_LANGUAGES = { en:"English", zh:"Chinese", ja:"Japanese", ko:"Korean", de:"German", fr:"French", ru:"Russian", pt:"Portuguese", es:"Spanish", it:"Italian" };
 const INDICF5_SPACE = process.env.HF_INDIC_TTS_SPACE || "ai4bharat/IndicF5";
-const HF_TOKEN = process.env.HF_TOKEN || "";
+const HF_TOKEN = (process.env.HF_TOKEN || "").trim();
 const spaceClients = new Map();
 const spaceEndpoints = new Map();
 const CHATTERBOX_LANGUAGES = ["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
@@ -382,6 +382,7 @@ app.get("/api/health", (_req, res) => res.json({
     openRouterSpeech: Boolean(process.env.OPENROUTER_API_KEY),
     openRouterModel: process.env.OPENROUTER_MODEL || "openrouter/free",
     textToSpeech: true,
+    huggingFaceTokenConfigured: Boolean(HF_TOKEN),
     ttsProviders: ["OpenVoiceLabs Chatterbox Multilingual V3", "OpenVoiceLabs Qwen3-TTS 0.6B", "AI4Bharat IndicF5", "Svara TTS", "OpenRouter Free TTS"],
     ttsSpaces: {
       chatterbox: CHATTERBOX_SPACE,
@@ -391,28 +392,57 @@ app.get("/api/health", (_req, res) => res.json({
   }
 }));
 
-// Public, read-only connectivity check for the two configured Hugging Face Gradio Spaces.
+async function checkHuggingFaceToken() {
+  if (!HF_TOKEN) return { configured: false, valid: false, status: "missing" };
+  try {
+    const response = await fetch("https://huggingface.co/api/whoami-v2", {
+      headers: { Authorization: "Bearer " + HF_TOKEN },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (response.ok) return { configured: true, valid: true, status: "verified" };
+    return {
+      configured: true,
+      valid: false,
+      status: response.status === 401 || response.status === 403 ? "rejected" : "unavailable",
+      httpStatus: response.status
+    };
+  } catch {
+    return { configured: true, valid: false, status: "unavailable" };
+  }
+}
+
+// Public diagnostics: confirms both Spaces are reachable and the Render-side HF
+// credential is valid. Only booleans/status are returned; the token is never exposed.
 app.get("/api/health/tts-spaces", async (_req, res) => {
-  const spaces = [
-    { provider: "chatterbox", id: CHATTERBOX_SPACE },
-    { provider: "qwen", id: QWEN_SPACE }
-  ];
-  const checks = await Promise.all(spaces.map(async (space) => {
-    const host = space.id.toLowerCase().replace("/", "-") + ".hf.space";
-    try {
-      const upstream = await fetch("https://" + host + "/config", {
-        signal: AbortSignal.timeout(12000)
-      });
-      const config = await upstream.json().catch(() => null);
-      const connected = upstream.ok && Array.isArray(config?.components);
-      return { provider: space.provider, space: space.id, connected, httpStatus: upstream.status };
-    } catch {
-      return { provider: space.provider, space: space.id, connected: false, httpStatus: 0 };
-    }
-  }));
-  const connected = checks.every((item) => item.connected);
+  const [hfAuth, checks] = await Promise.all([
+    checkHuggingFaceToken(),
+    Promise.all([
+      { provider: "chatterbox", id: CHATTERBOX_SPACE },
+      { provider: "qwen", id: QWEN_SPACE }
+    ].map(async (space) => {
+      const host = space.id.toLowerCase().replace("/", "-") + ".hf.space";
+      try {
+        const headers = HF_TOKEN ? { Authorization: "Bearer " + HF_TOKEN } : {};
+        const upstream = await fetch("https://" + host + "/config", {
+          headers,
+          signal: AbortSignal.timeout(12000)
+        });
+        const config = await upstream.json().catch(() => null);
+        const connected = upstream.ok && Array.isArray(config?.components);
+        return { provider: space.provider, space: space.id, connected, httpStatus: upstream.status };
+      } catch {
+        return { provider: space.provider, space: space.id, connected: false, httpStatus: 0 };
+      }
+    }))
+  ]);
+  const spacesConnected = checks.every((item) => item.connected);
+  const connected = hfAuth.valid && spacesConnected;
+  const status = connected ? "connected"
+    : !hfAuth.configured ? "auth_required"
+      : hfAuth.status === "rejected" ? "auth_invalid" : "partial";
   res.status(connected ? 200 : 503).json({
-    status: connected ? "connected" : "partial",
+    status,
+    hfAuth,
     spaces: checks
   });
 });
@@ -1040,8 +1070,13 @@ app.post("/api/v1/agents/chat", requireFirebaseUser, async (req, res) => {
 });
 
 async function getSpaceClient(space) {
+  if (!HF_TOKEN) {
+    const error = new Error("Hugging Face authentication is missing on the Render backend. Add HF_TOKEN to the openvoicelabs-api Render environment, then redeploy.");
+    error.status = 503;
+    throw error;
+  }
   if (!spaceClients.has(space)) {
-    const promise = Client.connect(space, HF_TOKEN ? { token: HF_TOKEN } : {});
+    const promise = Client.connect(space, { token: HF_TOKEN });
     spaceClients.set(space, promise);
   }
   try { return await spaceClients.get(space); }
@@ -1099,7 +1134,8 @@ async function downloadGradioAudio(space, prediction) {
   const location = file.url || file.path;
   const base = "https://" + space.replace("/", "-") + ".hf.space";
   const url = /^https?:\/\//i.test(location) ? location : new URL(location, base).toString();
-  const response = await fetch(url, { signal: AbortSignal.timeout(90_000) });
+  const headers = HF_TOKEN ? { Authorization: "Bearer " + HF_TOKEN } : {};
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(90_000) });
   if (!response.ok) throw new Error("The speech model audio could not be downloaded.");
   const buffer = Buffer.from(await response.arrayBuffer());
   if (!buffer.length || buffer.length > 30 * 1024 * 1024) throw new Error("The speech model returned an invalid or oversized audio file.");
