@@ -1,0 +1,63 @@
+name: OpenVoiceLabs M1 — Dataset Preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "research/openvoicelabs-foundation/hf_dataset_card.md"
+      - "research/openvoicelabs-foundation/openvoice_m1_model_card.md"
+      - "research/openvoicelabs-foundation/validate_hf_dataset.py"
+      - ".github/workflows/openvoicelabs-dataset-preflight.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openvoicelabs-m1-dataset-preflight
+  cancel-in-progress: false
+
+jobs:
+  publish-cards-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install validation dependencies
+        run: python -m pip install --upgrade huggingface_hub soundfile
+
+      - name: Publish dataset and model cards to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_file(
+              path_or_fileobj="research/openvoicelabs-foundation/hf_dataset_card.md",
+              path_in_repo="README.md",
+              repo_id="Earthaioa/OpenVoiceLabs-Dataset",
+              repo_type="dataset",
+              commit_message="Document OpenVoiceLabs dataset schema and data rights",
+          )
+          api.upload_file(
+              path_or_fileobj="research/openvoicelabs-foundation/openvoice_m1_model_card.md",
+              path_in_repo="README.md",
+              repo_id="Earthaioa/OpenVoice_M1",
+              repo_type="model",
+              commit_message="Document OpenVoice M1 development status",
+          )
+          print("Hugging Face dataset and OpenVoice M1 cards published.")
+          PY
+
+      - name: Validate training audio and manifests
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          DATASET_ID: Earthaioa/OpenVoiceLabs-Dataset
+        run: python research/openvoicelabs-foundation/validate_hf_dataset.py
