@@ -26,7 +26,6 @@
     ttsOpenRouterLoaded: false,
     ttsOpenRouterLoading: false,
     ttsOpenRouterError: "",
-    ttsOpenRouterModelSearch: "",
     ttsOpenRouterVoiceSearch: "",
     ttsOpenRouterVoice: "",
     ttsOpenRouterFormat: "mp3",
@@ -487,15 +486,9 @@
           <div class="editor-toolbar"><span>Natural punctuation helps the model create pauses.</span><div class="toolbar-actions"><button class="mini-tool" title="Clear text" data-action="clear-text">⌫</button><button class="mini-tool" title="Insert sample" data-action="sample-text">✦</button></div></div>
           <div class="field-row tts-model-row">
             <div><div class="field-label">Language</div><select class="select" id="ttsLanguage">${languageOptions}</select></div>
-            <div><div class="field-label">Speech model</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option>${state.ttsOpenRouterModels.length?'<optgroup label="OpenRouter · Text to speech">'+state.ttsOpenRouterModels.map(model=>'<option value="openrouter:'+escapeHtml(model.id)+'" '+(state.ttsProvider==="openrouter:"+model.id?'selected':'')+'>'+escapeHtml(model.name)+(model.isFree?' · FREE':'')+'</option>').join('')+'</optgroup>':''}</select></div>
-          </div>
-          <div class="tts-openrouter-discovery">
-            <div class="tts-openrouter-discovery-head"><strong>Free OpenRouter voice models</strong><span>Only verified $0 TTS models can be selected</span></div>
-            <label><span class="field-label">Search free speech models</span><input class="input" id="ttsOpenRouterModelSearch" type="search" value="${escapeHtml(state.ttsOpenRouterModelSearch)}" placeholder="Fish Audio S3 Pro, HeyGen, S2.1 Pro Free…"></label>
-            <p class="tts-openrouter-price-note">Paid and unpriced models are excluded from the catalogue. Free providers may still apply rate limits.</p>
+            <div><div class="field-label">Models</div><select class="select" id="ttsProvider"><option value="auto" ${state.ttsProvider==="auto"?"selected":""}>Auto · recommended</option><option value="chatterbox" ${state.ttsProvider==="chatterbox"?"selected":""}>Chatterbox Multilingual</option><option value="indicf5" ${state.ttsProvider==="indicf5"?"selected":""}>AI4Bharat IndicF5</option><option value="svara" ${state.ttsProvider==="svara"?"selected":""}>Svara TTS</option></select><small class="tts-openrouter-catalog-status" id="ttsOpenRouterCatalogStatus" role="status" aria-live="polite">Free OpenRouter TTS models load automatically in this list.</small></div>
           </div>
           <div class="tts-openrouter-controls" id="ttsOpenRouterControls" hidden></div>
-          <p class="tts-openrouter-catalog-status" id="ttsOpenRouterCatalogStatus" role="status" aria-live="polite"></p>
           <div class="tts-svara-controls" id="ttsSvaraControls" ${svara?"":"hidden"}><div><div class="field-label">Voice type</div><select class="select" id="ttsGender"><option value="Female" ${state.ttsGender==="Female"?"selected":""}>Female voice</option><option value="Male" ${state.ttsGender==="Male"?"selected":""}>Male voice</option></select></div><div><div class="field-label">Speaking style</div><select class="select" id="ttsEmotion"><option value="neutral">Natural · neutral</option><option value="chat">Conversational</option><option value="formal">Formal</option><option value="clear">Clear</option><option value="happy">Happy</option><option value="surprise">Surprised</option><option value="sad">Sad</option><option value="fear">Fearful</option><option value="anger">Angry</option><option value="disgust">Disgust</option></select></div><p class="tts-reference-note">Svara supports expressive generation with two voice styles and emotion tags. Emotion is a generation hint, not a guarantee of a particular performance.</p></div>
           <div class="tts-reference-panel" id="ttsReferencePanel" ${svara?"hidden":""}>
             <div class="editor-title"><h3>Voice identity</h3><small>${indic?"Required for Indian-language generation":"Optional · style speech with a recording you own"}</small></div>
@@ -1665,26 +1658,27 @@
     const select=$("#ttsProvider");
     if(!select)return;
     const current=state.ttsProvider||"auto";
-    const query=(state.ttsOpenRouterModelSearch||"").trim().toLowerCase();
-    const freeModels=state.ttsOpenRouterModels.filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free");
-    const matches=freeModels.filter(model=>{
-      if(!query)return true;
-      return [model.id,model.name,model.description,(model.providers||[]).join(" ")].join(" ").toLowerCase().includes(query);
-    });
+    const freeModels=(state.ttsOpenRouterModels||[])
+      .filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")
+      .slice()
+      .sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id)));
     const selected=freeModels.find(model=>"openrouter:"+model.id===current);
     if(current.startsWith("openrouter:")&&!selected){
       state.ttsProvider="auto";
       select.value="auto";
     }
     select.querySelector(".tts-openrouter-options")?.remove();
-    if(matches.length){
+    if(freeModels.length){
       const group=document.createElement("optgroup");
       group.className="tts-openrouter-options";
-      group.label="OpenRouter · "+matches.length+" free models";
-      group.innerHTML=matches.map(model=>{
+      group.label="OpenRouter · verified $0 TTS models ("+freeModels.length+")";
+      group.innerHTML=freeModels.map(model=>{
+        const providers=Array.isArray(model.providers)&&model.providers.length
+          ?" · "+model.providers.join(", ")
+          :"";
         const voiceCount=Number(model.voiceCount||model.voices?.length||0);
         const voices=voiceCount?" · "+voiceCount+" voices":"";
-        return '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name)+' · FREE'+voices+'</option>';
+        return '<option value="openrouter:'+escapeHtml(model.id)+'">'+escapeHtml(model.name||model.id)+' · FREE'+escapeHtml(providers)+voices+'</option>';
       }).join("");
       select.append(group);
     }
@@ -1857,10 +1851,6 @@
       }
       updateTtsModelHints();
     });
-    $("#ttsOpenRouterModelSearch")?.addEventListener("input",event=>{
-      state.ttsOpenRouterModelSearch=event.target.value;
-      renderOpenRouterModelOptions();
-    });
     $("#ttsVoiceSample")?.addEventListener("change",async e=>{
       const file=e.target.files?.[0];if(!file)return;
       try{
@@ -1876,8 +1866,9 @@
     [["speechExpression","speechExpressionValue"],["speechPace","speechPaceValue"],["speechTemperature","speechTemperatureValue"]].forEach(([inputId,valueId])=>{
       $("#"+inputId)?.addEventListener("input",e=>{const n=$("#"+valueId);if(n)n.textContent=Number(e.target.value).toFixed(2);});
     });
+    if(state.ttsOpenRouterLoaded)renderOpenRouterModelOptions();
+    else loadOpenRouterSpeechModels();
     updateTtsModelHints();
-    loadOpenRouterSpeechModels();
   }
   function bindDubbingPage(){
     const f=$("#dubFile");f?.addEventListener("change",()=>{state.dubbingFile=f.files?.[0]?.name||"";render()});
