@@ -108,10 +108,15 @@ jobs:
               !backend.includes('.filter((model) => model.isFree === true)')) {
             fail("OpenRouter speech catalogue must expose only models with verified $0 prices.");
           }
-          for (const id of ["ttsOpenRouterModelSearch", "ttsOpenRouterVoiceSearch",
+          for (const id of ["ttsOpenRouterVoiceSearch",
                             "agentChatModel", "agentSpeechModel", "agentSpeechModelOptions",
                             "agentModelsStatus", "voiceSearch"]) {
             if (!app.includes('id="' + id + '"')) fail("Agent Models / free voice discovery is missing #" + id + ".");
+          }
+          if (app.includes("ttsOpenRouterModelSearch") ||
+              app.includes("tts-openrouter-discovery") ||
+              !app.includes('group.label="OpenRouter · verified $0 TTS models ("')) {
+            fail("OpenRouter free TTS models must live in the shared Models dropdown, not a separate search panel.");
           }
           if (app.includes('id="agentOpenRouterControls"') ||
               !backend.includes('output_modalities=speech') ||
@@ -122,7 +127,7 @@ jobs:
           }
           if (app.includes('id="agentOpenRouterControls"') ||
               app.includes('value="paid"') || app.includes('value="unlisted"') ||
-              !app.includes('const freeModels=state.ttsOpenRouterModels.filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")') ||
+              !app.includes('const freeModels=(state.ttsOpenRouterModels||[])') ||
               !app.includes('const models=(state.ttsOpenRouterModels||[]).filter(model=>model.isFree===true&&openRouterPricingStatus(model)==="free")') ||
               !app.includes('syncAgentSpeechModelOptions()') ||
               !app.includes('loadOpenRouterSpeechModels()')) {
