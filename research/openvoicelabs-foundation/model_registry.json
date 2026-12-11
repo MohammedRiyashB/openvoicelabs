@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "project": "OpenVoiceLabs Foundation",
+  "student_target": {
+    "name": "OpenVoiceLabs-Multilingual-TTS",
+    "base_model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+    "strategy": "single-student-finetune",
+    "status": "not-trained"
+  },
+  "sources": [
+    {
+      "name": "qwen",
+      "repo_id": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+      "revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+      "license": "apache-2.0",
+      "gated": false,
+      "role": "primary_student_base",
+      "approx_bytes": 2511637364
+    },
+    {
+      "name": "kokoro",
+      "repo_id": "hexgrad/Kokoro-82M",
+      "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+      "license": "apache-2.0",
+      "gated": false,
+      "role": "architecture_and_quality_reference",
+      "approx_bytes": 1234555949
+    },
+    {
+      "name": "chatterbox",
+      "repo_id": "ResembleAI/chatterbox",
+      "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "license": "mit",
+      "gated": false,
+      "role": "architecture_and_quality_reference",
+      "approx_bytes": 23651094553,
+      "review_required": true
+    },
+    {
+      "name": "orpheus",
+      "repo_id": "canopylabs/orpheus-3b-0.1-ft",
+      "revision": "4206a56e5a68cf6cf96900a8a78acd3370c02eb6",
+      "license": "apache-2.0",
+      "gated": true,
+      "role": "architecture_and_quality_reference",
+      "approx_bytes": 56694154778
+    }
+  ],
+  "policy": {
+    "never_merge_incompatible_raw_weights": true,
+    "teacher_distillation_requires_terms_and_dataset_clearance": true,
+    "require_source_attribution": true,
+    "release_requires_all_gates": true
+  }
+}
