@@ -3345,6 +3345,7 @@ async function sendAgentChat(event){
           updateTtsModelHints();
           renderOpenRouterSpeechControls();
           const nativeVoiceControl=$("#ttsNativeVoiceControl");if(nativeVoiceControl)nativeVoiceControl.innerHTML=renderNativeTtsControls();
+          $("#ttsQwenSpeaker")?.addEventListener("change",event=>{state.ttsQwenSpeaker=event.target.value;});
           closeModal();
           toast((el.dataset.modelId==="native:qwen"?"Qwen3-TTS":"Global Multilingual V3")+" selected."+(languageWasAdjusted?" Language changed to English because the previous language is unsupported by this model.":""));
           break;
