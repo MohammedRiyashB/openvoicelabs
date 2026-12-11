@@ -656,7 +656,7 @@
 
   function renderTtsSpeakerTurns(){
     return state.ttsTurns.map((turn,index)=>{
-      const options=ttsVoiceStyles.filter(style=>style.id!=="natural").map(style=>
+      const options=ttsVoiceStyles.map(style=>
         '<option value="'+escapeHtml(style.id)+'" '+(turn.style===style.id?'selected':'')+'>'+escapeHtml(style.name)+'</option>'
       ).join("");
       const speakerNumber=Number(turn.speaker||((index%2)+1));
@@ -2423,15 +2423,19 @@
   function currentTtsSettings(){
     const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free");
     const extra=String(state.ttsOpenRouterInstructions||"").trim();
-    const turns=composeTtsTurns().map(turn=>({text:turn.text,instructions:buildTtsInstructions(turn.style,extra,state.ttsTurns.length?turn.speaker:null)}));
+    const sourceTurns=composeTtsTurns();
+    const turns=sourceTurns.map(turn=>({
+      text:turn.text,
+      instructions:buildTtsInstructions(turn.style,extra,state.ttsTurns.length?turn.speaker:null)
+    }));
     return {
-      language:state.ttsLanguage||"en",
+      language:state.ttsLanguage||"auto",
       provider:"openrouter",
       model:model?.id||"fish-audio/s3-pro:free",
       voice:"",
       responseFormat:state.ttsOpenRouterFormat||"mp3",
       speed:Number(state.ttsOpenRouterSpeed||1),
-      instructions:buildTtsInstructions(turns[0]?.style||state.ttsVoiceStyle,extra),
+      instructions:buildTtsInstructions(sourceTurns[0]?.style||state.ttsVoiceStyle,extra),
       turns:state.ttsTurns.length?turns:[],
       exaggeration:0.5,
       pace:0.5,
