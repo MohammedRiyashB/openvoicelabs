@@ -1,7 +1,7 @@
 {
-  "name": "OpenVoice Labs — Voice workspace",
-  "short_name": "OpenVoice Labs",
-  "description": "A creative workspace for AI voice, speech and multilingual dubbing.",
+  "name": "OpenVoiceLabs Music Studio",
+  "short_name": "OpenVoiceLabs Music",
+  "description": "Create song ideas, shape lyrics and explore music styles in OpenVoiceLabs Music Studio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
