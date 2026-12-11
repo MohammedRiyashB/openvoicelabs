@@ -571,26 +571,14 @@
     return '<svg class="tts-icon tts-icon-'+escapeHtml(name)+'" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.sparkle)+'</svg>';
   }
   function textPage() {
-    const selectedModel=selectedOpenRouterSpeechModel();
-    const modelName=publicSpeechModelName(selectedModel)||"S3 Pro";
     const selectedStyle=selectedTtsVoiceStyle();
-    const selectedLanguage=fishS3LanguageCatalog.find(item=>item.code===state.ttsLanguage)||fishS3LanguageCatalog[0];
     return `
       <div class="tts-workspace" id="ttsWorkspace">
         <a class="tts-skip-link" href="#ttsDialogueEditor">Skip to the editor</a>
-        <div class="tts-config-row" aria-label="Speech settings">
-          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Choose voice style">
+        <div class="tts-config-row" aria-label="Voice selection">
+          <button type="button" class="tts-voice-pill" data-action="tts-open-voices" aria-label="Choose voice" aria-haspopup="dialog" title="Explore voices and saved voice styles">
             <span class="tts-voice-avatar">${escapeHtml(selectedStyle.name==="Auto-select voice"?"◉":selectedStyle.name.charAt(0))}</span>
-            <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Voice style</small></span>
-            <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
-          </button>
-          <button type="button" class="tts-model-pill" data-action="tts-open-settings" aria-label="Choose speech model">
-            <span class="tts-model-pill-label">Model</span>
-            <strong id="ttsModelChipName">${escapeHtml(modelName)}</strong>
-            <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
-          </button>
-          <button type="button" class="tts-language-pill" data-action="tts-open-languages" aria-label="Choose language">
-            <span class="tts-language-pill-label">${escapeHtml(selectedLanguage.name)}</span>
+            <span class="tts-voice-pill-copy"><strong>${escapeHtml(selectedStyle.name)}</strong><small>Explore voices</small></span>
             <span class="tts-pill-chevron">${ttsIcon("chevron",14)}</span>
           </button>
         </div>
@@ -626,7 +614,7 @@
               </div>
             </div>
             <div class="tts-bottom-tool-actions">
-              <button type="button" class="tts-icon-button" data-action="tts-open-settings" aria-label="Voice settings" title="Voice settings">${ttsIcon("settings",18)}</button>
+              <button type="button" class="tts-icon-button" data-action="tts-open-settings" aria-label="Speech options" title="Speech options">${ttsIcon("settings",18)}</button>
               <button type="button" class="tts-icon-button" data-action="tts-open-history" aria-label="Generation history" title="Generation history">${ttsIcon("clock",18)}</button>
             </div>
           </div>
@@ -939,7 +927,8 @@
     if(kind==="voices"){
       const tab=state.ttsVoiceTab||"explore";
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
-        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">VOICE LIBRARY</span><h2>Choose a voice style</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">VOICE LIBRARY</span><h2>Explore voices</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
+        '<p class="tts-auto-language-note">Your script language is detected automatically.</p>'+
         '<div class="tts-drawer-tabs"><button type="button" data-tts-voice-tab="explore" class="'+(tab==="explore"?"active":"")+'">Explore</button><button type="button" data-tts-voice-tab="myvoices" class="'+(tab==="myvoices"?"active":"")+'">My Voices</button></div>'+
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsVoiceSearch" type="search" value="'+escapeHtml(state.ttsVoiceSearch||"")+'" placeholder="Search voice styles…"></label>'+
         '<div class="tts-voice-filter-row"><span>Voice styles</span><span>'+(tab==="myvoices"?(state.ttsSavedVoiceStyles||[]).length+" saved":"Explore delivery styles")+'</span></div>'+
@@ -958,32 +947,14 @@
         '<div class="tts-history-drawer-list">'+(state.ttsHistory.length?renderTtsGenerationCards():'<div class="tts-empty-history"><span>'+ttsIcon("clock",25)+'</span><strong>No generations yet</strong><p>Your completed audio will appear here.</p></div>')+'</div></div>';
       attachTtsAudioPlayers($("#modalBody"));
     }else{
-      const model=selectedOpenRouterSpeechModel(),formats=model?.formats?.length?model.formats:["mp3"];
+      const model=selectedOpenRouterSpeechModel()||OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS.find(item=>item.id==="fish-audio/s3-pro:free");
+      const formats=model?.formats?.length?model.formats:["mp3"];
       const formatOptions=formats.map(format=>'<option value="'+escapeHtml(format)+'" '+(format===state.ttsOpenRouterFormat?'selected':'')+'>'+escapeHtml(format.toUpperCase())+'</option>').join("");
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
-        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">PREFERENCES</span><h2>Voice settings</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
-        '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Models</strong><small>Choose a speech model.</small></div>'+
-          '<label class="tts-model-search"><span>'+ttsIcon("search",17)+'</span><input id="ttsModelSearch" type="search" value="'+escapeHtml(state.ttsModelSearch||"")+'" placeholder="Search models…"></label>'+
-          '<select class="select tts-drawer-select" id="ttsProvider" aria-label="Speech model"></select></section>'+
+        '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">PREFERENCES</span><h2>Speech options</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
         '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Output format</strong><small>Audio file format</small></div><select class="select tts-drawer-select" id="ttsOpenRouterFormat">'+formatOptions+'</select></section>'+
         '<section class="tts-setting-section"><div class="tts-setting-title"><strong>Additional direction</strong><small>Optional pronunciation or delivery guidance.</small></div><textarea class="textarea tts-direction-input" id="ttsOpenRouterInstructions" rows="3" maxlength="800" placeholder="For example: pronounce names carefully and keep the delivery relaxed…">'+escapeHtml(state.ttsOpenRouterInstructions||"")+'</textarea></section>'+
-        '<div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-open-voices">Choose voice style</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
-      renderOpenRouterModelOptions();
-      $("#ttsModelSearch")?.addEventListener("input",event=>{state.ttsModelSearch=event.target.value;renderOpenRouterModelOptions();});
-      $("#ttsProvider")?.addEventListener("change",event=>{
-        state.ttsProvider=event.target.value;
-        state.ttsOpenRouterVoice="";
-        const model=selectedOpenRouterSpeechModel();
-        const formats=model?.formats?.length?model.formats:["mp3"];
-        if(!formats.includes(state.ttsOpenRouterFormat))state.ttsOpenRouterFormat=formats.includes("mp3")?"mp3":formats[0];
-        const formatSelect=$("#ttsOpenRouterFormat");
-        if(formatSelect){
-          formatSelect.innerHTML=formats.map(format=>'<option value="'+escapeHtml(format)+'">'+escapeHtml(format.toUpperCase())+'</option>').join("");
-          formatSelect.value=state.ttsOpenRouterFormat;
-        }
-        updateTtsModelHints();
-        renderOpenRouterModelOptions();
-      });
+        '<div class="tts-drawer-footer"><button type="button" class="tts-drawer-secondary" data-action="tts-open-voices">Explore voices</button><button type="button" class="tts-drawer-primary" data-action="close-modal">Done</button></div></div>';
       $("#ttsOpenRouterFormat")?.addEventListener("change",event=>state.ttsOpenRouterFormat=event.target.value);
       $("#ttsOpenRouterInstructions")?.addEventListener("input",event=>state.ttsOpenRouterInstructions=event.target.value);
     }
@@ -1028,7 +999,7 @@
         const response=await fetch(OPENVOICE_API_BASE+"/api/v1/tts/auto-tag",{
           method:"POST",
           headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-          body:JSON.stringify({text:sourceTurns[index].text,language:state.ttsLanguage==="auto"?"auto-detect":state.ttsLanguage,mode:state.ttsAutoTagMode}),
+          body:JSON.stringify({text:sourceTurns[index].text,language:"auto-detect",mode:state.ttsAutoTagMode}),
           signal:AbortSignal.timeout(30000)
         });
         const data=await response.json().catch(()=>({}));
@@ -1116,7 +1087,7 @@
       const voiceType=v.providers.includes("openrouter")?"Model-specific voice IDs · see Text to speech"
         :v.providers.includes("svara")?"Male / Female styles"
           :v.providers.includes("indicf5")?"Reference recording required":"Built-in voice · optional reference";
-      return '<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+models+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(voiceType)+'</span></div><div class="voice-card-bottom"><small>Available speech model</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Use language ↗</button></div></article>';
+      return '<article class="voice-card ovl-language-card"><div class="voice-card-top">'+voiceAvatar(v)+'<span class="voice-provider-pill">'+models+'</span></div><h3>'+escapeHtml(v.name)+'</h3><p>'+escapeHtml(v.desc)+'</p><div class="voice-tags"><span>'+v.code.toUpperCase()+'</span><span>'+escapeHtml(voiceType)+'</span></div><div class="voice-card-bottom"><small>Auto-detect from your script</small><button class="text-link" data-action="choose-language" data-language-code="'+v.code+'">Try in TTS ↗</button></div></article>';
     }).join("");
   }
   function voicesPage() {
@@ -2438,7 +2409,7 @@
       instructions:buildTtsInstructions(turn.style,extra,state.ttsTurns.length?turn.speaker:null)
     }));
     return {
-      language:state.ttsLanguage||"auto",
+      language:"auto",
       provider:"openrouter",
       model:model?.id||"fish-audio/s3-pro:free",
       voice:"",
@@ -2832,7 +2803,15 @@ async function sendAgentChat(event){
       case "localize-preview-play":playLocalizationPreview();break;
       case "close-modal":closeModal();break;
       case "choose-voice":navigate("voices");break;
-      case "choose-language":{const code=el.dataset.languageCode;if(ttsLanguageCatalog.some(item=>item.code===code)){state.ttsLanguage=code;state.ttsProvider="auto";navigate("text");}break;}
+      case "choose-language":{
+        const code=el.dataset.languageCode;
+        if(ttsLanguageCatalog.some(item=>item.code===code)){
+          state.ttsLanguage="auto";
+          state.ttsProvider="openrouter:fish-audio/s3-pro:free";
+          navigate("text");
+        }
+        break;
+      }
       case "use-voice":closeModal();navigate("voices");break;
       case "preview":previewTtsAudio();break;
       case "generate":{
