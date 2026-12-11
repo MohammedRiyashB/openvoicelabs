@@ -27,7 +27,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set +e
-          hf auth login --token "$HF_TOKEN" --add-to-git-credential=false
+          hf auth login --token "$HF_TOKEN"
           echo "========== TTS BUILD LOG =========="
           hf spaces logs Earthaioa/OpenVoiceLabs-TTS --build --tail 500
           echo "========== TTS RUNTIME LOG =========="
