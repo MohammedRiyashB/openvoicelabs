@@ -92,7 +92,7 @@ jobs:
               app.includes("Connected OpenRouter chat · hosted voice replies")) {
             fail("OpenVoice Agents must clearly separate the local-only mic visualizer from authenticated OpenRouter chat and hosted TTS.");
           }
-          for (const id of ["ttsOpenRouterControls", "ttsOpenRouterCatalogStatus", "ttsProvider"]) {
+          for (const id of ["ttsOpenRouterControls", "ttsOpenRouterCatalogStatus"]) {
             if (!app.includes('id="' + id + '"')) fail("OpenRouter TTS UI is missing #" + id + ".");
           }
           if (!app.includes("loadOpenRouterSpeechModels()") ||
@@ -130,10 +130,35 @@ jobs:
               app.includes("tts-openrouter-discovery") ||
               !app.includes("OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS") ||
               !app.includes("ttsOpenRouterModels: OPENROUTER_VERIFIED_FREE_TTS_FALLBACKS") ||
-              !ttsPage.includes('data-action="tts-open-settings"') ||
-              !app.includes('id="ttsProvider"') ||
-              !ttsPage.includes('id="ttsModelChipName"')) {
-            fail("The TTS model selector must stay inside the unified Models settings flow, without a separate discovery panel.");
+              !ttsPage.includes('data-action="tts-open-settings"')) {
+            fail("The TTS workspace must keep its internal verified-free model fallback and speech options.");
+          }
+          const voicePickerCount = (ttsPage.match(/class="tts-voice-pill"/g) || []).length;
+          if (voicePickerCount !== 1 ||
+              ttsPage.includes('class="tts-model-pill"') ||
+              ttsPage.includes('class="tts-language-pill"') ||
+              ttsPage.includes('id="ttsModelChipName"') ||
+              app.includes('id="ttsProvider"') ||
+              !ttsPage.includes('Explore voices')) {
+            fail("The TTS top controls must show one voice picker only, with no visible model or language selector.");
+          }
+          const voiceDrawerStart = app.indexOf("function openTtsDrawer(");
+          const voiceDrawerEnd = app.indexOf("function saveTtsVoiceStyle(", voiceDrawerStart);
+          const voiceDrawer = voiceDrawerStart >= 0 && voiceDrawerEnd > voiceDrawerStart
+            ? app.slice(voiceDrawerStart, voiceDrawerEnd) : "";
+          if (voiceDrawer.includes('id="ttsProvider"') ||
+              voiceDrawer.includes('id="ttsModelSearch"')) {
+            fail("The speech options drawer must not expose a model selector.");
+          }
+          const chooseLanguageStart = app.indexOf('case "choose-language":');
+          const chooseLanguageEnd = app.indexOf('case "use-voice":', chooseLanguageStart);
+          const chooseLanguageAction = chooseLanguageStart >= 0 && chooseLanguageEnd > chooseLanguageStart
+            ? app.slice(chooseLanguageStart, chooseLanguageEnd) : "";
+          if (!app.includes('language:"auto"') ||
+              !app.includes('language:"auto-detect"') ||
+              !chooseLanguageAction.includes('state.ttsLanguage="auto"') ||
+              !app.includes('Try in TTS ↗')) {
+            fail("TTS speech and language-card actions must use automatic detection from the script.");
           }
           for (const feature of ["tts-voice-pill", "tts-editor-backdrop", "ttsDialogueEditor",
                                  "data-tts-turn-text", "tts-prompt-presets", "tts-auto-tag",
@@ -204,9 +229,10 @@ jobs:
               !app.includes('if(!contentType.startsWith("audio/"))')) {
             fail("Generation errors, button reset, request timeout and audio response validation must be visible and safe.");
           }
-          if (!app.includes('const formatSelect=$("#ttsOpenRouterFormat")') ||
-              !app.includes('formatSelect.value=state.ttsOpenRouterFormat')) {
-            fail("The output format must refresh when a different speech model is selected.");
+          if (!app.includes('id="ttsOpenRouterFormat"') ||
+              !app.includes('const formatOptions=formats.map(format=>') ||
+              !app.includes('state.ttsOpenRouterFormat||"mp3"')) {
+            fail("The speech options must keep the selected free model's supported audio format.");
           }
           const ttsRouteStart = backend.indexOf('app.post("/api/v1/tts/generate"');
           const ttsRoute = ttsRouteStart >= 0 ? backend.slice(ttsRouteStart) : "";
