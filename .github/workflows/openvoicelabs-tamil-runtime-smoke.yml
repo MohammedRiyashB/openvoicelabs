@@ -1,0 +1,85 @@
+name: OpenVoiceLabs Tamil checkpoint runtime smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/openvoicelabs-foundation/smoke_test_indic_tts_cpu.py"
+      - "research/openvoicelabs-foundation/OpenVoice_M1_Tamil_Baseline_Compare.ipynb"
+      - ".github/workflows/openvoicelabs-tamil-runtime-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tamil-checkpoint-cpu:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    env:
+      OVL_CPU_SMOKE_DIR: /tmp/ovl-indic-tts-smoke
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install uv
+        run: python -m pip install --upgrade uv
+
+      - name: Create isolated Python 3.10 environment
+        run: |
+          uv venv --seed --python 3.10 .venv
+          uv pip install --python .venv/bin/python --upgrade "pip<25" "setuptools<70" wheel
+
+      - name: Install CPU PyTorch and legacy TTS runtime dependencies
+        run: |
+          uv pip install --python .venv/bin/python \
+            torch==2.0.1 torchaudio==2.0.2 \
+            --index-url https://pypi.org/simple \
+            --extra-index-url https://download.pytorch.org/whl/cpu
+
+          uv pip install --python .venv/bin/python \
+            numpy==1.21.6 cython==0.29.28 scipy==1.10.1 \
+            soundfile==0.12.1 librosa==0.8.0 numba==0.55.1 \
+            inflect==6.0.5 tqdm anyascii PyYAML fsspec==2022.11.0 pysbd \
+            coqpit==0.0.17 tensorboardX==2.5.1 protobuf==3.19.6 \
+            pandas==1.5.3 matplotlib==3.7.3 pypinyin jieba unidecode \
+            gruut==2.2.3 flask pyworld==0.2.10 mecab-python3==1.0.5 \
+            unidic-lite==1.0.8 num2words requests
+
+          uv pip install --python .venv/bin/python --no-deps \
+            git+https://github.com/gokulkarthik/Trainer@1e8f061565e21185341edfff71ecba825148de01
+
+          uv pip install --python .venv/bin/python --no-deps --no-build-isolation \
+            git+https://github.com/gokulkarthik/TTS@42155940b5d0c4c78a554af04472925ddd326887
+
+      - name: Import the full legacy TTS runtime
+        run: |
+          .venv/bin/python - <<'PY'
+          import torch, torchaudio, pyworld, MeCab
+          from num2words import num2words
+          from TTS.utils.synthesizer import Synthesizer
+          from TTS.tts.utils.speakers import SpeakerManager
+          print("Torch:", torch.__version__)
+          print("TorchAudio:", torchaudio.__version__)
+          print("CPU available:", torch.cuda.is_available() is False)
+          print("pyworld:", pyworld.__version__)
+          print("MeCab, num2words, Synthesizer, SpeakerManager: import OK")
+          PY
+
+      - name: Download real checkpoint and synthesize Tamil male and female WAVs
+        run: .venv/bin/python research/openvoicelabs-foundation/smoke_test_indic_tts_cpu.py
+
+      - name: Upload generated Tamil WAV smoke-test files
+        uses: actions/upload-artifact@v4
+        with:
+          name: indic-tts-tamil-male-female-cpu-smoke
+          path: |
+            /tmp/ovl-indic-tts-smoke/indic_tts_tamil_male.wav
+            /tmp/ovl-indic-tts-smoke/indic_tts_tamil_female.wav
+          if-no-files-found: error
+          retention-days: 7
