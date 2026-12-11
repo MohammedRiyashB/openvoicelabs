@@ -646,3 +646,61 @@ body.workspace-screen .ovl-nav-link:hover{transform:translateX(2px)}
  #ttsWorkspace.tts-classic-layout .tts-generate-button{width:100%;min-height:47px}
 }
 @media(prefers-reduced-motion:reduce){.ovl-member-intro-overlay,.ovl-member-id-card,.ovl-id-created-caption{transition:none!important;animation:none!important}.ovl-member-intro-overlay.is-first-join:not(.is-ready) .ovl-member-id-card{opacity:1;transform:none}}
+
+
+/* Auth page: remove the duplicate studio promo panel and centre the account form. */
+body.auth-screen .neo-auth-viewport{align-items:center;padding:24px}
+body.auth-screen .auth-layout{width:min(510px,100%);min-height:0;margin:auto;display:flex;align-items:center;justify-content:center;gap:0}
+body.auth-screen .auth-panel{width:100%;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}
+body.auth-screen .auth-card{width:min(470px,100%);margin:auto}
+@media(max-width:780px){
+ body.auth-screen .neo-auth-viewport{min-height:100svh;padding:14px}
+ body.auth-screen .auth-layout{width:min(470px,100%);min-height:calc(100svh - 28px)}
+ body.auth-screen .auth-panel{padding:0}
+ body.auth-screen .auth-card{width:100%;padding:24px 21px 22px}
+}
+
+/* Persistent member-ID overlay: translucent glass keeps the studio visible behind it. */
+.ovl-member-intro-overlay{
+ background:rgba(17,17,15,.22)!important;
+ -webkit-backdrop-filter:blur(13px) saturate(.78);
+ backdrop-filter:blur(13px) saturate(.78);
+}
+.ovl-member-intro-overlay::before,.ovl-member-intro-overlay::after{border-color:rgba(216,251,101,.24)}
+.ovl-id-card-stage{gap:17px}
+.ovl-member-id-card{
+ cursor:pointer;
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+ user-select:none;
+}
+.ovl-member-id-card:hover{box-shadow:11px 13px 0 rgba(216,251,101,.98),0 25px 78px rgba(0,0,0,.38)}
+.ovl-member-id-card:focus-visible{outline:4px solid #d8fb65;outline-offset:7px}
+.ovl-id-tap-hint{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:11px;
+ min-height:30px;
+ color:#d8fb65;
+ font:950 9px/1.3 Manrope,Inter,sans-serif;
+ letter-spacing:1.8px;
+ opacity:0;
+ transform:translateY(10px);
+ transition:opacity .42s ease,transform .42s ease;
+ pointer-events:none;
+ text-shadow:0 2px 12px rgba(0,0,0,.45);
+}
+.ovl-id-tap-hand{display:inline-block;font-size:21px;line-height:1;transform-origin:50% 75%}
+.ovl-member-intro-overlay.is-ready .ovl-id-tap-hint{opacity:1;transform:translateY(0)}
+.ovl-member-intro-overlay.is-ready .ovl-id-tap-hand{animation:ovlIdTapNudge 1.25s ease-in-out infinite}
+.ovl-member-intro-overlay.is-exiting{background:rgba(17,17,15,0)!important;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+.ovl-member-intro-overlay.is-exiting .ovl-member-id-card{transform:translateY(-14px) scale(.94);opacity:0}
+.ovl-member-intro-overlay.is-exiting .ovl-id-tap-hint,
+.ovl-member-intro-overlay.is-exiting .ovl-id-create-status,
+.ovl-member-intro-overlay.is-exiting .ovl-id-created-caption{opacity:0;transform:translateY(10px)}
+@keyframes ovlIdTapNudge{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-4px) rotate(-7deg)}70%{transform:translateY(0) rotate(2deg)}}
+@media(max-width:620px){
+ .ovl-member-intro-overlay{padding:18px}
+ .ovl-id-tap-hint{font-size:8px;letter-spacing:1.5px}
+}
