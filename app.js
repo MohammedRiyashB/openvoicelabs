@@ -3256,30 +3256,47 @@ async function sendAgentChat(event){
     render();
   });
   window.addEventListener("popstate", event => {
+    const renderedPage = state.page;
     const active = document.activeElement;
-    const editingTtsText = state.page === "text" && active &&
+    const editingTtsText = renderedPage === "text" && active &&
       (active.matches?.("#ttsText, [data-tts-turn-text]") || active.isContentEditable);
     const viewport = window.visualViewport;
     const keyboardVisible = !!(viewport && window.screen?.height &&
-      (window.screen.height - viewport.height) > 160);
-    // On Android, the first Back while typing should dismiss the keyboard/editor,
-    // not leave the Text-to-Speech workspace.
-    if (editingTtsText && keyboardVisible) {
-      try {
-        history.pushState({ovlRoute:true,page:"text",scrollY:window.scrollY||0},"",routePaths.text);
-      } catch (_) {}
-      active.blur?.();
-      return;
-    }
+      (window.screen.height - viewport.height) > 120);
     const historyPage = event.state?.ovlRoute && pageNames[event.state.page]
       ? event.state.page
       : resolvePageFromPath(window.location.pathname);
     const nextPage = historyPage || "home";
+
+    // Android's first Back normally closes the IME without a popstate event.
+    // Some browsers do emit popstate while the keyboard is still visible.
+    // In either case, never let the second Back unexpectedly dump the user
+    // out of the Text-to-Speech editor to Home or a blank route.
+    if (renderedPage === "text" && nextPage !== "text") {
+      const scrollY = window.scrollY || 0;
+      try {
+        history.pushState(
+          {ovlRoute:true,page:"text",scrollY,backGuard:true},
+          "",
+          routePaths.text
+        );
+      } catch (_) {}
+      if (editingTtsText && keyboardVisible) active.blur?.();
+      state.page = "text";
+      return;
+    }
+
+    if (renderedPage === "text" && editingTtsText && keyboardVisible) {
+      active.blur?.();
+      return;
+    }
+
     if (isProtectedPage(nextPage) && !(authUser || firebaseAuth?.currentUser)) {
       state.page = nextPage;
       navigate("signin",{replace:true,skipAuth:true});
       return;
     }
+
     state.page = nextPage;
     render();
     const restoreY = Number(event.state?.scrollY);
