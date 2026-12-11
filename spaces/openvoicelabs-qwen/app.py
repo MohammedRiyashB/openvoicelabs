@@ -1,5 +1,6 @@
 import os, tempfile, threading
 import gradio as gr
+import spaces
 import numpy as np
 import soundfile as sf
 import torch
@@ -17,10 +18,10 @@ def get_model():
         with _lock:
             if _model is None:
                 kwargs = {"device_map": DEVICE, "dtype": DTYPE}
-                if torch.cuda.is_available(): kwargs["attn_implementation"] = "flash_attention_2"
                 _model = Qwen3TTSModel.from_pretrained(MODEL_ID, **kwargs)
     return _model
 
+@spaces.GPU(duration=180)
 def generate_qwen(text, language="English", speaker="Ryan", instruction=""):
     text=(text or "").strip()
     if not text: raise gr.Error("Enter text first.")
