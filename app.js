@@ -62,6 +62,10 @@
     ttsPromptPresetOrder: [],
     ttsLanguage: "auto",
     ttsProvider: "openrouter:fish-audio/s3-pro:free",
+    ttsQwenSpeaker: "Ryan",
+    ttsBackendStatus: "unknown",
+    ttsBackendSpaces: [],
+    ttsBackendCheckedAt: 0,
     ttsText: "",
     ttsTurns: [],
     ttsVoiceStyle: "natural",
@@ -1078,8 +1082,13 @@
     const query=String(state.ttsLanguageSearch||"").trim().toLowerCase();
     const recent=(state.ttsRecentLanguages||[]).filter(code=>fishS3LanguageCatalog.some(item=>item.code===code));
     const quick=recent.slice(0,6).map(code=>fishS3LanguageCatalog.find(item=>item.code===code)).filter(Boolean);
+    const qwenCodes=["en","zh","ja","ko","de","fr","ru","pt","es","it"];
+    const chatterboxCodes=["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
+    const activeNative=String(state.ttsProvider||"");
+    const supportedCodes=activeNative==="native:qwen"?qwenCodes:activeNative==="native:chatterbox"?chatterboxCodes:null;
     const filtered=fishS3LanguageCatalog.filter(item=>
-      !query||(item.name+" "+item.code+" "+(item.tier||"")).toLowerCase().includes(query)
+      (!supportedCodes||item.code==="auto"||supportedCodes.includes(item.code))&&
+      (!query||(item.name+" "+item.code+" "+(item.tier||"")).toLowerCase().includes(query))
     );
     const quickMarkup=!query&&quick.length
       ?'<section class="tts-language-quick-section"><div class="tts-language-section-label">RECENT</div><div class="tts-language-quick">'+
@@ -1150,10 +1159,14 @@
       body.innerHTML='<div class="tts-drawer-content tts-model-drawer"><div class="tts-drawer-grabber"></div>'+
         '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">FREE MODEL LIBRARY</span><h2>Choose a speech model</h2><p>Only models with a confirmed $0 cost are shown.</p></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
         '<label class="tts-voice-search"><span>'+ttsIcon("search",19)+'</span><input id="ttsModelSearch" type="search" placeholder="Search free speech models…"></label>'+
-        '<div class="tts-model-library-meta"><span>CONNECTED MODEL SPACES + OPENROUTER</span><b>2 SPACE MODELS</b></div>'+
+        '<div class="tts-model-library-meta"><span>RENDER → HUGGING FACE + OPENROUTER</span><b>2 SPACE MODELS</b></div>'+
+        '<div class="tts-backend-connection" id="ttsBackendConnectionStatus" role="status">Checking Render and Hugging Face connections…</div>'+
+        '<div class="tts-native-voice-control" id="ttsNativeVoiceControl">'+renderNativeTtsControls()+'</div>'+
         '<div class="tts-model-list" id="ttsModelList">'+renderTtsModelList()+'</div>'+
         '<div class="tts-model-drawer-foot"><span><i></i> Free-only catalogue</span><button type="button" data-action="close-modal">Done</button></div></div>';
       $("#ttsModelSearch")?.addEventListener("input",event=>{state.ttsModelSearch=event.target.value;const list=$("#ttsModelList");if(list)list.innerHTML=renderTtsModelList();});
+      $("#ttsQwenSpeaker")?.addEventListener("change",event=>{state.ttsQwenSpeaker=event.target.value;});
+      checkTtsBackendStatus(true);
     }else if(kind==="history"){
       body.innerHTML='<div class="tts-drawer-content"><div class="tts-drawer-grabber"></div>'+
         '<div class="tts-drawer-header"><div><span class="tts-drawer-kicker">YOUR WORK</span><h2>Generation history</h2></div><button type="button" data-action="close-modal" aria-label="Close">×</button></div>'+
@@ -2712,6 +2725,16 @@
     }
   }
   function updateTtsModelHints(){
+    if(state.ttsProvider==="native:chatterbox"||state.ttsProvider==="native:qwen"){
+      const nativeQwen=state.ttsProvider==="native:qwen";
+      const label=$("#ttsModelChipName");
+      if(label)label.textContent=nativeQwen?"Qwen3-TTS 0.6B CustomVoice":"Global Multilingual V3";
+      const meta=$("#ttsModelChipMeta");
+      if(meta)meta.textContent=nativeQwen?"OPENVOICELABS QWEN · HUGGING FACE":"OPENVOICELABS TTS · HUGGING FACE";
+      const select=$("#ttsProvider");
+      if(select&&select.value!==state.ttsProvider)select.value=state.ttsProvider;
+      return;
+    }
     const selected=selectedOpenRouterSpeechModel()||OPENVOICE_API_FREE_TTS_FALLBACK();
     const label=$("#ttsModelChipName");
     if(label)label.textContent=publicSpeechModelName(selected)||"Automatic";
@@ -2762,6 +2785,7 @@
       });
     }
     updateTtsEditor();
+    checkTtsBackendStatus();
     attachTtsAudioPlayers($("#ttsGenerationList")||document);
     renderOpenRouterModelOptions();
     updateTtsModelHints();
@@ -2819,7 +2843,7 @@
       language:state.ttsLanguage&&state.ttsLanguage!=="auto"?state.ttsLanguage:"en",
       provider:native?nativeProvider:"openrouter",
       model:model?.id||"fish-audio/s3-pro:free",
-      voice:nativeProvider==="qwen"?"Ryan":(state.ttsOpenRouterVoice||""),
+      voice:nativeProvider==="qwen"?(state.ttsQwenSpeaker||"Ryan"):(state.ttsOpenRouterVoice||""),
       responseFormat:state.ttsOpenRouterFormat||"mp3",
       speed:Number(state.ttsOpenRouterSpeed||1),
       instructions:buildTtsInstructions(sourceTurns[0]?.style||state.ttsVoiceStyle,extra),
@@ -3106,7 +3130,7 @@ print(response.json()["models"])
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
       body:JSON.stringify(payload),
-      signal:AbortSignal.timeout(100000)
+      signal:AbortSignal.timeout(300000)
     });
     if(!response.ok){
       const data=await response.json().catch(()=>({}));
@@ -3264,8 +3288,15 @@ async function sendAgentChat(event){
         if(el.dataset.modelId==="native:chatterbox"||el.dataset.modelId==="native:qwen"){
           state.ttsProvider=el.dataset.modelId;
           state.ttsOpenRouterVoiceSearch="";
+          const allowed=el.dataset.modelId==="native:qwen"?["en","zh","ja","ko","de","fr","ru","pt","es","it"]:["ar","da","de","el","en","es","fi","fr","he","hi","it","ja","ko","ms","nl","no","pl","pt","ru","sv","sw","tr","zh"];
+          const languageWasAdjusted=state.ttsLanguage!=="auto"&&!allowed.includes(state.ttsLanguage);
+          if(languageWasAdjusted)state.ttsLanguage="en";
+          renderOpenRouterModelOptions();
+          updateTtsModelHints();
+          renderOpenRouterSpeechControls();
+          const nativeVoiceControl=$("#ttsNativeVoiceControl");if(nativeVoiceControl)nativeVoiceControl.innerHTML=renderNativeTtsControls();
           closeModal();
-          toast((el.dataset.modelId==="native:qwen"?"Qwen3-TTS":"Global Multilingual V3")+" selected.");
+          toast((el.dataset.modelId==="native:qwen"?"Qwen3-TTS":"Global Multilingual V3")+" selected."+(languageWasAdjusted?" Language changed to English because the previous language is unsupported by this model.":""));
           break;
         }
         const model=(state.ttsOpenRouterModels||[]).find(item=>item.id===el.dataset.modelId&&item.isFree===true&&openRouterPricingStatus(item)==="free");
