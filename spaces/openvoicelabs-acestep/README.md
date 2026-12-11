@@ -18,7 +18,7 @@ models:
 Public music-generation Space used by the OpenVoiceLabs frontend and Render backend.
 
 - ACE-Step 1.5 Turbo DiT
-- ACE-Step 5Hz LM 0.6B with the PyTorch backend
+- ACE-Step 5Hz LM 1.7B with the PyTorch backend
 - Hugging Face ZeroGPU for on-demand inference
 - Anonymous Gradio API endpoint: `/generate_song`
 
