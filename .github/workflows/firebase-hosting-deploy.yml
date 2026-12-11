@@ -117,6 +117,16 @@ jobs:
             fail("OpenRouter TTS catalog and selected model must be connected to speech generation.");
           }
 
+          const ttsGenerateStart = backend.indexOf('app.post("/api/v1/tts/generate"');
+          const ttsGenerateEnd = backend.indexOf('app.post("/api/v1/tts/', ttsGenerateStart + 30);
+          const ttsGenerateRoute = ttsGenerateStart >= 0 && ttsGenerateEnd > ttsGenerateStart
+            ? backend.slice(ttsGenerateStart, ttsGenerateEnd) : "";
+          if (!ttsGenerateRoute.includes('const modelId = "fish-audio/s3-pro:free"') ||
+              !app.includes('ttsProvider: "openrouter:fish-audio/s3-pro:free"') ||
+              !app.includes('model:model?.id||"fish-audio/s3-pro:free"')) {
+            fail("Fish Audio S3 Pro Free must be selected automatically in frontend and backend TTS.");
+          }
+
           if (!backend.includes("output_modalities=speech") ||
               !backend.includes("requiredPricesPresent") ||
               !backend.includes("allPublishedPricesZero") ||
@@ -177,8 +187,10 @@ jobs:
               !ttsTemplate.includes('id="ttsProvider"') ||
               !ttsTemplate.includes('hidden aria-hidden="true"') ||
               !ttsTemplate.includes('data-action="tts-open-voices"') ||
-              !ttsTemplate.includes('fish-audio/s2.1-pro-free:free') ||
-              !ttsTemplate.includes('detects the language') ||
+              !ttsTemplate.includes('fish-audio/s3-pro:free') ||
+              !ttsTemplate.includes('Language auto-detect') ||
+              !ttsTemplate.includes('tts-classic-layout') ||
+              !ttsTemplate.includes('Fish Audio S3 Pro') ||
               !app.includes('language:"auto"') ||
               !ttsTemplate.includes('Explore voices')) {
             fail("TTS must show one voice-style picker and automatically choose its free speech model and detected language.");
@@ -220,6 +232,17 @@ jobs:
               !compactLanguageCss.includes("display:block") ||
               !compactLanguageCss.includes("text-overflow:ellipsis")) {
             fail("The selected TTS language must remain visible and truncate cleanly on narrow mobile screens.");
+          }
+
+          if (!app.includes('id="authName"') ||
+              !app.includes('updateProfile({displayName})') ||
+              !app.includes('ovl-member-id-card') ||
+              !app.includes('YOUR ID CARD IS READY') ||
+              !css.includes('.ovl-member-intro-overlay.is-first-join')) {
+            fail("Signup and sign-in must show an animated member ID card with name and join date.");
+          }
+          for (const iconName of ['music:', 'clone:', 'image:', 'video:', 'captions:', 'more:']) {
+            if (!app.includes(iconName)) fail("Workspace icon missing: " + iconName);
           }
 
           if (!html.includes("interactive-widget=resizes-content")) {
