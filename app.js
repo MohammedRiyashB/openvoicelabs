@@ -3,7 +3,7 @@
   const root = document.getElementById("app");
   if (!root) return;
   const routes = {welcome:"/",home:"/app/home",create:"/app/create",explore:"/app/explore",library:"/app/library",signin:"/app/sign-in",signup:"/app/sign-up"};
-  const pageFor = p => Object.keys(routes).find(k => routes[k] === p) || "home";
+  const pageFor = p => Object.keys(routes).find(k => routes[k] === p) || "welcome";
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const initials = v => String(v || "U").trim().split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "U";
   const readDrafts = () => { try { return JSON.parse(localStorage.getItem("ovl_music_drafts") || "[]"); } catch (_) { return []; } };
@@ -16,7 +16,7 @@
     n.textContent=msg;n.classList.add("show");clearTimeout(s.toastTimer);s.toastTimer=setTimeout(()=>n.classList.remove("show"),3200);
   }
   function go(page){if(!routes[page])return;if(["home","create","explore","library"].includes(page)&&!s.user){s.nextPage=page;page="signin";}s.page=page;s.mobile=false;history.pushState({page},"",routes[page]);render();window.scrollTo({top:0,behavior:"instant"});}
-  function brand(){return '<a class="brand" href="/" data-page="home"><span class="brand-mark">♫</span><span><span class="brand-name">OpenVoice<span>Labs</span></span><small class="brand-sub">MUSIC STUDIO</small></span></a>';}
+  function brand(){return '<a class="brand" href="/" data-page="welcome"><span class="brand-mark">♫</span><span><span class="brand-name">OpenVoice<span>Labs</span></span><small class="brand-sub">MUSIC STUDIO</small></span></a>';}
   function shell(content){
     const name=s.user?.displayName||s.user?.email||"Guest creator";
     const nav=[["home","⌂","Home"],["create","✳","Create a song"],["explore","◉","Explore"],["library","▤","My library"]];
@@ -50,7 +50,7 @@
   }
   function render(){
     document.body.classList.toggle("auth-mode",s.page==="signin"||s.page==="signup");
-    if(["home","create","explore","library"].includes(s.page)&&!s.user&&s.authReady){s.page="welcome";history.replaceState({page:"welcome"},"",routes.welcome);}
+    if(["home","create","explore","library"].includes(s.page)&&!s.user){if(s.authReady){s.page="welcome";history.replaceState({page:"welcome"},"",routes.welcome);}else{s.page="welcome";}}
     root.innerHTML=s.page==="welcome"?experience():(s.page==="signin"||s.page==="signup")?authPage(s.page):shell(s.page==="create"?create():s.page==="explore"?explore():s.page==="library"?library():home());
   }
   function capture(){
