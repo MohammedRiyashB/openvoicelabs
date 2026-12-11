@@ -33,6 +33,7 @@ def test_notebook_build_marker_and_isolated_runtime():
     assert '"--index-url", "https://pypi.org/simple"' in cells["install_tts"]
     assert '"--extra-index-url", "https://download.pytorch.org/whl/cu118"' in cells["install_tts"]
     assert '"pyworld==0.2.10"' in cells["install_tts"]
+    assert '"--no-build-isolation", "pyworld==0.2.10"' in cells["install_tts"]
     assert '"mecab-python3==1.0.5"' in cells["install_tts"]
     assert '"unidic-lite==1.0.8"' in cells["install_tts"]
     assert '"num2words"' in cells["install_tts"]
