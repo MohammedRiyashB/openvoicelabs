@@ -125,7 +125,7 @@ _unwrapped_generate_music = getattr(_wrapped_generate_music, "__wrapped__", None
 if _unwrapped_generate_music is None:
     raise RuntimeError("ACE-Step generate_music is not ZeroGPU wrapped as expected.")
 
-@spaces.GPU(duration=180)
+@spaces.GPU(duration=120)
 def _run_generation_in_gpu_worker(params, config, save_dir=None):
     return _unwrapped_generate_music(
         dit_handler,
