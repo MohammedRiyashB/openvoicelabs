@@ -23,14 +23,14 @@ for proxy_name in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "AL
 
 # Keep the official model implementation in a separate runtime directory.
 UPSTREAM = Path("/tmp/ACE-Step-1.5")
-if not (UPSTREAM / "acestep" / "handler.py").is_file():
+if not (UPSTREAM / "acestep" / "handler.py").is_file() or not (UPSTREAM / "acestep" / "gradio_ui" / "__init__.py").is_file():
     subprocess.run(
         [
             "git",
             "clone",
             "--depth",
             "1",
-            "https://github.com/ACE-Music/ACE-Step-1.5.git",
+            "https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5",
             str(UPSTREAM),
         ],
         check=True,
