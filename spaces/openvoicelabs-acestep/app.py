@@ -1,4 +1,5 @@
 """OpenVoiceLabs ACE-Step 1.5 Studio on Hugging Face ZeroGPU.
+# OpenVoiceLabs deploy source: official ACE-Step HF Space snapshot.
 
 Runs the official ACE-Step Gradio studio and keeps the legacy /generate_song
 Gradio API used by the OpenVoiceLabs Render backend.
