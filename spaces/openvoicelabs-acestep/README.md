@@ -1,5 +1,5 @@
 ---
-title: OpenVoiceLabs ACE-Step 1.5
+title: OpenVoiceLabs ACE-Step 1.5 Studio
 emoji: 🎵
 colorFrom: purple
 colorTo: blue
@@ -13,13 +13,14 @@ models:
   - ACE-Step/Ace-Step1.5
 ---
 
-# OpenVoiceLabs ACE-Step 1.5
+# OpenVoiceLabs ACE-Step 1.5 Studio
 
-Public music-generation Space used by the OpenVoiceLabs frontend and Render backend.
+OpenVoiceLabs runs the full native ACE-Step 1.5 Gradio Studio on Hugging Face ZeroGPU.
 
-- ACE-Step 1.5 Turbo DiT
-- ACE-Step 5Hz LM 1.7B with the PyTorch backend
-- Hugging Face ZeroGPU for on-demand inference
-- Anonymous Gradio API endpoint: `/generate_song`
+- Full ACE-Step Gradio workflow: Simple, Custom, Remix, Repaint, reference audio, lyrics, metadata, scoring and LRC tools.
+- ACE-Step v1.5 Turbo DiT.
+- ACE-Step 5Hz LM 1.7B using the PyTorch backend.
+- Hugging Face ZeroGPU on-demand GPU allocation.
+- The existing Render backend API name /generate_song and its argument order are preserved.
 
-The first startup clones the official ACE-Step 1.5 implementation and downloads the model checkpoints. Cold starts and shared ZeroGPU queues can take time. Anonymous ZeroGPU capacity is limited and is not an unlimited 24/7 GPU.
+The Space clones the official ACE-Step 1.5 implementation at startup and stores model checkpoints in persistent storage when available. First startup and model download can take time. ZeroGPU is shared, quota-limited compute; it is not an always-on dedicated GPU.
