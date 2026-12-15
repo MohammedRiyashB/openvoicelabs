@@ -1,0 +1,79 @@
+name: Smoke test OpenVoiceLabs music generation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/smoke-test-openvoicelabs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-test-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate a 10-second instrumental sample through the public Gradio API
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet "gradio_client==2.0.2"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from gradio_client import Client
+
+          url = "https://earthaioa-openvoicelabs.hf.space"
+          print("Connecting to OpenVoiceLabs Gradio Space...", flush=True)
+          client = Client(url, verbose=True)
+          api = client.view_api(return_format="dict")
+          endpoints = api.get("named_endpoints", {})
+          print("Named endpoints:", sorted(endpoints), flush=True)
+          if "/generate_song" not in endpoints and "generate_song" not in endpoints:
+              raise RuntimeError("The expected /generate_song API endpoint is missing.")
+
+          print("Submitting a 10-second instrumental generation request...", flush=True)
+          result = client.predict(
+              "Upbeat Tamil indie-pop instrumental, bright synth plucks, punchy electronic drums, warm bass, polished studio mix",
+              "",
+              10,
+              "ta",
+              True,
+              True,
+              "mp3",
+              api_name="/generate_song",
+          )
+          print("Generation response type:", type(result).__name__, flush=True)
+          print("Generation response:", repr(result)[:2500], flush=True)
+
+          candidates = []
+          def collect(value):
+              if isinstance(value, str):
+                  candidates.append(value)
+              elif isinstance(value, dict):
+                  for key in ("path", "name", "url"):
+                      if isinstance(value.get(key), str):
+                          candidates.append(value[key])
+                  for nested in value.values():
+                      if isinstance(nested, (dict, list, tuple)):
+                          collect(nested)
+              elif isinstance(value, (list, tuple)):
+                  for nested in value:
+                      collect(nested)
+          collect(result)
+
+          local_audio = [Path(x) for x in candidates if Path(x).is_file()]
+          if not local_audio:
+              raise RuntimeError("Gradio returned no downloadable audio file.")
+          output = max(local_audio, key=lambda p: p.stat().st_size)
+          size = output.stat().st_size
+          if size < 2048:
+              raise RuntimeError(f"Generated audio is unexpectedly small: {size} bytes")
+          print(f"GENERATION_TEST_PASSED: {output.name} ({size} bytes)", flush=True)
+          PY
