@@ -17,5 +17,6 @@ uvicorn[standard]>=0.27.0
 numba>=0.63.1
 vector-quantize-pytorch>=1.27.15
 peft>=0.7.0
+lightning>=2.0.0
 spaces
 huggingface_hub>=0.20.0
