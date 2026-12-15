@@ -1,0 +1,51 @@
+name: Sync OpenVoiceLabs to Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-hf-space.yml"
+      - "spaces/openvoicelabs-acestep/app.py"
+      - "spaces/openvoicelabs-acestep/requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-space:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload Space entrypoint and dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "HF_TOKEN secret is missing."
+            exit 1
+          fi
+          python -m pip install --quiet "huggingface_hub>=1.0.0"
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo_id = "Earthaioa/openvoicelabs"
+          for local_path, remote_path in (
+              ("spaces/openvoicelabs-acestep/app.py", "app.py"),
+              ("spaces/openvoicelabs-acestep/requirements.txt", "requirements.txt"),
+          ):
+              info = api.upload_file(
+                  path_or_fileobj=local_path,
+                  path_in_repo=remote_path,
+                  repo_id=repo_id,
+                  repo_type="space",
+                  commit_message=f"Deploy OpenVoiceLabs {remote_path}",
+              )
+              print(f"Uploaded {remote_path}: {info.oid}", flush=True)
+          print("Space source upload complete.", flush=True)
+          PY
