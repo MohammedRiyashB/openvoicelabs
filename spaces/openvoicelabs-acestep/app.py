@@ -23,7 +23,7 @@ for proxy_name in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "AL
     os.environ.pop(proxy_name, None)
 
 # Keep the official model implementation in a separate runtime directory.
-UPSTREAM = Path("/tmp/ACE-Step-1.5")
+UPSTREAM = Path("/tmp/openvoicelabs-ace-step-official-space")
 if not (UPSTREAM / "acestep" / "handler.py").is_file() or not (UPSTREAM / "acestep" / "gradio_ui" / "__init__.py").is_file():
     subprocess.run(
         [
