@@ -23,15 +23,15 @@ for proxy_name in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "AL
     os.environ.pop(proxy_name, None)
 
 # Keep the official model implementation in a separate runtime directory.
-UPSTREAM = Path("/tmp/openvoicelabs-ace-step-official-space")
-if not (UPSTREAM / "acestep" / "handler.py").is_file() or not (UPSTREAM / "acestep" / "gradio_ui" / "__init__.py").is_file():
+UPSTREAM = Path("/tmp/openvoicelabs-ace-step-github")
+if not (UPSTREAM / "acestep" / "handler.py").is_file() or not (UPSTREAM / "acestep" / "ui" / "gradio" / "__init__.py").is_file():
     subprocess.run(
         [
             "git",
             "clone",
             "--depth",
             "1",
-            "https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5",
+            "https://github.com/ACE-Music/ACE-Step-1.5.git",
             str(UPSTREAM),
         ],
         check=True,
@@ -49,7 +49,8 @@ from acestep.handler import AceStepHandler
 from acestep.inference import GenerationConfig, GenerationParams, generate_music
 from acestep.llm_inference import LLMHandler
 from acestep.dataset_handler import DatasetHandler
-from acestep.gradio_ui import create_gradio_interface
+from acestep.ui.gradio import create_gradio_interface
+from acestep.model_downloader import get_checkpoints_dir
 
 DIT_MODEL = "acestep-v15-turbo"
 LM_MODEL = "acestep-5Hz-lm-1.7B"
@@ -71,11 +72,13 @@ def get_storage_root() -> Path:
 
 STORAGE_ROOT = get_storage_root()
 print(f"[OpenVoiceLabs] Model storage: {STORAGE_ROOT}")
+os.environ["ACESTEP_PROJECT_ROOT"] = str(UPSTREAM)
+os.environ["ACESTEP_CHECKPOINTS_DIR"] = str(STORAGE_ROOT / "checkpoints")
 print(f"[OpenVoiceLabs] ACE-Step source: {UPSTREAM}")
 print("[OpenVoiceLabs] Initializing ACE-Step 1.5 Turbo + 1.7B LM on ZeroGPU.")
 
 # The current upstream handler resolves its project root from ACESTEP_PROJECT_ROOT.
-dit_handler = AceStepHandler(persistent_storage_path=str(STORAGE_ROOT))
+dit_handler = AceStepHandler()
 llm_handler = LLMHandler(persistent_storage_path=str(STORAGE_ROOT))
 dataset_handler = DatasetHandler()
 
@@ -93,7 +96,7 @@ init_status, dit_ready = dit_handler.initialize_service(
 if not dit_ready:
     raise RuntimeError(f"ACE-Step DiT initialization failed: {init_status}")
 
-checkpoint_dir = dit_handler._get_checkpoint_dir()
+checkpoint_dir = str(get_checkpoints_dir())
 lm_status, lm_ready = llm_handler.initialize(
     checkpoint_dir=checkpoint_dir,
     lm_model_path=LM_MODEL,
@@ -144,7 +147,6 @@ demo = create_gradio_interface(
 )
 
 
-@spaces.GPU(duration=120)
 def generate_song(
     prompt: str,
     lyrics: str,
