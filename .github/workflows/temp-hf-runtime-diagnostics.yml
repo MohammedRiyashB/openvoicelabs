@@ -1,0 +1,53 @@
+name: Temporary Hugging Face Space diagnostics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/temp-hf-runtime-diagnostics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-space-logs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_API_TOKEN: ${{ secrets.HF_API_TOKEN }}
+      HUGGINGFACE_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+      HUGGINGFACEHUB_API_TOKEN: ${{ secrets.HUGGINGFACEHUB_API_TOKEN }}
+    steps:
+      - name: Fetch authenticated Hugging Face logs without exposing credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN="${HF_TOKEN:-${HF_API_TOKEN:-${HUGGINGFACE_TOKEN:-${HUGGINGFACEHUB_API_TOKEN:-}}}}"
+          if [ -z "$TOKEN" ]; then
+            echo "NO_HF_TOKEN_SECRET_FOUND"
+            exit 0
+          fi
+          export HF_TOKEN="$TOKEN"
+          python -m pip install --quiet "huggingface_hub>=1.0.0"
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          for label, build in (("BUILD LOG", True), ("RUN LOG", False)):
+              print(f"===== {label} =====", flush=True)
+              try:
+                  lines = list(api.fetch_space_logs(
+                      repo_id="Earthaioa/openvoicelabs",
+                      build=build,
+                      follow=False,
+                  ))
+                  if not lines:
+                      print("[no log lines returned]", flush=True)
+                  for line in lines[-250:]:
+                      print(line, end="" if line.endswith("\n") else "\n", flush=True)
+              except Exception as exc:
+                  print(f"{type(exc).__name__}: {exc}", flush=True)
+          PY
