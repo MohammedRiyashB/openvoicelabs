@@ -1,0 +1,54 @@
+name: Inspect OpenVoiceLabs Space runtime configuration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-space-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Inspect Space metadata and runtime API
+        run: |
+          python -m pip install --quiet --upgrade huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          repo = "Earthaioa/openvoicelabs"
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          for name in ("space_info", "get_space_runtime"):
+              fn = getattr(api, name, None)
+              print(f"===== {name} =====", flush=True)
+              if fn is None:
+                  print("Method not available in this huggingface_hub version.", flush=True)
+                  continue
+              try:
+                  result = fn(repo_id=repo)
+                  print(repr(result), flush=True)
+                  for attr in ("stage", "hardware", "requested_hardware", "error", "runtime"):
+                      if hasattr(result, attr):
+                          print(f"{attr}={getattr(result, attr)!r}", flush=True)
+              except Exception as exc:
+                  print(f"{type(exc).__name__}: {exc}", flush=True)
+          for label, build in (("BUILD", True), ("RUNTIME", False)):
+              print(f"===== {label} LOGS =====", flush=True)
+              try:
+                  lines = list(api.fetch_space_logs(repo_id=repo, build=build, follow=False))
+                  print("\n".join(lines[-250:]) if lines else "(no lines)", flush=True)
+              except Exception as exc:
+                  print(f"{type(exc).__name__}: {exc}", flush=True)
+          PY
