@@ -111,6 +111,41 @@ else:
     print(f"[OpenVoiceLabs] 5Hz LM unavailable; music generation remains available: {lm_status}")
     init_status = f"{init_status}\n{lm_status}"
 
+# IMPORTANT: the upstream generate_music function is itself ZeroGPU-decorated.
+# Passing AceStepHandler / LLMHandler into that decorator makes ZeroGPU pickle the
+# handlers; AceStepDiTModel contains a local lambda and cannot be pickled.
+# Keep the handlers as worker-inherited globals and send only plain config objects
+# through the ZeroGPU queue. The underlying inference function runs inside the
+# allocated GPU worker without nesting a second ZeroGPU wrapper.
+import acestep.inference as _ace_inference
+import acestep.ui.gradio.events.results.generation_progress as _ace_generation_progress
+
+_wrapped_generate_music = _ace_inference.generate_music
+_unwrapped_generate_music = getattr(_wrapped_generate_music, "__wrapped__", None)
+if _unwrapped_generate_music is None:
+    raise RuntimeError("ACE-Step generate_music is not ZeroGPU wrapped as expected.")
+
+@spaces.GPU(duration=180)
+def _run_generation_in_gpu_worker(params, config, save_dir=None):
+    return _unwrapped_generate_music(
+        dit_handler,
+        llm_handler,
+        params=params,
+        config=config,
+        save_dir=save_dir,
+        progress=None,
+    )
+
+def _generate_music_dispatch(_dit_handler, _llm_handler, params, config, save_dir=None, progress=None):
+    # Deliberately do not forward model handlers or Gradio progress objects.
+    return _run_generation_in_gpu_worker(params, config, save_dir)
+
+# The official Studio's generation pipeline imports generate_music into this
+# module; replace that reference before constructing the interface.
+_ace_generation_progress.generate_music = _generate_music_dispatch
+_ace_inference.generate_music = _generate_music_dispatch
+generate_music = _generate_music_dispatch
+
 print("[OpenVoiceLabs] ACE-Step 1.5 DiT is ready.")
 
 # Build the full upstream ACE-Step Gradio interface with pre-initialized handlers.
