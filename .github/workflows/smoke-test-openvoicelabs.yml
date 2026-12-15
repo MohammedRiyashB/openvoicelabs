@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/smoke-test-openvoicelabs.yml"
+      - "spaces/openvoicelabs-acestep/app.py"
   workflow_dispatch:
 
 permissions:
