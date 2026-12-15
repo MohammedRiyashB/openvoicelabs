@@ -49,7 +49,6 @@ from acestep.inference import GenerationConfig, GenerationParams, generate_music
 from acestep.llm_inference import LLMHandler
 from acestep.dataset_handler import DatasetHandler
 from acestep.gradio_ui import create_gradio_interface
-from acestep.model_downloader import get_checkpoints_dir
 
 DIT_MODEL = "acestep-v15-turbo"
 LM_MODEL = "acestep-5Hz-lm-1.7B"
@@ -70,19 +69,19 @@ def get_storage_root() -> Path:
 
 
 STORAGE_ROOT = get_storage_root()
-os.environ["ACESTEP_PROJECT_ROOT"] = str(STORAGE_ROOT)
 print(f"[OpenVoiceLabs] Model storage: {STORAGE_ROOT}")
+print(f"[OpenVoiceLabs] ACE-Step source: {UPSTREAM}")
 print("[OpenVoiceLabs] Initializing ACE-Step 1.5 Turbo + 1.7B LM on ZeroGPU.")
 
 # The current upstream handler resolves its project root from ACESTEP_PROJECT_ROOT.
-dit_handler = AceStepHandler()
+dit_handler = AceStepHandler(persistent_storage_path=str(STORAGE_ROOT))
 llm_handler = LLMHandler(persistent_storage_path=str(STORAGE_ROOT))
 dataset_handler = DatasetHandler()
 
 # ZeroGPU models are initialized at startup. GPU allocation is requested by
 # the official Gradio event handlers when the user starts an inference action.
 init_status, dit_ready = dit_handler.initialize_service(
-    project_root=str(STORAGE_ROOT),
+    project_root=str(UPSTREAM),
     config_path=DIT_MODEL,
     device="auto",
     use_flash_attention=False,
@@ -93,7 +92,7 @@ init_status, dit_ready = dit_handler.initialize_service(
 if not dit_ready:
     raise RuntimeError(f"ACE-Step DiT initialization failed: {init_status}")
 
-checkpoint_dir = str(get_checkpoints_dir())
+checkpoint_dir = dit_handler._get_checkpoint_dir()
 lm_status, lm_ready = llm_handler.initialize(
     checkpoint_dir=checkpoint_dir,
     lm_model_path=LM_MODEL,
