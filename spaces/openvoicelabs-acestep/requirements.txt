@@ -20,3 +20,6 @@ peft>=0.7.0
 lightning>=2.0.0
 spaces
 huggingface_hub>=0.20.0
+triton>=3.0.0; sys_platform != 'win32'
+kernels
+xxhash
